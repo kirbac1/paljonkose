@@ -18,6 +18,15 @@ export const ITEMS_EN = {
   pvtm:           ["Defence Forces", "operating expenses 2026"],
   koko:           ["the entire state budget", "2026 budget"],
 
+  // Budget session 1-2 Sep 2026 — the 2027 proposal, not yet passed
+  saasto27:       ["spending cuts, 2027", "2027 budget proposal, +0.9bn on 2026"],
+  korko27:        ["interest on the state debt, 2027", "estimate, 2027 budget proposal"],
+  alij27:         ["the 2027 budget deficit", "revenue 80.1bn, spending 92.5bn"],
+  kehy27:         ["cut: development cooperation", "from 2027 onwards"],
+  hall27:         ["cut: government running costs", "at 2027 level, c. 700m by 2030"],
+  stea27:         ["cut: STEA grants to NGOs", "from 2027 onwards"],
+  koto27:         ["cut: integration services", "at 2027 level"],
+
   "hki-budjetti":    ["Helsinki city budget", "operating budget — VERIFY year and figure"],
   "hki-lansimetro":  ["West Metro, phase 1", "Ruoholahti–Matinkylä; the 2008 estimate approved by the councils was 714 M€"],
   "hki-kruunusillat":["Crown Bridges", "tram link to Laajasalo; cost doubled in 2021"],

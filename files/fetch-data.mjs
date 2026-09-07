@@ -62,6 +62,13 @@ const SOURCES = {
     licence: "julkinen asiakirja",
     kind: "manual"
   },
+  vm_riihi27: {
+    name: "Valtiovarainministeriö — budjettiriihen esitysmateriaali 1.9.2026",
+    api: null,
+    docs: "https://budjetti.vm.fi/",
+    licence: "julkinen asiakirja",
+    kind: "manual"
+  },
   plm: {
     name: "Puolustusministeriö — tiedotteet puolustustarvikeavusta",
     api: null,
@@ -210,6 +217,24 @@ const PLAN = {
       fallback: 2_600_000_000, note:"toimintamenot 2026" },
     { id:"koko", label:"koko valtion budjetti", source:"vk_talous",
       fallback: 91_300_000_000, note:"talousarvio 2026" },
+
+    /* ── Budjettiriihi 1.–2.9.2026, talousarvioesitys 2027 ───────────
+       Hallituksen esitys, ei vielä eduskunnan hyväksymä — eduskunnalle
+       21.9.2026. Luvut ministeriön omasta esitysmateriaalista. */
+    { id:"saasto27", label:"menosäästöt 2027", source:"vm_riihi27", scope:"tuleva",
+      fallback: 4_800_000_000, note:"talousarvioesitys 2027, +0,9 mrd vuodesta 2026" },
+    { id:"korko27",  label:"valtionvelan korot 2027", source:"vm_riihi27", scope:"tuleva",
+      fallback: 4_400_000_000, note:"arvio, talousarvioesitys 2027" },
+    { id:"alij27",   label:"budjetin alijäämä 2027", source:"vm_riihi27", scope:"tuleva",
+      fallback: 12_400_000_000, note:"tulot 80,1 mrd, menot 92,5 mrd" },
+    { id:"kehy27",   label:"säästö: kehitysyhteistyö", source:"vm_riihi27", scope:"tuleva",
+      fallback:   500_000_000, note:"vuodesta 2027 eteenpäin" },
+    { id:"hall27",   label:"säästö: hallinnon toimintamenot", source:"vm_riihi27", scope:"tuleva",
+      fallback:   592_000_000, note:"vuoden 2027 tasolla, n. 700 milj. vuonna 2030" },
+    { id:"stea27",   label:"säästö: Stea-avustukset", source:"vm_riihi27", scope:"tuleva",
+      fallback:   190_000_000, note:"vuodesta 2027 eteenpäin" },
+    { id:"koto27",   label:"säästö: kotoutuminen", source:"vm_riihi27", scope:"tuleva",
+      fallback:   150_000_000, note:"vuoden 2027 tasolla" },
 
     /* ── Cities and projects ──────────────────────────────────────────
        arvio = the original cost estimate, amount/fallback = the actual
