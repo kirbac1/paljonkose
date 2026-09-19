@@ -161,10 +161,13 @@ Compose brings up two containers:
 
 These are real blockers, not polish.
 
-- [ ] **Run `npm run data` on the server and read the output.** It's
-      the only place you'll see whether the figures came from the API
-      or fell back to placeholder values. The network was blocked in
-      the sandbox, so nothing has been tested against the real API
+- [x] **Run `npm run data` and read the output.** Done 20.9.2026, the
+      first run ever made against the live APIs. It found that
+      Valtiokonttori's state-finance endpoint had been renamed in 2022
+      and that StatFin had renamed its table ids; all of them are fixed.
+      The run now reports **4 figures from the API, 44 from elsewhere**
+      and no `varaluku` at all. Still worth re-reading after every
+      change — it remains the only place the difference is visible
 - [ ] **Check the tax bracket table in `render.mjs`'s `ASTEIKKO_2026`.**
       A wrong bracket is a worse error than a wrong daycare price,
       because the reader compares it to their own tax card and notices
@@ -173,8 +176,17 @@ These are real blockers, not polish.
       city budgets, the Tampere arena, the Turku tram
 - [ ] Confirm the West Metro's final cost (1,088 vs. 1,186 M€, litigation
       ongoing)
-- [ ] Confirm Valtiokonttori's budget-item codes and StatFin's table IDs
-- [ ] Find the municipal finance table for looking up city budgets
+- [x] Confirm Valtiokonttori's budget-item codes and StatFin's table IDs.
+      27.10.19 resolves to Monitoimihävittäjien hankinta, 27.10.18 to
+      Puolustusmateriaalihankinnat and 27.10.01 to Puolustusvoimien
+      toimintamenot, each within a few per cent of the hand-entered
+      figure it replaced. StatFin's ids are fixed and now selected by
+      name rather than by code, so the next rename does not break them
+- [ ] Read the city budgets from Valtiokonttori's municipal register
+      rather than by hand. The source is found and verified against
+      Helsinki's final 2026 budget — `vk_kunta` points at it — but the
+      four city figures are still entered by hand and still carry a
+      `kasin` badge. This is what remains of that blocker
 - [ ] Check the top-level category breakdown — currently entered by hand, sums to 91.3 bn €
 - [ ] Add brand fonts to the `./fonts/` directory so share images match the page
 - [ ] Set `RELOAD_TOKEN` in the `.env` file

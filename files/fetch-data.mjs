@@ -27,8 +27,12 @@ const now = new Date().toISOString();
 const SOURCES = {
   vk_talous: {
     name: "Valtiokonttori — Valtion talous -API",
-    api: "https://api.tutkihallintoa.fi/talous/v1/luvut",
-    docs: "https://avoindata.tutkihallintoa.fi/apis",
+    /* Valtiokonttori versioned and renamed its APIs on 7.4.2022:
+       /talous/v1/luvut is gone and now 404s. /luvut survives under the
+       new prefix but only carries chapter names, not euros — the amounts
+       are in budjettitaloudentapahtumat. Verified 19.9.2026. */
+    api: "https://api.tutkihallintoa.fi/valtiontalous/v1/budjettitaloudentapahtumat",
+    docs: "https://avoindata.tutkihallintoa.fi/api-details#api=valtiontalous",
     licence: "CC BY 4.0",
     kind: "api"
   },
@@ -47,11 +51,20 @@ const SOURCES = {
     kind: "api"
   },
   vk_kunta: {
-    name: "Tilastokeskus — Kuntien ja kuntayhtymien raportoimat taloustiedot",
-    // Its own PxWeb database on the same server. This has cities'
-    // operating expenses and investments — TODO: the table id.
-    api: "https://pxdata.stat.fi/PxWeb/api/v1/fi/Kuntien_talous",
-    docs: "https://pxdata.stat.fi/PXWeb/pxweb/fi/",
+    name: "Valtiokonttori — Kuntatalouden tietopalvelu",
+    /* Was pointed at a StatFin database called Kuntien_talous, which does
+       not exist: the database index lists Kuntien_talous_ja_toiminta, and
+       even that one's tables stop at 2020 — five years before the budgets
+       this site quotes. Valtiokonttori's municipal register is the live
+       source: every municipality's reported budget and accounts, each with
+       its approval stage and approval date. Verified 19.9.2026 against
+       Helsinki's final 2026 budget (y-tunnus 0201256-6).
+
+       The four city figures below are still entered by hand and carry a
+       "kasin" badge — this is where a reader can check them, not where
+       they come from. Reading them from here is the next step. */
+    api: "https://prodkuntarest.westeurope.cloudapp.azure.com/rest/v1/json/aineistot",
+    docs: "https://www.tutkihallintoa.fi/kunnat/",
     licence: "CC BY 4.0",
     kind: "api"
   },
@@ -103,19 +116,92 @@ async function getJSON(url, opts = {}) {
   return res.json();
 }
 
-/** A budget-item line from the state budget via Valtiokonttori's economy API.
- *  E.g. top-level category 27 = the Ministry of Defence's administrative branch.
- *  TODO: verify the fields against api.tutkihallintoa.fi/talous/v1's docs. */
+/**
+ * Valtiokonttori's state-finance endpoints answer in CSV, not JSON, and
+ * the Finnish account names in them contain commas — so the fields have
+ * to be split with the quoting rules rather than by `split(",")`, which
+ * silently shifts every column after a name like
+ * "Puolustusvoimien toimintamenot, siirtomääräraha".
+ */
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = "", quoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }   // an escaped quote
+        else quoted = false;
+      } else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      if (row.some(x => x !== "")) rows.push(row);        // skip blank lines
+      row = [];
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some(x => x !== "")) rows.push(row);
+
+  const [head, ...body] = rows;
+  if (!head) return [];
+  return body.map(r => Object.fromEntries(head.map((h, i) => [h.trim(), r[i] ?? ""])));
+}
+
+async function getCSV(url) {
+  const res = await fetch(url, {
+    headers: { "Accept": "text/csv", "User-Agent": "paljonkose/1.0" }
+  });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} — ${url}`);
+  // The service prefixes a BOM, which would otherwise end up in the first column name.
+  return parseCSV((await res.text()).replace(/^\uFEFF/, ""));
+}
+
+/**
+ * One budget item's appropriation for one year, from Valtiokonttori's
+ * state-finance API. E.g. top-level category 27 = the Ministry of
+ * Defence's branch, item 27.10.19 = the multi-role fighter procurement.
+ *
+ * The endpoint returns one row per month, per accounting unit and per
+ * budget account, so a single item in a single year is hundreds of rows.
+ * Two things matter about how they are added up:
+ *
+ *   • Voimassaoleva_talousarvio is booked when the appropriation is set,
+ *     not restated every month — a supplementary budget appears as its own
+ *     later row. Summing the year therefore gives the appropriation in
+ *     force including supplementaries, which is the figure the site means
+ *     by "talousarvio". Summing a running total would multiply it by
+ *     however many months had passed.
+ *   • Nettokertymä is what has actually been spent so far. It is
+ *     deliberately not used here: for the current year it is a part-year
+ *     figure, and the page would be comparing a nine-month spend against
+ *     a full-year price.
+ *
+ * The item code goes in without its dots (27.10.19 → 271019).
+ */
 async function haeMomentti({ paaluokka, momentti, vuosi }) {
-  const url = `${SOURCES.vk_talous.api}?paaluokka=${paaluokka}&vuosi=${vuosi}`;
-  const data = await getJSON(url);
-  const rows = Array.isArray(data) ? data : (data.value ?? data.results ?? []);
-  const hit = rows.find(r =>
-    String(r.momentti ?? r.tunnus ?? "").startsWith(momentti)
-  );
-  if (!hit) throw new Error(`Budget item ${momentti} not found in top-level category ${paaluokka}`);
-  const euros = Number(hit.maara ?? hit.summa ?? hit.arvo);
-  if (!Number.isFinite(euros)) throw new Error(`Budget item ${momentti}'s value isn't a number`);
+  const koodi = momentti.replace(/\./g, "");
+  const url = `${SOURCES.vk_talous.api}?momentti=${koodi}&yearFrom=${vuosi}&yearTo=${vuosi}`;
+  const rows = await getCSV(url);
+  if (!rows.length) throw new Error(`Budget item ${momentti} returned no rows for ${vuosi}`);
+
+  /* The query is by item, so the top-level category is not needed to find
+     the rows — it is checked instead, because a silently wrong category
+     would mean the figure on the page belongs to a different ministry. */
+  const wrong = rows.find(r => !String(r.PaaluokkaOsasto_TunnusP ?? "").startsWith(String(paaluokka)));
+  if (wrong) {
+    throw new Error(
+      `Budget item ${momentti} returned rows from top-level category ` +
+      `${wrong.PaaluokkaOsasto_TunnusP}, expected ${paaluokka}`);
+  }
+
+  const euros = rows.reduce((sum, r) => sum + (Number(r.Voimassaoleva_talousarvio) || 0), 0);
+  if (!Number.isFinite(euros) || euros <= 0) {
+    throw new Error(`Budget item ${momentti} has no appropriation in force for ${vuosi}`);
+  }
   return euros;
 }
 
@@ -127,36 +213,56 @@ async function haeMomentti({ paaluokka, momentti, vuosi }) {
  * fetched first, and the variables and values are looked up by name.
  * This survives the next such change too.
  */
-const AVAINLUVUT_TAULU =
-  "Kuntien_avainluvut__uusin/kuntien_avainluvut_viimeisin.px";
+/* Population comes from one table for the whole site.
+ *
+ * It used to come from two: Kuntien avainluvut for the cities and
+ * vaerak for the country. While both were falling back to the same
+ * hand-typed round numbers nobody noticed, but the moment they started
+ * answering, they answered from different years — the key-figures
+ * database is organised by regional division and its newest one is
+ * 2023, while vaerak is at 2025. That put two different populations of
+ * Finland on the same site: one under a state spending item, another
+ * under the reader's own sum. A 0.9% gap nobody can explain is worse
+ * than either figure alone.
+ *
+ * vaerak/11ra.px carries both — 568 regions including every
+ * municipality, and KOKO MAA — so it is now the only population source
+ * here, and the divisor under a city item and the one under the
+ * reader's own figure are the same number from the same year. */
+const VAKILUKU_TAULU = "vaerak/11ra.px";
 
 async function haeVakiluvut() {
-  const base = SOURCES.kuntien_avainluvut.api;
-  const url  = `${base}/${AVAINLUVUT_TAULU}`;
+  const url = `${SOURCES.statfin.api}/${VAKILUKU_TAULU}`;
 
   // 1) metadata: which variables, and which codes
   const meta = await getJSON(url);
   const vars = meta.variables || [];
 
-  const alue = vars.find(v => /alue/i.test(v.code) || /alue/i.test(v.text));
-  const tied = vars.find(v => /tiedot/i.test(v.code) || /tiedot/i.test(v.text));
+  const alue = vars.find(v => /alue/i.test(`${v.code} ${v.text}`));
+  const tied = vars.find(v => /contentscode|tiedot/i.test(`${v.code} ${v.text}`));
+  const aika = vars.find(v => /vuosi|aika|period/i.test(`${v.code} ${v.text}`));
   if (!alue || !tied) throw new Error("Could not find the Region or Data variable");
 
-  // "Väkiluku, 2025" ("Population, 2025") — picked by name, not by code
-  const vi = tied.valueTexts.findIndex(t => /^väkiluku,/i.test(t.trim()));
+  /* "Väestö 31.12." — picked by name, not by code. The row directly
+     below it is "Väkiluvun muutos", the year's change rather than the
+     population, and picking by position would eventually land there. */
+  const vi = tied.valueTexts.findIndex(t => /^väestö 31/i.test(t.trim()));
   if (vi < 0) throw new Error("Could not find a population value in the Data variable");
 
-  // 2) data for every region
+  // 2) data for every region, most recent year
+  const query = [
+    { code: alue.code, selection: { filter: "all",  values: ["*"] } },
+    { code: tied.code, selection: { filter: "item", values: [tied.values[vi]] } }
+  ];
+  if (aika) {
+    query.push({ code: aika.code,
+      selection: { filter: "item", values: [aika.values[aika.values.length - 1]] } });
+  }
+
   const data = await getJSON(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      query: [
-        { code: alue.code, selection: { filter: "all",  values: ["*"] } },
-        { code: tied.code, selection: { filter: "item", values: [tied.values[vi]] } }
-      ],
-      response: { format: "json-stat2" }
-    })
+    body: JSON.stringify({ query, response: { format: "json-stat2" } })
   });
 
   // 3) json-stat2 → { municipality name: population }
@@ -173,14 +279,59 @@ async function haeVakiluvut() {
 }
 
 /** A single figure from a PxWeb table in JSON-stat2 format. */
-async function haeStatFin({ taulu, query }) {
-  const url = `${SOURCES.statfin.api}/${taulu}`;
+/**
+ * One figure out of a StatFin table.
+ *
+ * An empty query used to be passed here and the first non-null cell
+ * taken. On a table with a sector, an occupation and a sex dimension
+ * that cell is whichever corner PxWeb happens to emit first — a real
+ * number, from a real table, describing something nobody asked for. So
+ * every dimension is now pinned explicitly.
+ *
+ * Nothing is addressed by code. `pick` maps a dimension, matched on its
+ * name, to the value wanted, matched on its label; both are regexes.
+ * Dimensions left unnamed fall back to the table's own total
+ * ("Yhteensä", "KOKO MAA", "SSS", "S0"), and a time dimension to its
+ * most recent period. StatFin has now renamed its table ids twice and
+ * its variable codes once, and each rename broke this file — matching on
+ * the words rather than the codes is what survives the next one.
+ */
+async function haeStatFin({ taulu, pick = {} }) {
+  const url  = `${SOURCES.statfin.api}/${taulu}`;
+  const meta = await getJSON(url);
+  const vars = meta.variables || [];
+  if (!vars.length) throw new Error(`StatFin ${taulu}: no variables in the metadata`);
+
+  const query = vars.map(v => {
+    const named = `${v.code} ${v.text}`;
+    const want  = Object.entries(pick).find(([dim]) => new RegExp(dim, "i").test(named));
+    let i;
+
+    if (want) {
+      i = v.valueTexts.findIndex(t => new RegExp(want[1], "i").test(t.trim()));
+      if (i < 0) throw new Error(`StatFin ${taulu}: no "${want[1]}" among ${v.text}`);
+    } else if (/contentscode|tiedot/i.test(named)) {
+      /* The figure dimension has no "total" to fall back on: picking
+         blind here is how a mean gets published under the word median. */
+      throw new Error(`StatFin ${taulu}: which figure? ${v.text} has ${v.values.length} of them`);
+    } else if (/vuosi|aika|period/i.test(named)) {
+      i = v.values.length - 1;                       // the most recent period
+    } else {
+      i = v.valueTexts.findIndex(t => /^(yhteensä|koko maa|sss|s0 yhteensä)/i.test(t.trim()));
+      if (i < 0) throw new Error(`StatFin ${taulu}: ${v.text} has no total to fall back on`);
+    }
+    return { code: v.code, selection: { filter: "item", values: [v.values[i]] } };
+  });
+
   const data = await getJSON(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, response: { format: "json-stat2" } })
   });
-  const v = data?.value?.find(x => x != null);
+
+  // json-stat2 gives the cells as an array, or as an object when sparse.
+  const cells = Array.isArray(data?.value) ? data.value : Object.values(data?.value ?? {});
+  const v = cells.find(x => typeof x === "number" && Number.isFinite(x));
   if (!Number.isFinite(v)) throw new Error(`StatFin ${taulu}: no numeric value`);
   return v;
 }
@@ -207,13 +358,13 @@ const PLAN = {
     { id:"hum",  label:"Ukraina: siviiliapu",   source:"um",
       fallback: 1_200_000_000, note:"kertymä, sis. vastaanottokuluja" },
     { id:"f35",  label:"hävittäjät",            source:"vk_talous",
-      fetch: () => haeMomentti({ paaluokka:27, momentti:"27.10.19", vuosi:2026 }), // TODO
+      fetch: () => haeMomentti({ paaluokka:27, momentti:"27.10.19", vuosi:2026 }),
       fallback: 1_400_000_000, note:"talousarvio 2026" },
     { id:"pmh",  label:"puolustushankinnat",    source:"vk_talous",
-      fetch: () => haeMomentti({ paaluokka:27, momentti:"27.10.18", vuosi:2026 }), // TODO
+      fetch: () => haeMomentti({ paaluokka:27, momentti:"27.10.18", vuosi:2026 }),
       fallback: 1_500_000_000, note:"talousarvio 2026" },
     { id:"pvtm", label:"Puolustusvoimat",       source:"vk_talous",
-      fetch: () => haeMomentti({ paaluokka:27, momentti:"27.10.01", vuosi:2026 }), // TODO
+      fetch: () => haeMomentti({ paaluokka:27, momentti:"27.10.01", vuosi:2026 }),
       fallback: 2_600_000_000, note:"toimintamenot 2026" },
     { id:"koko", label:"koko valtion budjetti", source:"vk_talous",
       fallback: 91_300_000_000, note:"talousarvio 2026" },
@@ -346,8 +497,13 @@ const PLAN = {
     { id:"ruoka",  label:"viikon ruokaostosta",         source:"arvio",   fallback:150,     note:"perhe, viikko" },
     { id:"lapsi",  label:"lapsilisää vuodeksi",         source:"arvio",   fallback:1500,    note:"yksi lapsi" },
     { id:"palkka", label:"kuukauden palkkaa",           source:"statfin",
-      // TODO: verify the table id against StatFin's earnings-level statistics
-      fetch: () => haeStatFin({ taulu:"pal/statfin_pal_pxt_11zt.px", query:[] }),
+      /* Palkkarakenne, not Ansiotasoindeksi: the index only publishes a
+         mean, and this unit's note says median. The site prefers the
+         median everywhere else for the same reason it does in the
+         overrun register — a few very large values should not move it. */
+      fetch: () => haeStatFin({
+        taulu: "pra/15au.px",
+        pick: { "Tiedot": "kokonaisansion mediaani" } }),
       fallback:3600, note:"mediaaniansio, brutto" },
     { id:"opp",    label:"oppilasvuotta peruskoulussa", source:"arvio",   fallback:10000,   note:"per oppilas" },
     { id:"hoit",   label:"hoitajan vuosipalkkaa",       source:"arvio",   fallback:48000,   note:"palkka + työnantajakulut" },
@@ -357,8 +513,12 @@ const PLAN = {
   ],
   vakiluku: {
     source:"statfin",
-    // TODO: verify the population-table id
-    fetch: () => haeStatFin({ taulu:"vaerak/statfin_vaerak_pxt_11ra.px", query:[] }),
+    /* The id lost its statfin_vaerak_pxt_ prefix in StatFin's rename;
+       the table itself is alive and still updated. "Väestö 31.12." is
+       the figure, not "Väkiluvun muutos" a row below it. */
+    fetch: () => haeStatFin({
+      taulu: "vaerak/11ra.px",
+      pick: { "Tiedot": "^Väestö 31" } }),
     fallback: 5_600_000
   }
 };
@@ -405,7 +565,7 @@ try {
     if (vak[nimi]) { sc.vakiluku = vak[nimi]; osui++; }
     else console.warn(`  ! ${nimi}: population figure not found, using the fallback value`);
   }
-  SOURCES.kuntien_avainluvut.retrieved = now;
+  SOURCES.statfin.retrieved = now;
   console.log(`  ✓ ${osui}/${Object.keys(SCOPES).length} scopes from the API ` +
               `(${Object.keys(vak).length} municipalities available)`);
 } catch (err) {
@@ -474,7 +634,7 @@ const out = {
   vakilukuSource: vak.source,
   scopes: Object.fromEntries(Object.entries(SCOPES).map(([k, v]) =>
     [k, { ...v, label_en: SCOPES_EN[k] || v.label }])),
-  vakilukuLahde: SOURCES.kuntien_avainluvut,
+  vakilukuLahde: SOURCES.statfin,
   items: items.map(i => ({
     id:i.id, scope:i.scope, label:i.label, amount:i.value, arvio:i.arvio || null, tuleva:!!i.tuleva, paatos:i.paatos||null, vainRekisteri:!!i.vainRekisteri,
     label_en: (ITEMS_EN[i.id] || [])[0] || i.label,
