@@ -367,6 +367,24 @@ ${altPath ? `<link rel="alternate" hreflang="${lang === "en" ? "fi" : "en"}" hre
    background:var(--ink);color:#fff;cursor:pointer}
  .bar{height:7px;background:#EDEDED;border-radius:4px;overflow:hidden;margin-top:5px}
  .bar i{display:block;height:100%;background:var(--pop)}
+ /* packages (/ratkaisut/) */
+ h2{font-family:"Bricolage Grotesque",serif;font-size:15px;text-transform:uppercase;
+   letter-spacing:.06em;color:var(--mut);margin:22px 0 6px}
+ .card h2:first-child{margin-top:0}
+ .amount-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+ .big{font-family:"Bricolage Grotesque",serif;font-size:clamp(30px,8vw,48px);
+   font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+ .pairnote{font-size:14px;margin:0 0 12px;color:#3a3a3a}
+ .plans{list-style:none;margin:0;padding:0}
+ .plans li{padding:12px 0;border-bottom:1px solid #EDEDED}
+ .plans li:last-child{border-bottom:none}
+ .plans a{font-weight:600;font-size:17px}
+ .ev{margin:0;padding-left:18px;font-size:14px}
+ .ev li{margin-bottom:6px}
+ .basis{font-size:13px;color:var(--mut);text-align:left}
+ .leftover{margin-top:10px}
+ .spots{margin:0 0 18px;padding-left:18px;font-size:14px;color:#3a3a3a}
+ .spots li{margin-bottom:6px}
 </style></head>
 <body><div class="wrap">
 <div class="topbar">
@@ -512,4 +530,192 @@ ${s > 0 ? `<div class="card">${tr.sumPerCapita((s / data.vakiluku).toLocaleStrin
       ? (lang === "en" ? `${fm(s)} € translated into everyday units.`
                        : `${fm(s)} € muutettuna vertailukelpoisiksi yksiköiksi.`)
       : (lang === "en" ? "Enter a sum." : "Syötä summa.") });
+}
+
+/* ── Packages: what a sum could solve ──────────────────────────────────
+   alternatives.json is the only data on this site that is composed
+   rather than measured, so these two pages carry more provenance than
+   anything else here: the evidence for the problem, the basis for every
+   line, the running cost the package commits the payer to next year,
+   and the body that could actually decide it. See ALTERNATIVES.md.    */
+
+/** Money at any magnitude. eurL() reports anything under a million as
+ *  "0 M€", which is exactly the range most of these packages live in. */
+const rahaL = (a, lang) => {
+  const loc = T(lang).locale;
+  if (a >= 1e9) return (a / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang === "en" ? " bn €" : " mrd €");
+  if (a >= 1e6) return (a / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 }) + " M€";
+  return new Intl.NumberFormat(loc).format(Math.round(a)) + " €";
+};
+
+const PLAN_TXT = (p, key, lang) =>
+  (lang === "en" && p[`${key}_en`]) ? p[`${key}_en`] : p[key];
+
+const planPath = (id, lang) => `${base(lang)}/${P(lang).solutions}/${id}/`;
+
+/** Same sum, same payer — the only pairing in which one package is a
+ *  real alternative to another rather than a change of subject. */
+export const planRivals = (alt, plan) =>
+  (alt?.plans ?? []).filter(
+    x => x.id !== plan.id && x.scope === plan.scope && x.budget === plan.budget);
+
+const SCOPE_ORDER = ["tampere", "helsinki", "turku", "oulu", "uusimaa", "valtio"];
+
+const scopeLabel = (data, id, lang) => {
+  const s = data.scopes?.[id];
+  return s ? L(s, lang) : id;
+};
+
+/** The sums, grouped so that two answers to one sum stay together. */
+function planGroups(data, alt, lang) {
+  const map = new Map();
+  for (const p of alt?.plans ?? []) {
+    const key = `${p.scope}|${p.budget}|${p.kind}`;
+    if (!map.has(key)) map.set(key, { scope: p.scope, budget: p.budget, kind: p.kind, plans: [] });
+    map.get(key).plans.push(p);
+  }
+  return [...map.values()].sort((a, b) => {
+    const s = SCOPE_ORDER.indexOf(a.scope) - SCOPE_ORDER.indexOf(b.scope);
+    return s !== 0 ? s : a.budget - b.budget;
+  });
+}
+
+const kindMark = (kind, lang) =>
+  kind === "vuosittainen" ? T(lang).kindYearly : T(lang).kindOnce;
+
+/* ── Packages: index ───────────────────────────────────────────────── */
+export function ratkaisutHtml(data, alt, { site, lang = DEFAULT_LANG }) {
+  const tr = T(lang), pp = P(lang), B = base(lang);
+  const groups = planGroups(data, alt, lang);
+
+  const cards = groups.map(g => {
+    const pair = g.plans.length > 1;
+    return `
+<div class="card">
+  <p class="amount-row"><span class="big">${esc(rahaL(g.budget, lang))}</span>
+    <span class="mark">${esc(kindMark(g.kind, lang))}</span>
+    <span class="mark">${esc(scopeLabel(data, g.scope, lang))}</span></p>
+  ${pair ? `<p class="pairnote"><strong>${esc(tr.sameSumTitle)}</strong> ${esc(tr.sameSumBody)}</p>` : ""}
+  <ul class="plans">
+  ${g.plans.map(p => `<li>
+    <a href="${planPath(p.id, lang)}">${esc(PLAN_TXT(p, "title", lang))}</a>
+    <span class="sub">${esc(PLAN_TXT(p, "problem", lang))}</span>
+    <span class="mark">${esc(tr.confidenceLabel[p.confidence] ?? p.confidence)}</span>
+  </li>`).join("")}
+  </ul>
+</div>`;
+  }).join("");
+
+  const body = `
+<h1>${esc(tr.solutionsTitle)}</h1>
+<p class="lede">${esc(tr.solutionsLede)}</p>
+<p class="note"><strong>${esc(tr.solutionsWhatTitle)}</strong> ${esc(tr.solutionsWhat)}</p>
+${groups.length ? cards : `<div class="card"><p>${esc(tr.solutionsEmpty)}</p></div>`}
+<p class="note"><strong>${esc(tr.caveatTitle)}</strong> ${esc(tr.solutionsCaveat)}</p>`;
+
+  return shell({
+    title: tr.solutionsTitle, path: `${B}/${pp.solutions}/`, site, body, lang,
+    altPath: lang === "en" ? "/ratkaisut/" : "/en/solutions/",
+    desc: lang === "en"
+      ? `What a given sum of public money could solve, and what exactly it would buy. ${alt?.plans?.length ?? 0} composed packages, every line sourced.`
+      : `Mitä tietty summa julkista rahaa voisi ratkaista ja mitä sillä tarkalleen ostettaisiin. ${alt?.plans?.length ?? 0} koottua pakettia, jokainen rivi lähteineen.`
+  });
+}
+
+/* ── Packages: one package ─────────────────────────────────────────── */
+export function ratkaisuHtml(data, alt, id, { site, lang = DEFAULT_LANG }) {
+  const plan = (alt?.plans ?? []).find(p => p.id === id);
+  if (!plan) return null;
+
+  const tr = T(lang), pp = P(lang), B = base(lang);
+  const units = new Map((data.units ?? []).map(u => [u.id, u]));
+  const spent = plan.lines.reduce((a, l) => a + l.amount, 0);
+  const left = plan.budget - spent;
+  const spots = (lang === "en" ? plan.blindspots_en : plan.blindspots) ?? [];
+  const rivals = planRivals(alt, plan);
+
+  const rows = plan.lines.map(l => {
+    const u = l.unit ? units.get(l.unit) : null;
+    /* The basis is the whole point of the line: either one of the site's
+       own unit prices, which the reader can already argue with on the
+       front page, or a named source. There is no third option. */
+    const basis = u
+      ? esc(tr.basisUnit(new Intl.NumberFormat(tr.locale).format(l.count),
+                         L(u, lang),
+                         new Intl.NumberFormat(tr.locale).format(u.cost)))
+      : (l.source
+          ? `<a href="${esc(l.source.url)}" rel="nofollow noopener">${esc(l.source.publisher)}</a>${
+              l.source.date ? ` <span class="sub">${esc(l.source.date)}</span>` : ""}`
+          : "");
+    return `<tr>
+      <td>${esc(PLAN_TXT(l, "label", lang))}${
+        PLAN_TXT(l, "note", lang) ? `<span class="sub">${esc(PLAN_TXT(l, "note", lang))}</span>` : ""}</td>
+      <td class="num">${esc(rahaL(l.amount, lang))}</td>
+      <td class="basis">${basis}</td>
+    </tr>`;
+  }).join("");
+
+  const body = `
+<p class="amount-row"><span class="big">${esc(rahaL(plan.budget, lang))}</span>
+  <span class="mark">${esc(kindMark(plan.kind, lang))}</span>
+  <span class="mark">${esc(scopeLabel(data, plan.scope, lang))}</span>
+  <span class="mark">${esc(tr.confidenceLabel[plan.confidence] ?? plan.confidence)}</span></p>
+<h1>${esc(PLAN_TXT(plan, "title", lang))}</h1>
+
+<div class="card">
+  <h2>${esc(tr.theProblem)}</h2>
+  <p>${esc(PLAN_TXT(plan, "problem", lang))}</p>
+  <h2>${esc(tr.theUrgency)}</h2>
+  <p>${esc(PLAN_TXT(plan, "urgency", lang))}</p>
+  <h2>${esc(tr.theEvidence)}</h2>
+  <ul class="ev">
+  ${plan.evidence.map(e => `<li><a href="${esc(e.url)}" rel="nofollow noopener">${esc(e.publisher)}</a>
+    — ${esc(e.figure)} <span class="sub">${esc(e.date)}</span></li>`).join("")}
+  </ul>
+</div>
+
+<div class="card">
+  <h2>${esc(tr.whatItBuys)}</h2>
+  <table><thead><tr>
+    <th>${esc(tr.colLine)}</th><th>${esc(tr.colCost)}</th><th>${esc(tr.colBasis)}</th>
+  </tr></thead><tbody>${rows}</tbody></table>
+  ${left > 0.5 ? `<p class="sub leftover">${esc(tr.leftUnallocated(
+      new Intl.NumberFormat(tr.locale).format(Math.round(left))))}</p>` : ""}
+</div>
+
+<div class="card">
+  <h2>${esc(tr.runningTitle)}</h2>
+  <p class="${plan.recurring.amount > 0 ? "pop" : ""}">${
+    plan.recurring.amount > 0
+      ? esc(tr.runningYearly(new Intl.NumberFormat(tr.locale).format(Math.round(plan.recurring.amount))))
+      : esc(tr.runningNone)}</p>
+  <p class="sub">${esc(PLAN_TXT(plan.recurring, "note", lang))}</p>
+</div>
+
+<div class="card">
+  <h2>${esc(tr.whoDecides)}</h2>
+  <p>${esc(PLAN_TXT(plan, "deciderBody", lang))}</p>
+  <h2>${esc(tr.theTradeoff)}</h2>
+  <p>${esc(PLAN_TXT(plan, "tradeoff", lang))}</p>
+</div>
+
+${rivals.length ? `<div class="card">
+  <h2>${esc(tr.sameSumTitle)}</h2>
+  <p>${esc(tr.sameSumBody)}</p>
+  <ul class="plans">${rivals.map(r => `<li><a href="${planPath(r.id, lang)}">${
+    esc(PLAN_TXT(r, "title", lang))}</a><span class="sub">${
+    esc(PLAN_TXT(r, "problem", lang))}</span></li>`).join("")}</ul>
+</div>` : ""}
+
+<p class="note"><strong>${esc(tr.blindSpots)}</strong></p>
+<ul class="spots">${spots.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+<p class="note"><strong>${esc(tr.caveatTitle)}</strong> ${esc(tr.solutionsCaveat)}</p>
+<p class="back"><a href="${B}/${pp.solutions}/">← ${esc(tr.solutionsAll)}</a></p>`;
+
+  return shell({
+    title: PLAN_TXT(plan, "title", lang),
+    path: planPath(plan.id, lang), site, body, lang,
+    altPath: lang === "en" ? `/ratkaisut/${plan.id}/` : `/en/solutions/${plan.id}/`,
+    desc: `${rahaL(plan.budget, lang)} — ${PLAN_TXT(plan, "problem", lang)}`
+  });
 }

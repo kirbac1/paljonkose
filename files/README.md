@@ -32,6 +32,9 @@ Open <http://localhost:3000>. That's it — `data.json` is already in the repo.
 - `/ylitykset/` — estimate vs. actual, median overrun factor
 - `/kuitti/45000/` — tax receipt: where your income tax actually goes
 - `/summa/340000000/` — turn any sum into everyday units
+- `/ratkaisut/` — what a given sum could solve: composed packages,
+  every line sourced, the running cost and the decision-maker stated
+  ([`ALTERNATIVES.md`](ALTERNATIVES.md))
 - `/p/lansirata-pk/` — a page showing both the overrun forecast and competing projects
 - `/p/ark-burgeri-pork/` — a everyday-purchase comparison and its ×5.6M bridge
 - `/sitemap.xml` — all 282 pages
@@ -43,6 +46,7 @@ Open <http://localhost:3000>. That's it — `data.json` is already in the repo.
 - `npm run dev` — dev server on port 3000
 - `npm run data` — fetches figures from the APIs, writes `data.json`
 - `npm run pages` — builds static pages into `dist/`
+- `npm run validate` — checks `alternatives.json` against its contract
 - `npm run build` — `data` + `pages`
 - `npm start` — production server (reads `PORT` and `SITE_URL` from the environment)
 
@@ -59,6 +63,7 @@ use English-language paths, so the address itself is readable:
 | `/ylitykset/` | `/en/overruns/` |
 | `/kuitti/45000/` | `/en/tax-receipt/45000/` |
 | `/summa/340000000/` | `/en/sum/340000000/` |
+| `/ratkaisut/` | `/en/solutions/` |
 | `/p/pma-hoit/` | `/en/p/pma-hoit/` |
 
 Translations live in two files:
@@ -80,6 +85,11 @@ blank spot.
 - `render.mjs` — **shared rendering**; both the server and the static build use this, so pages are always identical
 - `fetch-data.mjs` — fetches the data and writes `data.json`. **Every figure, unit price, and top-level category is defined here**
 - `data.json` — generated, but committed, so the site works without the APIs
+- `alternatives.json` — the packages behind `/ratkaisut/`. **Composed, not
+  fetched** — written by hand or by the `allocator` agent, and checked by
+  `validate-alternatives.mjs`. Optional: a release without it leaves the
+  page empty rather than failing to start
+- `validate-alternatives.mjs` — the contract for that file, in code
 - `public/` — the homepage the server serves. Build output from `../web/`, no source of its own
 - `build-pages.mjs` — static generator (optional)
 - `Dockerfile`, `docker-compose.yml`, `nginx-paljonkose.conf` — production
@@ -215,6 +225,13 @@ Worth reading before changing them.
   (0.98×) sits alongside the Crown Bridges (2.11×). Without it, the
   whole register would be open to a charge of cherry-picking an agenda
 - **Median, not average**, so one runaway project doesn't skew the picture
+- **The composed part of the site says so out loud.** `/ratkaisut/` is
+  the only place here where a figure is put together rather than
+  measured, so it carries more provenance than anything else: evidence
+  for the problem, a basis for every line, the running cost the package
+  commits the payer to next year, and the body that could actually
+  decide it. A package is only set against another with the same sum
+  and the same decision-maker — the same rule as the rail projects
 - **No personal-consumption comparisons.** Comparing everyday purchases
   ("a kilo of carrots instead of a burger") was tried and removed: it
   turns the site from examining public money into judging individual

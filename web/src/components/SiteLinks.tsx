@@ -14,10 +14,12 @@ import type { Lang } from "../types";
  */
 const LINKS = {
   fi: [
-    { href: "/ylitykset/", text: "Arvio vs. toteutunut" },
-    { href: "/kuitti/",    text: "Verokuitti" }
+    { href: "/ratkaisut/",  text: "Mitä tällä rahalla ratkaisisi?" },
+    { href: "/ylitykset/",  text: "Arvio vs. toteutunut" },
+    { href: "/kuitti/",     text: "Verokuitti" }
   ],
   en: [
+    { href: "/en/solutions/",   text: "What could this money solve?" },
     { href: "/en/overruns/",    text: "Estimate vs. actual" },
     { href: "/en/tax-receipt/", text: "Tax receipt" }
   ]

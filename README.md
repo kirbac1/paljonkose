@@ -11,7 +11,7 @@ Production: **paljonkose.fi**
 ## Structure
 
 - [`files/`](files/README.md) — Express server: `/api/data`, shareable
-  `/p/…` pages, `/ylitykset/`, `/kuitti/`, `/summa/`. Also serves the
+  `/p/…` pages, `/ylitykset/`, `/kuitti/`, `/summa/`, `/ratkaisut/`. Also serves the
   homepage (`files/public/`), which is built from `web/` at deploy time
   — `files/public/` no longer has any source of its own. The old
   vanilla-JS homepage has been removed from the repo entirely.

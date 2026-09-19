@@ -12,8 +12,8 @@ export const DEFAULT_LANG = "fi";
 /* Paths per language. English pages live under the /en/ prefix and use
    English-language slugs, so the address itself is readable. */
 export const PATHS = {
-  fi: { root: "",    p: "p", overruns: "ylitykset", receipt: "kuitti", sum: "summa" },
-  en: { root: "/en", p: "p", overruns: "overruns",  receipt: "tax-receipt", sum: "sum" }
+  fi: { root: "",    p: "p", overruns: "ylitykset", receipt: "kuitti", sum: "summa", solutions: "ratkaisut" },
+  en: { root: "/en", p: "p", overruns: "overruns",  receipt: "tax-receipt", sum: "sum", solutions: "solutions" }
 };
 
 export const T = {
@@ -93,7 +93,43 @@ export const T = {
     sumEmpty: "Syötä summa yllä.",
     sumPerCapita: (e) => `Koko maan mitassa tämä on <strong>${e}</strong> jokaista suomalaista kohden.`,
     sumCaveat:
-      "Jakolasku ei ole päätös. Yksikköhinnat ovat keskiarvoja, ja oikeassa hankkeessa hinta riippuu paikasta, laajuudesta ja ajankohdasta. Raha ei myöskään ole vapaasti siirrettävissä menokohteesta toiseen."
+      "Jakolasku ei ole päätös. Yksikköhinnat ovat keskiarvoja, ja oikeassa hankkeessa hinta riippuu paikasta, laajuudesta ja ajankohdasta. Raha ei myöskään ole vapaasti siirrettävissä menokohteesta toiseen.",
+
+    /* Packages — alternatives.json. The one part of the site that
+       composes rather than measures, so the copy says so out loud. */
+    solutionsTitle: "Mitä tällä rahalla ratkaisisi?",
+    solutionsLede:
+      "Muualla tällä sivustolla luku muutetaan mittayksiköksi. Täällä kysytään toisin päin: tämän verran julkista rahaa on olemassa täällä — mihin dokumentoituun ongelmaan se voisi mennä, ja mitä sillä tarkalleen ostettaisiin?",
+    solutionsWhatTitle: "Mitä nämä paketit ovat.",
+    solutionsWhat:
+      "Nämä eivät ole sivuston suosituksia eivätkä kenenkään päätöksiä. Ne ovat koottuja vaihtoehtoja: taustalla on ongelma, jonka olemassaolon joku muu on mitannut ja julkaissut, ja jokainen rivi on hinnoiteltu joko tämän sivuston omalla yksikköhinnalla tai erikseen merkityllä lähteellä. Luvut ovat tarkistettavissa. Valinta ei ole.",
+    solutionsEmpty: "Paketteja ei ole vielä julkaistu.",
+    solutionsAll: "Kaikki paketit",
+    sameSumTitle: "Sama summa, kaksi vastausta.",
+    sameSumBody: "Näiden välillä valinta on aito: sama raha, sama päättäjä, kaksi eri ongelmaa.",
+    sameSumLink: "Toinen vastaus samalle summalle:",
+    theProblem: "Ongelma",
+    theUrgency: "Miksi juuri nyt",
+    theEvidence: "Mihin tämä perustuu",
+    whatItBuys: "Mitä rahalla ostetaan",
+    colLine: "Erä", colCost: "Hinta", colBasis: "Peruste",
+    basisUnit: (count, unit, price) => `${count} × ${unit} · ${price} € kpl`,
+    leftUnallocated: (n) => `Jakamatta jää ${n} €.`,
+    runningTitle: "Mitä tämä maksaa ensi vuonna",
+    runningNone: "Ei jatkuvia kuluja tämän jälkeen.",
+    runningYearly: (n) => `${n} € joka vuosi tämän jälkeen.`,
+    whoDecides: "Kuka tästä päättäisi",
+    theTradeoff: "Mistä raha on pois",
+    blindSpots: "Mitä tässä laskelmassa ei ole",
+    confidenceLabel: {
+      laskettu: "laskettu lähteistä",
+      arvio: "hinnat ovat arvioita",
+      karkea: "karkea suuruusluokka"
+    },
+    kindOnce: "kertaluonteinen",
+    kindYearly: "vuodessa",
+    solutionsCaveat:
+      "Paketti ei ole toteutussuunnitelma. Yksikköhinnat ovat keskiarvoja, hankinta kilpailutetaan, ja raha on sidottu momenttiin: investointi ja käyttötalous ovat eri asia, eikä valtion rahaa voi siirtää kaupungin päätettäväksi. Siksi jokaisen paketin kohdalla lukee, kuka siitä oikeasti päättäisi — ja siksi paketteja verrataan vain sellaisiin, joilla on sama summa ja sama päättäjä."
   },
 
   en: {
@@ -169,7 +205,41 @@ export const T = {
     sumEmpty: "Enter a sum above.",
     sumPerCapita: (e) => `Across the whole country this is <strong>${e}</strong> per person in Finland.`,
     sumCaveat:
-      "A division is not a decision. Unit prices are averages, and in a real project the price depends on location, scope and timing. Money is also not freely transferable from one purpose to another."
+      "A division is not a decision. Unit prices are averages, and in a real project the price depends on location, scope and timing. Money is also not freely transferable from one purpose to another.",
+
+    solutionsTitle: "What could this money solve?",
+    solutionsLede:
+      "Everywhere else on this site a figure is turned into a unit of measure. Here the question runs the other way: this much public money exists in this place — what documented problem could it go to, and what exactly would it buy?",
+    solutionsWhatTitle: "What these packages are.",
+    solutionsWhat:
+      "They are not recommendations by this site and they are nobody's decision. They are composed alternatives: behind each one is a problem whose existence somebody else has measured and published, and every line is priced either from this site's own unit prices or from a source named beside it. The figures can be checked. The choice cannot.",
+    solutionsEmpty: "No packages have been published yet.",
+    solutionsAll: "All packages",
+    sameSumTitle: "The same sum, two answers.",
+    sameSumBody: "The choice between these is a real one: the same money, the same decision-maker, two different problems.",
+    sameSumLink: "Another answer for the same sum:",
+    theProblem: "The problem",
+    theUrgency: "Why this year",
+    theEvidence: "What this rests on",
+    whatItBuys: "What the money buys",
+    colLine: "Item", colCost: "Cost", colBasis: "Basis",
+    basisUnit: (count, unit, price) => `${count} × ${unit} · ${price} € each`,
+    leftUnallocated: (n) => `${n} € left unallocated.`,
+    runningTitle: "What this costs next year",
+    runningNone: "No continuing costs after this.",
+    runningYearly: (n) => `${n} € every year after this.`,
+    whoDecides: "Who would decide this",
+    theTradeoff: "What the money is taken from",
+    blindSpots: "What this calculation leaves out",
+    confidenceLabel: {
+      laskettu: "calculated from sources",
+      arvio: "prices are estimates",
+      karkea: "order of magnitude only"
+    },
+    kindOnce: "one-off",
+    kindYearly: "per year",
+    solutionsCaveat:
+      "A package is not an implementation plan. Unit prices are averages, procurement goes to tender, and money is tied to a budget line: investment and operating costs are different things, and state money cannot be handed to a city to decide. That is why every package states who would actually decide it — and why packages are only set against others with the same sum and the same decision-maker."
   }
 };
 

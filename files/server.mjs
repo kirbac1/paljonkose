@@ -21,7 +21,8 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
-import { combo, ogSvg, pageHtml, fmt, eur, ylityksetHtml, kuittiHtml, summaHtml } from "./render.mjs";
+import { combo, ogSvg, pageHtml, fmt, eur, ylityksetHtml, kuittiHtml, summaHtml,
+         ratkaisutHtml, ratkaisuHtml } from "./render.mjs";
 import { PATHS, LANGS, DEFAULT_LANG } from "./i18n-ui.mjs";
 
 /* Passenger doesn't guarantee a working directory, so every path is
@@ -74,10 +75,26 @@ const CANONICAL_HOST = (() => {
 
 /* ── data, reloadable without a restart ────────────────────────────── */
 let DATA = JSON.parse(await fs.readFile(P("data.json"), "utf8"));
+
+/* alternatives.json is optional: it is written by hand or by the
+   allocator agent, not by fetch-data.mjs, so a release can legitimately
+   arrive without it. A missing file leaves /ratkaisut/ empty and says so
+   on the page — it does not stop the server from starting. */
+async function readAlt() {
+  try {
+    return JSON.parse(await fs.readFile(P("alternatives.json"), "utf8"));
+  } catch (e) {
+    if (e.code !== "ENOENT") console.warn("alternatives.json unreadable:", e.message);
+    return { schema: 1, generated: null, plans: [] };
+  }
+}
+let ALT = await readAlt();
+
 async function reload() {
   DATA = JSON.parse(await fs.readFile(P("data.json"), "utf8"));
+  ALT = await readAlt();
   ogCache.clear();
-  console.log("data.json reloaded:", DATA.generated);
+  console.log("data.json reloaded:", DATA.generated, "— packages:", ALT.plans.length);
 }
 
 /* ── fonts ────────────────────────────────────────────────────────────── */
@@ -262,6 +279,11 @@ app.get("/sitemap.xml", (req, res) => {
   <url><loc>${SITE}/en/overruns/</loc></url>
   <url><loc>${SITE}/en/tax-receipt/</loc></url>
   <url><loc>${SITE}/en/sum/</loc></url>
+  <url><loc>${SITE}/ratkaisut/</loc></url>
+  <url><loc>${SITE}/en/solutions/</loc></url>
+${ALT.plans.map(pl =>
+`  <url><loc>${SITE}/ratkaisut/${pl.id}/</loc></url>
+  <url><loc>${SITE}/en/solutions/${pl.id}/</loc></url>`).join("\n")}
 ${urls.join("\n")}
 </urlset>`);
 });
@@ -289,6 +311,18 @@ for (const lang of LANGS) {
   };
   app.get(`${B}/${p.sum}/`, (req, res) => summa(null, res));
   app.get(`${B}/${p.sum}/:summa/`, (req, res) => summa(req.params.summa, res));
+
+  app.get(`${B}/${p.solutions}/`, (req, res) =>
+    res.type("html").send(ratkaisutHtml(DATA, ALT, { site: SITE, lang })));
+
+  /* An unknown id is a 404 rather than an empty page: these addresses are
+     meant to be shared, and a package that has been withdrawn should say
+     so plainly instead of rendering a shell with nothing in it. */
+  app.get(`${B}/${p.solutions}/:id/`, (req, res) => {
+    const html = ratkaisuHtml(DATA, ALT, req.params.id, { site: SITE, lang });
+    if (!html) return res.status(404).type("html").send(ratkaisutHtml(DATA, ALT, { site: SITE, lang }));
+    res.type("html").send(html);
+  });
 }
 
 

@@ -83,7 +83,7 @@ describe("App", () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Muut sivut" });
     const hrefs = within(nav).getAllByRole("link").map(a => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/ylitykset/", "/kuitti/"]);
+    expect(hrefs).toEqual(["/ratkaisut/", "/ylitykset/", "/kuitti/"]);
   });
 
   it("switches the page links along with the language", async () => {
@@ -92,7 +92,7 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "In English" }));
     const nav = screen.getByRole("navigation", { name: "More pages" });
     const hrefs = within(nav).getAllByRole("link").map(a => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/en/overruns/", "/en/tax-receipt/"]);
+    expect(hrefs).toEqual(["/en/solutions/", "/en/overruns/", "/en/tax-receipt/"]);
   });
 
   it("resets the reader's edited price when the spending item changes", async () => {
