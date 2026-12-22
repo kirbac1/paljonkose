@@ -95,6 +95,22 @@ describe("App", () => {
     expect(hrefs).toEqual(["/en/overruns/", "/en/tax-receipt/"]);
   });
 
+  it("shows the newest stories, and nothing at all when there are none", async () => {
+    const { unmount } = render(<App />);
+    expect(await screen.findByRole("status")).toBeInTheDocument();
+    expect(screen.queryByText("Uutisissa nyt")).toBeNull();
+    unmount();
+
+    vi.stubGlobal("fetch", vi.fn((url: string) => url === "/api/uutiset"
+      ? Promise.resolve({ ok: true, json: async () => ({ jutut: [
+          { id: "a-1", otsikko: "Tori maksoi", summa: 125000, alue: "Tampere", vertailu: { n: 83, mita: "lapsilisää vuodeksi" } }
+        ] }) })
+      : Promise.reject(new Error("offline"))));
+    render(<App />);
+    expect(await screen.findByRole("link", { name: /Tori maksoi/ })).toHaveAttribute("href", "/uutiset/a-1/");
+    expect(screen.getByText(/83 lapsilisää/)).toBeInTheDocument();
+  });
+
   it("resets the reader's edited price when the spending item changes", async () => {
     const user = userEvent.setup();
     render(<App />);

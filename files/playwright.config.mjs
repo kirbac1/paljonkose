@@ -11,7 +11,7 @@ export default defineConfig({
     trace: "retain-on-failure"
   },
   webServer: {
-    command: `PORT=${PORT} SITE_URL=http://localhost:${PORT} node server.mjs`,
+    command: `DATA_DIR=./test-results/data PORT=${PORT} SITE_URL=http://localhost:${PORT} node server.mjs`,
     port: PORT,
     reuseExistingServer: !process.env.CI
   }

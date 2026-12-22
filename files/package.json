@@ -8,15 +8,22 @@
     "dev": "PORT=3000 SITE_URL=http://localhost:3000 node server.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "digest:collect": "node digest-collect.mjs",
+    "digest:send": "node digest-send.mjs",
+    "db:import": "node db-import.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "nodemailer": "^11.0.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
     "vitest": "^4.1.11"
   },
-  "main": "app.js"
+  "main": "app.js",
+  "engines": {
+    "node": ">=22.13"
+  }
 }

@@ -9,6 +9,7 @@ import { ScopeChips } from "./components/ScopeChips";
 import { OwnSum } from "./components/OwnSum";
 import { BudgetTicker } from "./components/BudgetTicker";
 import { SiteLinks } from "./components/SiteLinks";
+import { News, TopNav } from "./components/News";
 
 export default function App() {
   const [lang, toggleLang] = useLang();
@@ -85,6 +86,17 @@ export default function App() {
     const path = comboPath(calc, lang);
     const url = path ? `${origin}${path}` : window.location.href;
 
+    // On a phone the system's own share sheet reaches WhatsApp, Instagram and
+    // the rest in one tap. Closing it is not an error.
+    if (typeof navigator.share === "function" && window.matchMedia?.("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title: t.title, url });
+        return;
+      } catch (e) {
+        if (e instanceof Error && e.name === "AbortError") return;
+      }
+    }
+
     // The clipboard gets the bare URL and nothing else. A sentence with the
     // link buried at the end cannot be pasted into an address bar, and some
     // apps decline to turn it into a link at all. The figures are already on
@@ -112,9 +124,7 @@ export default function App() {
   return (
     <div className="wrap">
       <div className="top">
-        <div className="topleft">
-          <span className="tag">{t.daily}</span>
-        </div>
+        <TopNav lang={lang} />
         <button type="button" className="langsw" onClick={toggleLang}>
           {t.otherLang}
         </button>
@@ -136,6 +146,7 @@ export default function App() {
         shareLabel={shareLabel}
       />
 
+      <News lang={lang} />
       <OwnSum lang={lang} onSubmit={submitOwn} />
       <BudgetTicker annualBudget={budget} lang={lang} />
       <SiteLinks lang={lang} />

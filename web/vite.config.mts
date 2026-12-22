@@ -14,7 +14,10 @@ export default defineConfig({
       "/api": "http://localhost:3000",
       "/p": "http://localhost:3000",
       "/ylitykset": "http://localhost:3000",
-      "/kuitti": "http://localhost:3000"
+      "/kuitti": "http://localhost:3000",
+      "/uutiset": "http://localhost:3000",
+      "/tietokanta": "http://localhost:3000",
+      "/tilaa": "http://localhost:3000"
     }
   },
   test: {

@@ -1,0 +1,8 @@
+{
+  "ohje": "vainVinkki: true = only the headline and link are shown to the editor, nothing is sent to the AI or published. Yle's RSS terms (https://yle.fi/aihe/a/20-10008076) allow linking to its stories but not copying or modifying them, so Yle must stay that way. vainRaha: true = skip items with no euro amount.",
+  "syotteet": [
+    {"nimi": "Traficom", "url": "https://www.traficom.fi/feed/rss/fi/117", "aihe": "kyber", "alue": "valtio", "vainRaha": false, "vainVinkki": false},
+    {"nimi": "Yle", "url": "https://yle.fi/rss/uutiset/paauutiset", "aihe": "raha", "alue": "valtio", "vainRaha": true, "vainVinkki": true},
+    {"nimi": "Yle Pirkanmaa", "url": "https://yle.fi/rss/t/18-146831/fi", "aihe": "raha", "alue": "tampere", "vainRaha": true, "vainVinkki": true}
+  ]
+}

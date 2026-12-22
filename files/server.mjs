@@ -23,6 +23,9 @@ import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import { combo, ogSvg, pageHtml, fmt, eur, ylityksetHtml, kuittiHtml, summaHtml } from "./render.mjs";
 import { PATHS, LANGS, DEFAULT_LANG } from "./i18n-ui.mjs";
+import { avaa, alusta } from "./digest/db.mjs";
+import { lisaaReitit } from "./digest/routes.mjs";
+import { lahetin, postiValmis } from "./digest/mail.mjs";
 
 /* Passenger doesn't guarantee a working directory, so every path is
    computed from this file's own location. A relative path works in
@@ -105,6 +108,10 @@ function renderOg(c) {
   return png;
 }
 
+const svgPng = svg => new Resvg(svg, {
+  font: { loadSystemFonts: true, fontFiles, defaultFontFamily: "DejaVu Sans" }
+}).render().asPng();
+
 /* ── share counter ────────────────────────────────────────────────── */
 let stats = {};
 try { stats = JSON.parse(await fs.readFile(STATS, "utf8")); } catch {}
@@ -125,6 +132,8 @@ const bump = (slug, key) => {
 /* ── routes ───────────────────────────────────────────────────────────── */
 const app = express();
 app.disable("x-powered-by");
+// nginx and Passenger run on this machine; only they may say who the reader is
+app.set("trust proxy", "loopback");
 app.use(express.json({ limit: "4kb" }));
 
 /* Redirect every other hostname to the canonical one, before any route runs.
@@ -240,8 +249,26 @@ app.post("/api/reload", async (req, res) => {
   res.json({ ok: true, generated: DATA.generated });
 });
 
+/* ── news, database, letter ───────────────────────────────────────────
+   Optional by design: if the database cannot be opened (an old Node, a
+   read-only disk), the calculator must keep working without it. */
+let digest = null;
+try {
+  digest = await avaa();
+  alusta(digest, DATA, JSON.parse(await fs.readFile(P("digest", "seed.json"), "utf8")));
+  lisaaReitit(app, { db: digest, data: () => DATA, site: SITE, png: svgPng,
+    laheta: postiValmis() ? await lahetin() : null });
+} catch (e) {
+  digest = null;
+  console.warn("News and database pages are off:", e.message);
+}
+
 app.get("/sitemap.xml", (req, res) => {
   const urls = [];
+  if (digest) {
+    for (const x of ["uutiset", "tietokanta", "tilaa"]) urls.push(`  <url><loc>${SITE}/${x}/</loc></url>`);
+    for (const j of digest.julkaistut({ koko: 1000 })) urls.push(`  <url><loc>${SITE}/uutiset/${j.id}/</loc><lastmod>${j.julkaistu.slice(0, 10)}</lastmod></url>`);
+  }
   for (const i of DATA.items)
     for (const u of DATA.units) {
       const c = combo(DATA, i.id, u.id);
