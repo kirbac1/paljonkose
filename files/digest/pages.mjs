@@ -185,7 +185,7 @@ export const nappiHtml = ({ site, otsikko, teksti, nappi, polku }) => sivu({ osa
 
 export const tietosuojaHtml = ({ site, yhteys, brevo = /brevo\.com$/i.test(process.env.SMTP_HOST || "") }) => sivu({ osa: "", title: "Tietosuoja", path: "/tietosuoja/", site, desc: "Mitä tietoja Paljonko se on? tallentaa.",
   body: `<h1>Tietosuoja</h1><div class="card"><p style="margin-top:0"><strong>Kirjeen tilaajat.</strong> Tallennamme sähköpostiosoitteen, valitsemasi aiheet ja alueet sekä tilauksen ja viimeisen kirjeen ajan. Käytämme niitä vain kirjeen lähettämiseen, ja peruste on suostumuksesi.</p>
-<p><strong>Kuinka kauan.</strong> Tiedot poistetaan heti, kun lopetat tilauksen. Vahvistamaton osoite poistetaan viikon kuluttua.</p>
+<p><strong>Kuinka kauan.</strong> Tiedot poistetaan heti, kun lopetat tilauksen, ja varmuuskopioista kahden viikon kuluessa. Vahvistamaton osoite poistetaan viikon kuluttua.</p>
 <p><strong>Äänet.</strong> Äänestyksestä tallennetaan vain lukumäärä. Selaimesi muistaa, mitä valitsit.</p>
 <p><strong>Ei seurantaa.</strong> Kirjeissä ei ole seurantakuvia, emmekä myy osoitteita.${brevo ? " Kirjeet lähtevät Brevo-palvelun kautta, joka käsittelee osoitetta puolestamme." : ""} Sivuston fontit haetaan Googlen palvelimelta, joka näkee IP-osoitteesi.</p>
 <p style="margin-bottom:0"><strong>Oikeutesi.</strong> Voit pyytää tietosi, korjata ne tai poistaa ne${yhteys ? `: ${esc(yhteys)}` : ""}. Voit myös valittaa tietosuojavaltuutetulle (tietosuoja.fi).</p></div>` });

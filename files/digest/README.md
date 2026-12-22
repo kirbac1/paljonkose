@@ -59,6 +59,13 @@ Needs Node 22.13 or newer. On an older one the calculator still works and these 
     0 6,11,16 * * *   cd ~/httpdocs/files && ~/.nodenv/versions/22/bin/node digest-collect.mjs
     0 7 * * *         cd ~/httpdocs/files && ~/.nodenv/versions/22/bin/node digest-send.mjs
 
+## Where the data is
+
+`~/paljonkose-data`, outside the releases, so a deploy never touches it: `paljonkose.db`, `stats.json` and
+`varmuuskopiot/` (one copy a day, 14 kept, made by `digest-collect.mjs`). The copies are on the same server:
+add the folder to Plesk's own backup, sent somewhere else, in case the server is lost.
+Database file permissions are owner-only.
+
 ## Adding a lot of data
 
 `node db-import.mjs` loads an open-data CSV, added up per supplier and year. See the top of the file.

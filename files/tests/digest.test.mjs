@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import express from "express";
 import fs from "node:fs";
 import { eurot, vertaa, vertailut, pisinLaina, luonnosViat, slug } from "../digest/text.mjs";
-import { avaa, alusta } from "../digest/db.mjs";
+import { avaa, alusta, varmuuskopioi } from "../digest/db.mjs";
 import { lueRss, luonnostele, keraa } from "../digest/agent.mjs";
 import { kysy, hinta } from "../digest/malli.mjs";
 import { virallinen, lueSivu, kohtaSivulta } from "../digest/tarkistus.mjs";
@@ -363,6 +363,14 @@ describe("the agents after the collector", () => {
     for (let i = 0; i < 2; i++) { const u = await avaa(f); expect(u.juttu("a").analyysi).toEqual([]); u.sulje(); }
     for (const p of ["", "-wal", "-shm"]) fs.rmSync(f + p, { force: true });
   });
+});
+
+it("makes a backup that opens, once a day, and drops the oldest", async () => {
+  const kansio = fs.mkdtempSync(`${(await import("node:os")).tmpdir()}/kopio-`), db = await avaa(":memory:"); alusta(db, data, siemen); db.tilaa("a@x.fi", [], []);
+  for (const pvm of ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-22"]) varmuuskopioi(db, { kansio, pida: 2, pvm });
+  expect(fs.readdirSync(kansio)).toEqual(["paljonkose-2026-12-21.db", "paljonkose-2026-12-22.db"]);
+  const k = await avaa(`${kansio}/paljonkose-2026-12-22.db`); expect(k.menojaYhteensa()).toBe(db.menojaYhteensa()); expect(k.tilaa("a@x.fi", [], []).avain).toBeTruthy();
+  k.sulje(); db.sulje(); fs.rmSync(kansio, { recursive: true });
 });
 
 describe("the economy page", () => {

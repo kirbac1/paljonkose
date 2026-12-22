@@ -62,6 +62,19 @@ export async function avaa(tiedosto) {
   return kerros(db);
 }
 
+/** One whole copy a day beside the database, the newest `pida` kept. */
+export function varmuuskopioi(db, { kansio = path.join(datakansio(), "varmuuskopiot"), pida = 14, pvm = nyt().slice(0, 10) } = {}) {
+  fs.mkdirSync(kansio, { recursive: true, mode: 0o700 });
+  const f = path.join(kansio, `paljonkose-${pvm}.db`);
+  if (!fs.existsSync(f)) {
+    fs.rmSync(`${f}.tmp`, { force: true });
+    db.raw.prepare("VACUUM INTO ?").run(`${f}.tmp`);
+    fs.chmodSync(`${f}.tmp`, 0o600); fs.renameSync(`${f}.tmp`, f);
+  }
+  for (const x of fs.readdirSync(kansio).filter(n => /^paljonkose-[\d-]+\.db$/.test(n)).sort().slice(0, -pida)) fs.rmSync(path.join(kansio, x));
+  return f;
+}
+
 function kerros(db) {
   const k = {};
   const q = sql => (k[sql] ??= db.prepare(sql));

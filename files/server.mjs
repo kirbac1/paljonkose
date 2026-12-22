@@ -23,7 +23,7 @@ import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import { combo, ogSvg, pageHtml, fmt, eur, ylityksetHtml, kuittiHtml, summaHtml } from "./render.mjs";
 import { PATHS, LANGS, DEFAULT_LANG } from "./i18n-ui.mjs";
-import { avaa, alusta } from "./digest/db.mjs";
+import { avaa, alusta, datakansio } from "./digest/db.mjs";
 import { lisaaReitit } from "./digest/routes.mjs";
 import { lahetin, postiValmis } from "./digest/mail.mjs";
 import { ajaPutki } from "./digest/putki.mjs";
@@ -45,7 +45,10 @@ try {
 }
 
 const PORT  = process.env.PORT || 3000;
-const STATS = process.env.STATS_FILE || "./stats.json";
+// A relative STATS_FILE would sit inside one release and be lost with the next
+// deploy, so the counts live beside the database. The old place is read once.
+const STATS_OLD = process.env.STATS_FILE || "./stats.json";
+const STATS = path.isAbsolute(STATS_OLD) ? STATS_OLD : path.join(datakansio(), "stats.json");
 
 /* SITE is baked into canonical links, og:url and og:image, so getting it
    wrong is not cosmetic: it tells search engines the wrong address and makes
@@ -115,12 +118,12 @@ const svgPng = svg => new Resvg(svg, {
 
 /* ── share counter ────────────────────────────────────────────────── */
 let stats = {};
-try { stats = JSON.parse(await fs.readFile(STATS, "utf8")); } catch {}
+for (const f of [STATS, STATS_OLD]) try { stats = JSON.parse(await fs.readFile(f, "utf8")); break; } catch {}
 let dirty = false;
 setInterval(async () => {
   if (!dirty) return;
   dirty = false;
-  try { await fs.writeFile(STATS, JSON.stringify(stats), "utf8"); }
+  try { await fs.mkdir(path.dirname(STATS), { recursive: true, mode: 0o700 }); await fs.writeFile(STATS, JSON.stringify(stats), "utf8"); }
   catch (e) { console.warn("writing stats failed:", e.message); }
 }, 30_000);
 
