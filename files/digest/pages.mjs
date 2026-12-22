@@ -34,6 +34,9 @@ const TYYLI = `<style>
  .item:last-child{border:0}.item b{display:block}.item .eur{font-weight:800;font-size:18px;text-align:right;white-space:nowrap}
  .item .small{margin:2px 0 0}
  @media(max-width:520px){.item{grid-template-columns:1fr}.item .eur{text-align:left}}
+ .signup h2{font-size:21px;line-height:1.2;margin:0 0 4px}
+ .signup .go{display:flex;gap:9px;flex-wrap:wrap}.signup .go input{flex:1 1 220px;min-width:0;max-width:none;font:inherit;font-size:16px;padding:14px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+ .signup .go button{flex:0 1 auto;padding:14px 24px}@media(max-width:520px){.signup .go button{flex:1 1 100%}}
  .msg{background:#fff;border-left:5px solid #0B7F63;border-radius:12px;padding:13px 16px;font-weight:600;margin:0 0 16px}
  .msg.bad{border-color:#D81E4A}
 </style>`;
@@ -57,16 +60,25 @@ const kohta = (nimi, arvo, kohdat, muu) => `<div class="chips" role="group" aria
   const p = new URLSearchParams(Object.entries({ ...muu, [nimi.toLowerCase()]: id }).filter(([, v]) => v));
   return `<a class="chip"${id === arvo ? ' aria-current="true"' : ""} href="/uutiset/${p.size ? `?${p}` : ""}">${esc(t)}</a>`; }).join("")}</div>`;
 
-export function uutisetHtml(jutut, { site, yksikot, aihe, alue }) {
+/** Only the address is asked here. Topics come after the link in the first message. */
+const tilausruutu = (auki, otsikko = "Päivän rahat sähköpostiin") => auki ? `<form class="card signup" method="post" action="/tilaa/"><h2>${otsikko}</h2>
+<p class="small">Korkeintaan yksi lyhyt kirje päivässä. Ilmainen.</p>
+<div class="go"><input type="email" name="email" required autocomplete="email" maxlength="254" aria-label="Sähköpostiosoite" placeholder="Sähköpostiosoitteesi"><button>Tilaa</button></div>
+<div style="position:absolute;left:-9999px" aria-hidden="true"><label>Jätä tyhjäksi<input name="nettisivu" tabindex="-1" autocomplete="off"></label></div>
+<p class="small" style="margin:12px 0 0">Käytämme osoitetta vain kirjettä varten. <a href="/tietosuoja/">Tietosuoja</a></p></form>`
+  : `<div class="card"><strong>Päivän rahat sähköpostiin:</strong> tilaus avautuu pian.</div>`;
+
+export function uutisetHtml(jutut, { site, yksikot, aihe, alue, auki }) {
   const body = `<h1>Päivän rahat</h1>
 <p class="lede">Mihin yhteistä rahaa käytettiin, ja mitä muuta samalla summalla saisi. Lyhyesti ja lähteen kanssa.</p>
+${auki ? tilausruutu(true) : ""}
 ${kohta("Aihe", aihe, AIHEET, { alue })}${kohta("Alue", alue, ALUEET, { aihe })}
 <div style="height:10px"></div>
 ${jutut.map(j => { const v = vertaa(j.summa, yksikot, 1)[0]; return `<article class="card story">${meta(j)}
   <h2><a href="/uutiset/${j.id}/">${esc(j.otsikko)}</a></h2><p style="margin:0">${esc(j.tiivistelma)}</p>
   ${v ? `<p class="instead">Samalla rahalla: ${fmt(v.count)} ${esc(v.label)}</p>` : ""}</article>`; }).join("")
   || `<div class="card">Tällä rajauksella ei ole vielä uutisia. <a href="/uutiset/">Näytä kaikki</a></div>`}
-<div class="card"><strong>Haluatko nämä sähköpostiin?</strong> <a href="/tilaa/">Valitse aiheet ja tilaa kirje</a>. Se on ilmainen.</div>`;
+${auki ? "" : tilausruutu(false)}`;
   return sivu({ osa: "/uutiset/", title: "Päivän rahat", path: "/uutiset/", site, body,
     desc: "Lyhyet uutiset julkisesta rahasta: mitä maksettiin ja mitä muuta samalla saisi." });
 }
@@ -77,7 +89,7 @@ export const vaihtoehdot = (j, yksikot) => {
   return v.length ? [...v.map(x => ({ id: x.id, teksti: `${fmt(x.count)} ${x.label}`, cost: x.cost })), { id: "sama", teksti: "Juuri tähän, mihin se meni" }] : [];
 };
 
-export function juttuHtml(j, { site, yksikot }) {
+export function juttuHtml(j, { site, yksikot, auki }) {
   const url = `${site}/uutiset/${j.id}/`, valinnat = vaihtoehdot(j, yksikot);
   const body = `<article class="card story">${meta(j)}<h1>${esc(j.otsikko)}</h1>
 <p style="font-size:18px;margin:0">${esc(j.tiivistelma)}</p>
@@ -94,7 +106,7 @@ ${valinnat.length ? `<section class="calcbox" aria-labelledby="q"><h2 id="q">Mih
 <div class="share"><button type="button" id="sh">Jaa</button>
 <a class="alt" href="https://wa.me/?text=${encodeURIComponent(`${j.otsikko} ${url}`)}" rel="noopener">WhatsApp</a>
 <a class="alt" href="/uutiset/${j.id}/kuva.png" download="paljonkose-${j.id}.png">Lataa kuva someen</a></div></article>
-<div class="card"><strong>Lisää tällaisia?</strong> <a href="/tilaa/">Tilaa päivän rahat sähköpostiin</a></div>
+${tilausruutu(auki, "Lisää tällaisia sähköpostiin?")}
 <script>
 (function(){
  var u=${JSON.stringify(url)}, sh=document.getElementById("sh");
@@ -126,19 +138,23 @@ ${sivuja > 1 ? `<p style="display:flex;justify-content:space-between;margin:16px
   return sivu({ osa: "/tietokanta/", title: "Julkisen rahan tietokanta", path: "/tietokanta/", site, body, desc: "Hae valtion ja kaupunkien menoja lähteineen. Lataa CSV tai JSON." });
 }
 
-const ruudut = (nimi, kohdat) => Object.entries(kohdat).map(([id, t]) => `<label class="check"><input type="checkbox" name="${nimi}" value="${id}">${esc(t)}</label>`).join("");
+const ruudut = (nimi, kohdat, valitut = []) => Object.entries(kohdat).map(([id, t]) => `<label class="check"><input type="checkbox" name="${nimi}" value="${id}"${valitut.includes(id) ? " checked" : ""}>${esc(t)}</label>`).join("");
 
 export function tilaaHtml({ site, auki, viesti, huono }) {
   const body = `<h1>Päivän rahat sähköpostiin</h1><p class="lede">Korkeintaan yksi kirje päivässä, muutama lyhyt uutinen. Ilmainen, ja lopetat yhdellä painalluksella.</p>
 ${viesti ? `<p class="msg${huono ? " bad" : ""}" role="status">${esc(viesti)}</p>` : ""}
-${auki ? `<form class="card" method="post" action="/tilaa/"><label class="f">Sähköposti<input type="email" name="email" required autocomplete="email" maxlength="254"></label>
-<div style="position:absolute;left:-9999px" aria-hidden="true"><label>Jätä tyhjäksi<input name="nettisivu" tabindex="-1" autocomplete="off"></label></div>
-<fieldset><legend>Aiheet (tyhjä = kaikki)</legend>${ruudut("aiheet", AIHEET)}</fieldset>
-<fieldset><legend>Alueet (tyhjä = kaikki)</legend>${ruudut("alueet", ALUEET)}</fieldset>
-<button style="width:100%;padding:15px">Tilaa</button><p class="small" style="margin:14px 0 0">Tallennamme osoitteen ja valintasi vain kirjettä varten. <a href="/tietosuoja/">Tietosuoja</a></p></form>`
+${auki ? (viesti && !huono ? "" : tilausruutu(true, "Aloita sähköpostista"))
   : `<div class="card">Kirjeen tilaus avautuu pian. Sillä välin uutiset löytyvät <a href="/uutiset/">täältä</a>, ja voit seurata niitä myös <a href="/uutiset.xml">RSS-syötteenä</a>.</div>`}`;
   return sivu({ osa: "/tilaa/", title: "Tilaa Päivän rahat", path: "/tilaa/", site, body, desc: "Lyhyt kirje julkisesta rahasta. Valitse aiheet ja kaupungit." });
 }
+
+/** Opened from the reader's own link: confirms the address and picks the topics. */
+export const valinnatHtml = ({ site, tilaaja: t }) => sivu({ osa: "", title: "Valitse aiheet", path: "/tilaa/", site, noindex: true, desc: "Valitse aiheet",
+  body: `<h1>${t.vahvistettu ? "Muuta aiheita" : "Mistä haluat kuulla?"}</h1><p class="lede">Valitse vapaasti. Jos et valitse mitään, saat kaiken.</p>
+<form class="card" method="post" action="/tilaa/vahvista/${encodeURIComponent(t.avain)}/"><input type="hidden" name="valinnat" value="1">
+<fieldset><legend>Aiheet</legend>${ruudut("aiheet", AIHEET, t.aiheet)}</fieldset>
+<fieldset><legend>Alueet</legend>${ruudut("alueet", ALUEET, t.alueet)}</fieldset>
+<button style="width:100%;padding:15px">${t.vahvistettu ? "Tallenna" : "Vahvista tilaus"}</button></form>` });
 
 /** A button instead of acting on the link itself: mail scanners open every link. */
 export const nappiHtml = ({ site, otsikko, teksti, nappi, polku }) => sivu({ osa: "", title: otsikko, path: "/tilaa/", site, noindex: true, desc: otsikko,

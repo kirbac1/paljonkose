@@ -22,21 +22,21 @@ const runko = (sisus, alas) => `<!DOCTYPE html><html lang="fi"><body style="marg
 export function vahvistusviesti(site, avain) {
   const url = `${site}/tilaa/vahvista/${avain}/`;
   return { subject: "Vahvista tilaus: Päivän rahat",
-    text: `Hei!\n\nVahvista, että haluat Päivän rahat -kirjeen:\n${url}\n\nJos et tilannut tätä, älä tee mitään. Osoite poistetaan viikon kuluttua.`,
+    text: `Hei!\n\nValitse aiheet ja vahvista, että haluat Päivän rahat -kirjeen:\n${url}\n\nJos et tilannut tätä, älä tee mitään. Osoite poistetaan viikon kuluttua.`,
     html: runko(`<div style="background:#fff;border-radius:20px;padding:22px"><h1 style="font-size:24px;margin:0 0 12px">Vielä yksi painallus</h1>
-<p style="font-size:16px;line-height:1.5">Vahvista, että haluat Päivän rahat -kirjeen.</p>
-<p><a href="${esc(url)}" style="display:inline-block;background:#17123A;color:#fff;text-decoration:none;font-weight:bold;border-radius:99px;padding:14px 22px">Vahvista tilaus</a></p></div>`,
+<p style="font-size:16px;line-height:1.5">Valitse aiheet ja vahvista, että haluat Päivän rahat -kirjeen.</p>
+<p><a href="${esc(url)}" style="display:inline-block;background:#17123A;color:#fff;text-decoration:none;font-weight:bold;border-radius:99px;padding:14px 22px">Valitse aiheet ja vahvista</a></p></div>`,
       "Jos et tilannut tätä, älä tee mitään. Osoite poistetaan viikon kuluttua.") };
 }
 
 export function koosteviesti(site, jutut, yksikot, avain, pvm = new Date()) {
   const paiva = pvm.toLocaleDateString("fi-FI", { timeZone: "Europe/Helsinki", day: "numeric", month: "numeric" });
-  const peru = `${site}/peru/${avain}/`;
+  const peru = `${site}/peru/${avain}/`, muuta = `${site}/tilaa/vahvista/${avain}/`;
   const osat = jutut.map(j => ({ j, v: vertaa(j.summa, yksikot, 1)[0], url: `${site}/uutiset/${j.id}/` }));
   return {
     subject: `Päivän rahat ${paiva}: ${jutut[0].otsikko}`,
     headers: { "List-Unsubscribe": `<${peru}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-    text: osat.map(({ j, v, url }) => `${j.otsikko}\n${j.tiivistelma}\n${v ? `Samalla rahalla: ${fmt(v.count)} ${v.label}\n` : ""}${url}\nLähde: ${j.lahde_nimi} ${j.lahde_url}`).join("\n\n") + `\n\nLopeta tilaus: ${peru}`,
+    text: osat.map(({ j, v, url }) => `${j.otsikko}\n${j.tiivistelma}\n${v ? `Samalla rahalla: ${fmt(v.count)} ${v.label}\n` : ""}${url}\nLähde: ${j.lahde_nimi} ${j.lahde_url}`).join("\n\n") + `\n\nMuuta aiheita: ${muuta}\nLopeta tilaus: ${peru}`,
     html: runko(`<h1 style="font-size:28px;margin:0 0 16px">Päivän rahat ${esc(paiva)}</h1>` + osat.map(({ j, v, url }) =>
       `<div style="background:#fff;border-radius:20px;padding:20px;margin:0 0 14px">
 <p style="font-size:13px;margin:0 0 6px;color:#5d5975">${esc(AIHEET[j.aihe])} · ${esc(ALUEET[j.alue])}</p>
@@ -44,7 +44,7 @@ export function koosteviesti(site, jutut, yksikot, avain, pvm = new Date()) {
 <p style="font-size:16px;line-height:1.5;margin:0">${esc(j.tiivistelma)}</p>
 ${v ? `<p style="background:#0B7F63;color:#fff;border-radius:12px;padding:10px 14px;font-weight:bold;margin:12px 0 0">Samalla rahalla: ${fmt(v.count)} ${esc(v.label)}</p>` : ""}
 <p style="font-size:13px;margin:12px 0 0">Lähde: <a href="${esc(j.lahde_url)}" style="color:#17123A">${esc(j.lahde_nimi)}</a></p></div>`).join(""),
-      `Vertailut ovat laskelmia, eivät väitteitä siitä, mitä olisi pitänyt tehdä. <a href="${esc(peru)}" style="color:#17123A">Lopeta tilaus</a>`)
+      `Vertailut ovat laskelmia, eivät väitteitä siitä, mitä olisi pitänyt tehdä. <a href="${esc(muuta)}" style="color:#17123A">Muuta aiheita</a> · <a href="${esc(peru)}" style="color:#17123A">Lopeta tilaus</a>`)
   };
 }
 

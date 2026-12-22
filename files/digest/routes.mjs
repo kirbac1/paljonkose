@@ -45,6 +45,7 @@ export function lomakeJuttu(b) {
 export function lisaaReitit(app, { db, data, site, png, laheta }) {
   const lomake = express.urlencoded({ extended: false, limit: "16kb" });
   const yksikot = () => data().units;
+  const auki = () => !!laheta && postiValmis();
   const kuvat = new Map();
   const kuva = (avain, svg) => {
     if (!kuvat.has(avain)) { if (kuvat.size > 200) kuvat.delete(kuvat.keys().next().value); kuvat.set(avain, png(svg)); }
@@ -56,14 +57,14 @@ export function lisaaReitit(app, { db, data, site, png, laheta }) {
   /* ── news ── */
   app.get("/uutiset/", (req, res) => {
     const aihe = vainTunnetut(req.query.aihe, AIHEET)[0] || "", alue = vainTunnetut(req.query.alue, ALUEET)[0] || "";
-    html(res, sivut.uutisetHtml(db.julkaistut({ aihe, alue }), { site, yksikot: yksikot(), aihe, alue }));
+    html(res, sivut.uutisetHtml(db.julkaistut({ aihe, alue }), { site, yksikot: yksikot(), aihe, alue, auki: auki() }));
   });
   app.get("/uutiset.xml", (req, res) => res.type("application/rss+xml").send(sivut.syoteXml(db.julkaistut(), site)));
   app.get("/api/uutiset", (req, res) => res.set("Cache-Control", "public, max-age=60").json({ jutut: db.julkaistut({ koko: 3 }).map(j => ({
     id: j.id, otsikko: j.otsikko, summa: j.summa, alue: ALUEET[j.alue], vertailu: vertaa(j.summa, yksikot(), 1).map(v => ({ n: v.count, mita: v.label }))[0] ?? null })) }));
 
   app.param("juttu", (req, res, next, id) => { req.juttu = db.julkaistuJuttu(id); req.juttu ? next() : res.status(404).type("html").send(sivut.nappiHtml({ site, otsikko: "Uutista ei löydy", teksti: "Se on ehkä poistettu tai linkki on vanhentunut." })); });
-  app.get("/uutiset/:juttu/", (req, res) => html(res, sivut.juttuHtml(req.juttu, { site, yksikot: yksikot() })));
+  app.get("/uutiset/:juttu/", (req, res) => html(res, sivut.juttuHtml(req.juttu, { site, yksikot: yksikot(), auki: auki() })));
   for (const [nimi, pysty] of [["og", false], ["kuva", true]])
     app.get(`/uutiset/:juttu/${nimi}.png`, (req, res) => {
       const svg = sivut.juttuSvg(req.juttu, yksikot(), pysty);
@@ -101,11 +102,11 @@ export function lisaaReitit(app, { db, data, site, png, laheta }) {
   });
 
   /* ── subscription ── */
-  const auki = () => !!laheta && postiValmis(), tilausRaja = rajoitin(5, 36e5);
+  const tilausRaja = rajoitin(5, 36e5);
   app.get("/tilaa/", (req, res) => html(res, sivut.tilaaHtml({ site, auki: auki() }), 0));
   app.post("/tilaa/", lomake, async (req, res) => {
     const vastaa = (viesti, huono, koodi = 200) => html(res.status(koodi), sivut.tilaaHtml({ site, auki: auki(), viesti, huono }), 0);
-    const ok = () => vastaa("Katso sähköpostisi. Tilaus alkaa, kun painat vahvistuslinkkiä.");
+    const ok = () => vastaa("Katso sähköpostisi. Avaa viestin linkki, valitse aiheet ja vahvista.");
     if (!auki()) return vastaa("Tilaus ei ole vielä auki.", true, 503);
     if (teksti(req.body?.nettisivu)) return ok();                     // a bot filled the hidden field
     const email = teksti(req.body?.email).trim().toLowerCase();
@@ -118,12 +119,19 @@ export function lisaaReitit(app, { db, data, site, png, laheta }) {
       ok();
     } catch (e) { console.warn("vahvistusviesti:", e.message); vastaa("Viestin lähetys ei onnistunut. Yritä myöhemmin uudelleen.", true, 502); }
   });
-  app.get("/tilaa/vahvista/:avain/", (req, res) => html(res, sivut.nappiHtml({ site, ...(db.tilaaja(req.params.avain)
-    ? { otsikko: "Vahvista tilaus", teksti: "Paina vielä kerran, niin kirje alkaa tulla.", nappi: "Vahvista", polku: `/tilaa/vahvista/${encodeURIComponent(req.params.avain)}/` }
-    : { otsikko: "Linkki on vanhentunut", teksti: "Tilaa uudelleen, niin saat uuden linkin." }) }), 0));
-  app.post("/tilaa/vahvista/:avain/", (req, res) => html(res, sivut.nappiHtml({ site, ...(db.vahvista(req.params.avain)
-    ? { otsikko: "Tilaus on voimassa", teksti: "Ensimmäinen kirje tulee, kun valitsemistasi aiheista on uutta." }
-    : { otsikko: "Linkki on vanhentunut", teksti: "Tilaa uudelleen, niin saat uuden linkin." }) }), 0));
+  const vanhentunut = res => html(res.status(404), sivut.nappiHtml({ site, otsikko: "Linkki on vanhentunut", teksti: "Tilaa uudelleen, niin saat uuden linkin." }), 0);
+  app.get("/tilaa/vahvista/:avain/", (req, res) => {
+    const t = db.tilaaja(req.params.avain);
+    t ? html(res, sivut.valinnatHtml({ site, tilaaja: t }), 0) : vanhentunut(res);
+  });
+  app.post("/tilaa/vahvista/:avain/", lomake, (req, res) => {
+    const { avain } = req.params, t = db.tilaaja(avain);
+    if (!t) return vanhentunut(res);
+    if (req.body?.valinnat) db.valitse(avain, vainTunnetut(req.body.aiheet, AIHEET), vainTunnetut(req.body.alueet, ALUEET));
+    db.vahvista(avain);
+    html(res, sivut.nappiHtml({ site, ...(t.vahvistettu ? { otsikko: "Valinnat tallennettu", teksti: "Ne ovat voimassa seuraavasta kirjeestä alkaen." }
+      : { otsikko: "Tilaus on voimassa", teksti: "Ensimmäinen kirje tulee, kun valitsemistasi aiheista on uutta." }) }), 0);
+  });
   app.get("/peru/:avain/", (req, res) => html(res, sivut.nappiHtml({ site, otsikko: "Lopeta tilaus", teksti: "Osoitteesi poistetaan heti.", nappi: "Lopeta tilaus", polku: `/peru/${encodeURIComponent(req.params.avain)}/` }), 0));
   app.post("/peru/:avain/", (req, res) => { db.peru(req.params.avain); html(res, sivut.nappiHtml({ site, otsikko: "Tilaus on lopetettu", teksti: "Osoitteesi on poistettu." }), 0); });
   app.get("/tietosuoja/", (req, res) => html(res, sivut.tietosuojaHtml({ site, yhteys: process.env.CONTACT_EMAIL }), 0));

@@ -152,6 +152,7 @@ function kerros(db) {
       const t = q("SELECT * FROM tilaajat WHERE avain=?").get(avain);
       return t && { ...t, aiheet: JSON.parse(t.aiheet), alueet: JSON.parse(t.alueet) };
     },
+    valitse: (avain, aiheet, alueet) => q("UPDATE tilaajat SET aiheet=?, alueet=? WHERE avain=?").run(JSON.stringify(aiheet), JSON.stringify(alueet), avain),
     vahvista: avain => q("UPDATE tilaajat SET vahvistettu=coalesce(vahvistettu,?) WHERE avain=?").run(nyt(), avain).changes > 0,
     peru: avain => q("DELETE FROM tilaajat WHERE avain=?").run(avain).changes > 0,
     vahvistetut: () => q("SELECT avain FROM tilaajat WHERE vahvistettu IS NOT NULL").all().map(r => api.tilaaja(r.avain)),

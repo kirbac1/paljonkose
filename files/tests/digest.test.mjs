@@ -201,6 +201,27 @@ describe("pages over HTTP", () => {
     await hae(peru); expect(db.vahvistetut()).toHaveLength(1);
     await laheta(peru, {}); expect(db.vahvistetut()).toHaveLength(0);
   });
+  it("asks only for the email first, and for the topics after the link", async () => {
+    db.asetaTila("tampereen-joulutori", "julkaistu");
+    for (const p of ["/uutiset/", "/uutiset/tampereen-joulutori/", "/tilaa/"]) {
+      const h = await (await hae(p)).text();
+      expect(h).toContain('name="email"'); expect(h).not.toContain('name="aiheet"');
+    }
+    await laheta("/tilaa/", { email: "b@x.fi" });
+    const polku = posti[0].text.match(/\/tilaa\/vahvista\/[^/]+\//)[0];
+    expect(await (await hae(polku)).text()).toContain('name="aiheet"');
+    const b = new URLSearchParams([["valinnat", "1"], ["aiheet", "kyber"], ["aiheet", "raha"], ["alueet", "turku"], ["aiheet", "keksitty"]]);
+    await laheta(polku, b);
+    expect(db.vahvistetut()[0]).toMatchObject({ aiheet: ["kyber", "raha"], alueet: ["turku"] });
+    expect(await (await hae(polku)).text()).toMatch(/value="kyber" checked/);
+    await laheta(polku, { valinnat: "1" }); expect(db.vahvistetut()[0].aiheet).toEqual([]);
+    expect((await hae("/tilaa/vahvista/olematon/")).status).toBe(404);
+  });
+  it("shows no email box while sign-up is closed", async () => {
+    delete process.env.SMTP_HOST;
+    const h = await (await hae("/uutiset/")).text();
+    expect(h).not.toContain('name="email"'); expect(h).toContain("avautuu pian");
+  });
   it("turns away bad addresses, bots and floods", async () => {
     expect((await laheta("/tilaa/", { email: "a@b" })).status).toBe(400);
     expect((await laheta("/tilaa/", { email: "a@b.fi, c@d.fi" })).status).toBe(400);
