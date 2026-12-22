@@ -14,6 +14,6 @@ if (!postiValmis() || !/^https?:\/\//.test(site)) {
 const db = await avaa();
 const { units } = JSON.parse(await fs.readFile(juuri("data.json"), "utf8"));
 const t = await lahetaKooste(db, { site, yksikot: units, laheta: await lahetin() });
-console.log(`lähetetty ${t.lahetetty}, ei uutta ${t.eiUutta}, virheitä ${t.virheita}`);
+console.log(`lähetetty ${t.lahetetty}, ei uutta ${t.eiUutta}, virheitä ${t.virheita}, huomiselle ${t.huomiselle}`);
 db.sulje();
 process.exitCode = t.virheita ? 1 : 0;

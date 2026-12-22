@@ -5,22 +5,53 @@
 | `/uutiset/` | short stories, filtered by topic and area |
 | `/uutiset/:id/` | one story: comparisons, vote, sharing. `kuva.png` is a tall image for social media |
 | `/tietokanta/` | search over public spending, with CSV and JSON download |
+| `/suomi/` | the economy since 2005, from Eurostat, refreshed once a day by itself |
+| `/tilastot/` | the database at a glance |
 | `/tilaa/`, `/tietosuoja/` | sign-up and privacy notice |
 | `/hallinta/` | the editor: check, edit, publish. Any user name, password from `ADMIN_PASSWORD` |
 
 Nothing is published without the editor pressing **Julkaise**.
 
-## Settings (`files/.env` on the server)
+## The agents
 
-    ADMIN_PASSWORD=          # at least 12 characters, otherwise /hallinta/ does not exist
-    ANTHROPIC_API_KEY=       # optional: without it the feeds only give tips, no drafts
-    # DIGEST_MODEL=claude-haiku-5-5
-    SMTP_HOST=  SMTP_PORT=587  SMTP_USER=  SMTP_PASS=
-    MAIL_FROM="Päivän rahat <kirje@paljonkose.fi>"
-    CONTACT_EMAIL=           # shown in the privacy notice; sign-up stays closed without it
-    # DATA_DIR=              # default ~/paljonkose-data, outside the web root. Back this up.
+    collector (code + small model)   agent.mjs         feeds -> tips and drafts
+    researcher (large model + web)   tutkija.mjs       new spending, and what others paid
+    checker (code only)              tarkistus.mjs     opens the source page, looks for the amount
+    analyst (large model)            analyytikko.mjs   what else the money could do; code does the sums
+    editor (you)                     /hallinta/        nothing goes out before you press Julkaise
 
-Put each setting on its own line. Set SPF, DKIM and DMARC for the domain in Plesk, or the letters go to spam.
+`putki.mjs` runs them in order. The researcher only searches and opens the official sites in `topics.mjs`.
+It reads web pages, not PDF files, and only euro amounts.
+
+## Settings (`files/.env` on the server), each on its own line
+
+    ADMIN_PASSWORD=            # at least 12 characters, otherwise /hallinta/ does not exist
+
+    ANTHROPIC_API_KEY=         # without it the feeds only give tips
+    AGENT_MONTHLY_USD=10       # the agents stop here. An estimate from list prices
+    # AGENT_DAILY_DRAFTS=20  AGENT_DAILY_SEARCHES=1  AGENT_DAILY_COMPARISONS=3  AGENT_DAILY_ANALYSES=10
+    # DIGEST_MODEL=claude-haiku-5-5   ANALYST_MODEL=claude-sonnet-5-6
+
+    SMTP_HOST=smtp-relay.brevo.com
+    SMTP_PORT=587
+    SMTP_USER=                 # the SMTP login shown in Brevo
+    SMTP_PASS=                 # an SMTP key, not an API key
+    MAIL_FROM="Päivän rahat <uutiset@paljonkose.fi>"
+    CONTACT_EMAIL=             # shown in the privacy notice; sign-up stays closed without it
+    MAIL_DAILY_LIMIT=300       # Brevo's free plan. Readers who do not fit get theirs the next day
+    # DATA_DIR=                # default ~/paljonkose-data, outside the web root. Back this up.
+
+**Anthropic key:** make a workspace of its own in the Console, set its monthly spend limit, and create the key there.
+The default workspace cannot have a limit. That limit is the hard stop; the one above is the first brake.
+
+**Brevo:** verify paljonkose.fi as a sending domain and add the DNS records it shows (DKIM, DMARC), or letters go to spam.
+Turn off open and click tracking: the privacy notice says letters are not tracked.
+
+Then restart the app and run
+
+    node digest-check.mjs                 # checks everything, costs nothing
+    node digest-check.mjs oma@osoite.fi   # also sends one test message
+
 Needs Node 22.13 or newer. On an older one the calculator still works and these pages are off.
 
 ## Scheduled tasks (Plesk > Scheduled Tasks)

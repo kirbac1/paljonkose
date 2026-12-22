@@ -1,9 +1,15 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import express from "express";
 import fs from "node:fs";
-import { eurot, vertaa, pisinLaina, luonnosViat, slug } from "../digest/text.mjs";
+import { eurot, vertaa, vertailut, pisinLaina, luonnosViat, slug } from "../digest/text.mjs";
 import { avaa, alusta } from "../digest/db.mjs";
 import { lueRss, luonnostele, keraa } from "../digest/agent.mjs";
+import { kysy, hinta } from "../digest/malli.mjs";
+import { virallinen, lueSivu, kohtaSivulta } from "../digest/tarkistus.mjs";
+import { etsiUusia, etsiMuualta } from "../digest/tutkija.mjs";
+import { analysoi } from "../digest/analyytikko.mjs";
+import { ajaPutki } from "../digest/putki.mjs";
+import { SARJAT, sarjat, tiivis, uskottava, lueJsonStat, paivitaSarjat } from "../digest/talous.mjs";
 import { lahetaKooste, koosteviesti } from "../digest/mail.mjs";
 import { lisaaReitit, lomakeJuttu } from "../digest/routes.mjs";
 import { lueCsv, rahaluku, tuo } from "../db-import.mjs";
@@ -91,7 +97,7 @@ describe("agent", () => {
     const s = ["rikki", "ehja"].map(url => ({ nimi: url, url, aihe: "raha", alue: "valtio", vainRaha: true }));
     expect(await keraa(db, s, { haku, avain: "", loki() {} })).toMatchObject({ vinkkeja: 0, virheita: 1 });
   });
-  it("does nothing without a key", async () => expect(await luonnostele({ otsikko: "a", kuvaus: "b" }, { avain: "" })).toBeNull());
+  it("does nothing without a key", async () => expect(await luonnostele(db, { otsikko: "a", kuvaus: "b" }, { avain: "" })).toBeNull());
 });
 
 describe("database", () => {
@@ -116,7 +122,7 @@ describe("database", () => {
     expect(r.every(x => x.alue === "tampere")).toBe(true);
   });
   it("lists only published stories", () => {
-    expect(db.ehdotukset()).toHaveLength(3);
+    expect(db.ehdotukset()).toHaveLength(siemen.jutut.length);
     expect(db.julkaistuJuttu("tampereen-joulutori")).toBeFalsy();
   });
 });
@@ -169,7 +175,7 @@ describe("pages over HTTP", () => {
     Object.assign(process.env, { SMTP_HOST: "h", MAIL_FROM: "a@s.fi", CONTACT_EMAIL: "yhteys@s.fi", ADMIN_PASSWORD: SALA });
     db = await avaa(":memory:"); alusta(db, data, siemen); posti = [];
     const app = express(); app.use(express.json());
-    lisaaReitit(app, { db, data: () => data, site: "https://s.fi", png: s => Buffer.from(s), laheta: async m => posti.push(m) });
+    lisaaReitit(app, { db, data: () => data, site: "https://s.fi", png: s => Buffer.from(s), laheta: async m => posti.push(m), paivitaTalous() {} });
     await new Promise(r => { srv = app.listen(0, "127.0.0.1", r); });
     osoite = `http://127.0.0.1:${srv.address().port}`;
   });
@@ -217,6 +223,10 @@ describe("pages over HTTP", () => {
     await laheta(polku, { valinnat: "1" }); expect(db.vahvistetut()[0].aiheet).toEqual([]);
     expect((await hae("/tilaa/vahvista/olematon/")).status).toBe(404);
   });
+  it("serves the economy and statistics pages", async () => {
+    const h = await (await hae("/suomi/")).text(); expect(h.match(/class="kuvaaja"/g)).toHaveLength(7); expect(h).not.toMatch(/NaN|undefined/);
+    const t = await (await hae("/tilastot/")).text(); expect(t).toContain("P2X Solutions Oy"); expect(t).not.toMatch(/NaN|undefined/);
+  });
   it("shows no email box while sign-up is closed", async () => {
     delete process.env.SMTP_HOST;
     const h = await (await hae("/uutiset/")).text();
@@ -262,5 +272,113 @@ describe("pages over HTTP", () => {
     expect(await (await hae("/tietokanta/?hae=" + encodeURIComponent('"><script>x'))).text()).not.toContain("<script>x");
     db.tallennaMeno({ nimi: "=cmd()", summa: 1, lahde_nimi: "x" });
     expect(await (await hae("/tietokanta.csv")).text()).toContain("'=cmd()");
+  });
+});
+
+describe("the agents after the collector", () => {
+  let db; beforeEach(async () => { db = await avaa(":memory:"); alusta(db, data, siemen); for (const j of db.ehdotukset()) db.asetaTila(j.id, "hylatty"); });
+  afterEach(() => db.sulje());
+  const API = "https://api.anthropic.com/v1/messages", O = { avain: "k", loki() {} };
+  const usage = { input_tokens: 1000, output_tokens: 100 };
+  const vastaus = (teksti, osoitteet = []) => new Response(JSON.stringify({ stop_reason: "end_turn", usage, content: [
+    { type: "web_search_tool_result", content: osoitteet.map(url => ({ type: "web_search_result", url })) }, { type: "text", text: teksti }] }));
+  const sivu = t => new Response(`<html><title>x</title><h1>Uusi silta</h1><p>${t}</p></html>`, { headers: { "content-type": "text/html" } });
+  const uusi = o => db.juttu(db.ehdota(juttu({ otsikko: "Kaupunki osti penkkejä", ...o })));
+
+  it("opens official https sites only, also after a redirect", async () => {
+    expect(virallinen("https://www.tampere.fi/a").alue).toBe("tampere");
+    for (const u of ["http://tampere.fi/", "https://tampere.fi.paha.com/", "https://pahatampere.fi/", "https://127.0.0.1/", "https://tampere.fi:8080/", "roska"]) expect(virallinen(u)).toBeNull();
+    const haku = vi.fn(async () => new Response(null, { status: 302, headers: { location: "http://169.254.169.254/" } }));
+    await expect(lueSivu("https://tampere.fi/a", { haku })).rejects.toThrow(/virallinen/);
+    expect(haku).toHaveBeenCalledTimes(1);
+  });
+  it("finds the passage that has the amount", () => {
+    const t = "alku ".repeat(900) + "Silta maksaa 2,5 miljoonaa euroa. " + "loppu ".repeat(900);
+    expect(kohtaSivulta(t, 2500000)).toContain("Silta maksaa"); expect(kohtaSivulta(t, 2500000).length).toBeLessThan(2200);
+    expect(kohtaSivulta(t, 3000000)).toBeNull();
+  });
+  it("keeps a find only when the page itself has the amount and the search gave the address", async () => {
+    const a = "https://www.tampere.fi/silta", b = "https://www.turku.fi/x", c = "https://www.hel.fi/keksitty";
+    const haku = async (u, o) => {
+      if (u === a) return sivu("Kaupunki rakentaa sillan. Hinta on 2,5 miljoonaa euroa."); if (u === b) return sivu("Ei summaa."); if (u !== API) throw new Error("ei saa avata " + u);
+      return JSON.parse(o.body).tools ? vastaus(`<vastaus>[{"url":"${a}","summa":2500000},{"url":"${b}","summa":9000000},{"url":"${c}","summa":1}]</vastaus>`, [a, b])
+        : vastaus(JSON.stringify({ otsikko: "Tampereelle silta", tiivistelma: "Se maksaa 2,5 miljoonaa euroa.", summa: 2500000, aihe: "raha", alue: "tampere" }));
+    };
+    expect(await etsiUusia(db, { ...O, haku })).toEqual({ loytyi: 1, luonnoksia: 1, hylatty: 2 });
+    expect(db.ehdotukset()[0]).toMatchObject({ summa: 2500000, lahde_url: a, alue: "tampere", tekija: "agentti" });
+    expect(db.julkaistut()).toEqual([]);
+  });
+  it("keeps a comparison only when the page names the payer and the amount", async () => {
+    const j = uusi(), a = "https://www.turku.fi/p", b = "https://www.ouka.fi/p";
+    const haku = async u => u === a ? sivu("Turun kaupunki maksoi 90 000 euroa") : u === b ? sivu("Vantaalla se maksoi 80 000 euroa")
+      : vastaus(`<vastaus>[{"kuka":"Turun kaupunki","summa":90000,"url":"${a}"},{"kuka":"Oulu","summa":80000,"url":"${b}"}]</vastaus>`, [a, b]);
+    await etsiMuualta(db, j, { ...O, haku });
+    expect(db.juttu(j.id).muualla).toEqual([{ kuka: "Turun kaupunki", summa: 90000, url: a }]);
+    db.asetaMuualla(j.id, []); expect(db.juttu(j.id).muualla).toHaveLength(1);
+  });
+  it("lets the analyst pick, but counts itself and refuses numbers in the text", async () => {
+    const j = uusi(), haku = async () => vastaus('[{"id":"hoit","idea":"Lisää käsiä kotihoitoon"},{"id":"lapsi","idea":"Tukea 83 perheelle"},{"id":"olematon","idea":"x"},{"id":"opp","idea":"Pienempiä ryhmiä"}]');
+    await analysoi(db, j, data.units, { ...O, haku });
+    const v = vertailut(db.juttu(j.id), data.units, 3);
+    expect(v.slice(0, 2).map(x => [x.id, x.count, x.idea])).toEqual([["hoit", 2, "Lisää käsiä kotihoitoon"], ["opp", 12, "Pienempiä ryhmiä"]]);
+    expect(v).toHaveLength(3); expect(new Set(v.map(x => x.id)).size).toBe(3);
+  });
+  it("stops at the daily and the monthly limit, before spending", async () => {
+    const haku = vi.fn(async () => vastaus("{}")), k = rajat => kysy(db, { ...O, tyo: "luonnos", malli: "claude-haiku-5-5", ohje: "", viesti: "", haku, rajat });
+    await k({ kuukausi: 5, paiva: { luonnos: 1 } });
+    await expect(k({ kuukausi: 5, paiva: { luonnos: 1 } })).rejects.toThrow(/päivän/);
+    db.kirjaaKutsu("x", "m", 5);
+    await expect(k({ kuukausi: 5, paiva: { luonnos: 9 } })).rejects.toThrow(/kuukauden/);
+    expect(haku).toHaveBeenCalledTimes(1);
+  });
+  it("counts the cost, and keeps the booking when the answer is lost", async () => {
+    expect(hinta("claude-sonnet-5-6", { input_tokens: 1e6, output_tokens: 1e5, server_tool_use: { web_search_requests: 3 } })).toBeCloseTo(3.03);
+    expect(hinta("uusi-malli", { input_tokens: 1e6 })).toBe(4);
+    await expect(kysy(db, { ...O, tyo: "etsinta", malli: "claude-sonnet-5-6", ohje: "", viesti: "", haut: 1, sivustot: ["tampere.fi"], haku: async () => { throw new Error("poikki"); } })).rejects.toThrow("poikki");
+    expect(db.kulutus().kuukausi).toBeCloseTo(0.3);
+  });
+  it("leaves out a site that blocks the search and continues a paused answer", async () => {
+    const rungot = [], haku = async (u, o) => { const b = JSON.parse(o.body); rungot.push(b);
+      return rungot.length === 1 ? new Response("domains not accessible: ['hel.fi']", { status: 400 }) : rungot.length === 2 ? new Response(JSON.stringify({ stop_reason: "pause_turn", usage, content: [{ type: "text", text: "a" }] })) : vastaus("b"); };
+    expect((await kysy(db, { ...O, tyo: "etsinta", malli: "claude-sonnet-5-6", ohje: "", viesti: "", haut: 1, sivustot: ["hel.fi", "tampere.fi"], haku })).teksti).toBe("ab");
+    expect(rungot[1].tools[0].allowed_domains).toEqual(["tampere.fi"]); expect(rungot[2].messages).toHaveLength(2);
+  });
+  it("runs once at a time, and without a key only collects", async () => {
+    const haku = vi.fn(async () => { throw new Error("alhaalla"); }), o = { syotteet: [{ nimi: "a", url: "u" }], yksikot: data.units, haku, loki() {} };
+    const kesken = db.aloitaAjo(); expect(await ajaPutki(db, { ...o, avain: "" })).toBeNull(); db.paataAjo(kesken, {});
+    expect(await ajaPutki(db, { ...o, avain: "" })).toMatchObject({ virheita: 1 }); expect(haku).toHaveBeenCalledTimes(1);
+    expect(db.viimeAjo().loppu).toBeTruthy();
+  });
+  it("sends no more letters than the mail service allows, the longest wait first", async () => {
+    for (const e of ["a@x.fi", "b@x.fi", "c@x.fi"]) db.vahvista(db.tilaa(e, [], []).avain);
+    db.raw.exec("UPDATE tilaajat SET vahvistettu='2020-01-01'"); uusi(); db.asetaTila(db.ehdotukset()[0].id, "julkaistu");
+    const saajat = [], o = { site: "https://s.fi", yksikot: data.units, laheta: async m => saajat.push(m.to), raja: 4 };
+    expect(await lahetaKooste(db, { ...o, nyt: new Date(Date.now() + 1000) })).toMatchObject({ lahetetty: 2, huomiselle: 1 });
+    expect(await lahetaKooste(db, { ...o, nyt: new Date(Date.now() + 864e5) })).toMatchObject({ lahetetty: 1 });
+    expect(saajat).toEqual(["a@x.fi", "b@x.fi", "c@x.fi"]);
+  });
+  it("upgrades a database made before the agents", async () => {
+    const { DatabaseSync } = await import("node:sqlite"), f = `${(await import("node:os")).tmpdir()}/vanha-${process.pid}.db`;
+    const v = new DatabaseSync(f); v.exec("CREATE TABLE jutut (id TEXT PRIMARY KEY, otsikko TEXT NOT NULL, tiivistelma TEXT NOT NULL, summa REAL, alue TEXT NOT NULL, aihe TEXT NOT NULL, lahde_nimi TEXT NOT NULL, lahde_url TEXT NOT NULL, pvm TEXT NOT NULL, muualla TEXT NOT NULL DEFAULT '[]', tekija TEXT NOT NULL DEFAULT 'kasin', tila TEXT NOT NULL DEFAULT 'ehdotus', luotu TEXT NOT NULL, julkaistu TEXT); INSERT INTO jutut (id,otsikko,tiivistelma,alue,aihe,lahde_nimi,lahde_url,pvm,luotu) VALUES ('a','b','c','valtio','raha','l','u','2026-12-22','x')"); v.close();
+    for (let i = 0; i < 2; i++) { const u = await avaa(f); expect(u.juttu("a").analyysi).toEqual([]); u.sulje(); }
+    for (const p of ["", "-wal", "-shm"]) fs.rmSync(f + p, { force: true });
+  });
+});
+
+describe("the economy page", () => {
+  const stat = p => ({ id: ["geo", "time"], size: [1, p.length], value: Object.fromEntries(p.map(([, x], i) => [i, x])), dimension: { time: { category: { index: Object.fromEntries(p.map(([v], i) => [v, i])) } } } });
+  it("has 21 years in every series, and sentences that match the figures", () => {
+    for (const s of SARJAT) expect(s.arvot, s.id).toHaveLength(21);
+    const s = { ...SARJAT[0], pisteet: SARJAT[0].arvot.map((x, i) => [2005 + i, x]) };
+    expect(tiivis(s)).toBe("Vuonna 2025 luku oli 9,7 %, koko jakson korkein. Vuonna 2005 se oli 8,4 %.");
+  });
+  it("takes newer figures from Eurostat but not odd ones", async () => {
+    const db = await avaa(":memory:"), t = SARJAT[0].arvot.map((x, i) => [2005 + i, x]);
+    const haku = async u => ({ ok: true, json: async () => (u.includes("lfsa_urgan") ? stat([...t, [2026, 10.1]]) : stat([[2005, 1]])) });
+    expect(await paivitaSarjat(db, { haku, loki() {}, pakota: true })).toBe(1);
+    const s = sarjat(db); expect(s[0].pisteet.at(-1)).toEqual([2026, 10.1]); expect(s[1].pisteet).toHaveLength(21);
+    expect(uskottava(SARJAT[0], t.map(([v, x]) => [v, x * 10]))).toBe(false);
+    expect(() => lueJsonStat({ id: ["age", "time"], size: [2, 3] })).toThrow();
+    db.sulje();
   });
 });

@@ -3,8 +3,10 @@ import express from "express";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { AIHEET, ALUEET, vainTunnetut } from "./topics.mjs";
 import * as sivut from "./pages.mjs";
-import { postiValmis, vahvistusviesti } from "./mail.mjs";
-import { vertaa } from "./text.mjs";
+import { postiValmis, postiraja, vahvistusviesti } from "./mail.mjs";
+import { vertailut } from "./text.mjs";
+import { RAJAT } from "./malli.mjs";
+import { sarjat, paivitaSarjat } from "./talous.mjs";
 
 const teksti = v => (typeof v === "string" ? v : "");
 const EMAIL = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]{2,}$/;
@@ -42,7 +44,7 @@ export function lomakeJuttu(b) {
   return j;
 }
 
-export function lisaaReitit(app, { db, data, site, png, laheta }) {
+export function lisaaReitit(app, { db, data, site, png, laheta, aja, paivitaTalous = () => paivitaSarjat(db) }) {
   const lomake = express.urlencoded({ extended: false, limit: "16kb" });
   const yksikot = () => data().units;
   const auki = () => !!laheta && postiValmis();
@@ -61,7 +63,7 @@ export function lisaaReitit(app, { db, data, site, png, laheta }) {
   });
   app.get("/uutiset.xml", (req, res) => res.type("application/rss+xml").send(sivut.syoteXml(db.julkaistut(), site)));
   app.get("/api/uutiset", (req, res) => res.set("Cache-Control", "public, max-age=60").json({ jutut: db.julkaistut({ koko: 3 }).map(j => ({
-    id: j.id, otsikko: j.otsikko, summa: j.summa, alue: ALUEET[j.alue], vertailu: vertaa(j.summa, yksikot(), 1).map(v => ({ n: v.count, mita: v.label }))[0] ?? null })) }));
+    id: j.id, otsikko: j.otsikko, summa: j.summa, alue: ALUEET[j.alue], vertailu: vertailut(j, yksikot(), 1).map(v => ({ n: v.count, mita: v.label }))[0] ?? null })) }));
 
   app.param("juttu", (req, res, next, id) => { req.juttu = db.julkaistuJuttu(id); req.juttu ? next() : res.status(404).type("html").send(sivut.nappiHtml({ site, otsikko: "Uutista ei löydy", teksti: "Se on ehkä poistettu tai linkki on vanhentunut." })); });
   app.get("/uutiset/:juttu/", (req, res) => html(res, sivut.juttuHtml(req.juttu, { site, yksikot: yksikot(), auki: auki() })));
@@ -101,6 +103,12 @@ export function lisaaReitit(app, { db, data, site, png, laheta }) {
       .send("\ufeff" + [KENTAT, ...kaikki().map(r => KENTAT.map(k => r[k]))].map(r => r.map(c).join(";")).join("\r\n"));
   });
 
+  app.get("/suomi/", (req, res) => {
+    html(res, sivut.suomiHtml(sarjat(db), { site }));
+    Promise.resolve(paivitaTalous()).catch(() => {});   // at most once a day, and nobody waits for it
+  });
+  app.get("/tilastot/", (req, res) => html(res, sivut.tilastotHtml(db.tilastot(), { site, yksikot: yksikot() })));
+
   /* ── subscription ── */
   const tilausRaja = rajoitin(5, 36e5);
   app.get("/tilaa/", (req, res) => html(res, sivut.tilaaHtml({ site, auki: auki() }), 0));
@@ -115,7 +123,11 @@ export function lisaaReitit(app, { db, data, site, png, laheta }) {
     try {
       const t = db.tilaa(email, vainTunnetut(req.body.aiheet, AIHEET), vainTunnetut(req.body.alueet, ALUEET));
       // Same answer either way, so the form does not reveal who subscribes.
-      if (!t.vahvistettu) await laheta({ to: email, ...vahvistusviesti(site, t.avain) });
+      if (!t.vahvistettu) {
+        if (db.postia() >= postiraja()) return vastaa("Tänään ei mahdu enempää tilauksia. Yritä huomenna uudelleen.", true, 503);
+        db.kirjaaPosti();
+        await laheta({ to: email, ...vahvistusviesti(site, t.avain) });
+      }
       ok();
     } catch (e) { console.warn("vahvistusviesti:", e.message); vastaa("Viestin lähetys ei onnistunut. Yritä myöhemmin uudelleen.", true, 502); }
   });
@@ -156,9 +168,16 @@ export function lisaaReitit(app, { db, data, site, png, laheta }) {
     }
     next();
   };
-  const hallinta = (res, viesti, huono) => html(res, sivut.hallintaHtml({ site, ehdotukset: db.ehdotukset(), vinkit: db.vinkit(), julkaistut: db.julkaistut({ koko: 20 }), viesti, huono, postiAuki: auki() }), 0);
+  const hallinta = (res, viesti, huono) => html(res, sivut.hallintaHtml({ site, ehdotukset: db.ehdotukset(), vinkit: db.vinkit(), julkaistut: db.julkaistut({ koko: 20 }), viesti, huono, postiAuki: auki(), agentit: { avain: !!process.env.ANTHROPIC_API_KEY, kulut: db.kulutus(), rajat: RAJAT(), ajo: db.viimeAjo(), posti: db.postia(), postiraja: postiraja() } }), 0);
   app.use("/hallinta", portti, lomake);
   app.get("/hallinta/", (req, res) => hallinta(res));
+  app.post("/hallinta/aja/", (req, res) => {
+    const ajo = db.viimeAjo();
+    if (!aja) return hallinta(res.status(503), "Agentteja ei voi ajaa täältä.", true);
+    if (ajo && !ajo.loppu && Date.now() - new Date(ajo.alku) < 45 * 6e4) return hallinta(res, "Ajo on jo käynnissä.");
+    Promise.resolve(aja()).catch(e => console.warn("agentit:", e.message));
+    hallinta(res, "Agentit käynnistyivät. Päivitä sivu muutaman minuutin kuluttua.");
+  });
   app.post("/hallinta/uusi/", (req, res) => {
     try { const j = lomakeJuttu(req.body); hallinta(res, db.ehdota(j) ? "Lisätty. Tarkista ja julkaise." : "Samanniminen juttu on jo olemassa.", false); db.merkitseVinkki(j.lahde_url); }
     catch (e) { hallinta(res.status(400), e.message, true); }
@@ -171,6 +190,10 @@ export function lisaaReitit(app, { db, data, site, png, laheta }) {
       if (t === "hylkaa") { db.asetaTila(id, "hylatty"); return hallinta(res, "Hylätty."); }
       const j = lomakeJuttu(req.body);
       db.muokkaa(id, j);
+      if (req.body.analyysi) {
+        const pidetaan = [req.body.pida ?? []].flat();
+        db.asetaAnalyysi(id, db.juttu(id).analyysi.filter(a => pidetaan.includes(a.id)).map(a => ({ ...a, idea: teksti(req.body[`idea_${a.id}`]).trim().slice(0, 120) || a.idea })));
+      }
       if (t !== "julkaise") return hallinta(res, "Tallennettu.");
       db.asetaTila(id, "julkaistu");
       // A published amount also becomes a row in the database, so it is there next time.

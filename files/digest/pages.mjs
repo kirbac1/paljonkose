@@ -1,11 +1,12 @@
 /** pages.mjs — news, database, subscription and editor pages (Finnish only for now). */
 import { esc, fmt, shell } from "../render.mjs";
-import { vertaa } from "./text.mjs";
+import { vertailut } from "./text.mjs";
 import { AIHEET, ALUEET } from "./topics.mjs";
+import { suomiRunko } from "./talous.mjs";
 
 const TYYLI = `<style>
  .wrap{max-width:720px}
- .nav{display:flex;gap:4px 18px;flex-wrap:wrap;font-weight:700;font-size:15px;margin:0 0 22px}
+ .nav{display:flex;gap:4px 14px;flex-wrap:wrap;font-weight:700;font-size:15px;margin:0 0 22px}
  .nav a{padding:10px 0;text-decoration:none}.nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
  .chips{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}
  .chip{font:inherit;font-size:14px;font-weight:600;background:rgba(23,18,58,.09);color:var(--ink);border-radius:99px;padding:10px 15px;text-decoration:none}
@@ -18,6 +19,8 @@ const TYYLI = `<style>
  .calcbox{border:2px dashed #17123A40;border-radius:16px;padding:16px;margin:20px 0 0}
  .calcbox h2{font-size:18px;margin:0 0 4px}.small{font-size:14px;color:#5d5975;margin:0 0 12px}
  .vote{display:flex;width:100%;justify-content:space-between;gap:12px;text-align:left;background:#F3F1FA;color:var(--ink);border-radius:13px;padding:14px 15px;margin:0 0 8px;position:relative;overflow:hidden}
+ .vote small{display:block;font-weight:400;font-size:14px;line-height:1.35;margin-top:3px}
+ .palkki{margin:0 0 13px}.palkki p{display:flex;justify-content:space-between;gap:12px;margin:0 0 4px}.palkki p b:last-child{white-space:nowrap}.palkki i{display:block;height:12px;min-width:4px;border-radius:4px;background:#0B7F63}
  .vote>*{position:relative}.vote .pc{white-space:nowrap}.vote i{position:absolute;inset:0 auto 0 0;background:#FFD84D;width:0;transition:width .4s}
  .vote[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
  .share{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 0}
@@ -41,7 +44,7 @@ const TYYLI = `<style>
  .msg.bad{border-color:#D81E4A}
 </style>`;
 
-const nav = nyt => `<nav class="nav" aria-label="Sivut">${[["/", "Laskuri"], ["/uutiset/", "Uutiset"], ["/tietokanta/", "Tietokanta"], ["/tilaa/", "Tilaa kirje"]]
+const nav = nyt => `<nav class="nav" aria-label="Sivut">${[["/", "Laskuri"], ["/uutiset/", "Uutiset"], ["/tietokanta/", "Tietokanta"], ["/suomi/", "Suomi nyt"], ["/tilaa/", "Tilaa"]]
   .map(([h, t]) => `<a href="${h}"${h === nyt ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 
 const sivu = ({ osa, body, kuva, noindex, ...o }) => {
@@ -74,7 +77,7 @@ export function uutisetHtml(jutut, { site, yksikot, aihe, alue, auki }) {
 ${auki ? tilausruutu(true) : ""}
 ${kohta("Aihe", aihe, AIHEET, { alue })}${kohta("Alue", alue, ALUEET, { aihe })}
 <div style="height:10px"></div>
-${jutut.map(j => { const v = vertaa(j.summa, yksikot, 1)[0]; return `<article class="card story">${meta(j)}
+${jutut.map(j => { const v = vertailut(j, yksikot, 1)[0]; return `<article class="card story">${meta(j)}
   <h2><a href="/uutiset/${j.id}/">${esc(j.otsikko)}</a></h2><p style="margin:0">${esc(j.tiivistelma)}</p>
   ${v ? `<p class="instead">Samalla rahalla: ${fmt(v.count)} ${esc(v.label)}</p>` : ""}</article>`; }).join("")
   || `<div class="card">Tällä rajauksella ei ole vielä uutisia. <a href="/uutiset/">Näytä kaikki</a></div>`}
@@ -85,8 +88,8 @@ ${auki ? "" : tilausruutu(false)}`;
 
 /** The vote's options: the comparisons, plus keeping the money where it went. */
 export const vaihtoehdot = (j, yksikot) => {
-  const v = vertaa(j.summa, yksikot, 3);
-  return v.length ? [...v.map(x => ({ id: x.id, teksti: `${fmt(x.count)} ${x.label}`, cost: x.cost })), { id: "sama", teksti: "Juuri tähän, mihin se meni" }] : [];
+  const v = vertailut(j, yksikot, 3);
+  return v.length ? [...v.map(x => ({ id: x.id, teksti: `${fmt(x.count)} ${x.label}`, idea: x.idea, cost: x.cost })), { id: "sama", teksti: "Juuri tähän, mihin se meni" }] : [];
 };
 
 export function juttuHtml(j, { site, yksikot, auki }) {
@@ -99,10 +102,11 @@ ${j.muualla.length ? `<h2 style="font-size:20px;margin-top:24px">Miten muualla?<
   <p class="small">Sopimusten sisältö ja koko voivat erota, joten summat eivät ole suoraan vertailukelpoisia.</p>` : ""}
 ${valinnat.length ? `<section class="calcbox" aria-labelledby="q"><h2 id="q">Mihin sinä käyttäisit ${esc(euroa(j.summa))}?</h2>
 <p class="small">Laskelma, ei väite siitä, mitä olisi pitänyt tehdä. Valitse yksi.</p>
-<div id="votes">${valinnat.map(v => `<button type="button" class="vote" data-v="${v.id}" aria-pressed="false"><i></i><span>${esc(v.teksti)}</span><span class="pc"></span></button>`).join("")}</div>
+<div id="votes">${valinnat.map(v => `<button type="button" class="vote" data-v="${v.id}" aria-pressed="false"><i></i><span>${esc(v.teksti)}${v.idea ? `<small>${esc(v.idea)}</small>` : ""}</span><span class="pc"></span></button>`).join("")}</div>
 <p class="small" id="vn" role="status" style="margin:4px 0 0"></p>
 <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">Näin laskettiin</summary>
 <p class="small" style="margin:6px 0 0">${valinnat.filter(v => v.cost).map(v => `${fmt(j.summa)} € ÷ ${fmt(v.cost)} € = ${esc(v.teksti)}`).join("<br>")}<br>Yksikköhinnat ovat suuruusluokka-arvioita. Raha ei ole vapaasti siirrettävissä menosta toiseen. <a href="/summa/${Math.round(j.summa)}/">Kaikki vertailut</a></p></details></section>` : ""}
+${j.tekija === "agentti" ? `<p class="small" style="margin:16px 0 0">Tekoäly luonnosteli tekstin, ihminen tarkisti ja julkaisi sen.</p>` : j.analyysi.length ? `<p class="small" style="margin:16px 0 0">Tekoäly ehdotti vaihtoehtoja, ihminen tarkisti ne.</p>` : ""}
 <div class="share"><button type="button" id="sh">Jaa</button>
 <a class="alt" href="https://wa.me/?text=${encodeURIComponent(`${j.otsikko} ${url}`)}" rel="noopener">WhatsApp</a>
 <a class="alt" href="/uutiset/${j.id}/kuva.png" download="paljonkose-${j.id}.png">Lataa kuva someen</a></div></article>
@@ -126,7 +130,7 @@ export function tietokantaHtml({ yht, rivit }, { site, hae, alue, jarjestys, siv
   const q = n => { const p = new URLSearchParams(Object.entries({ hae, alue, jarjestys: jarjestys === "suurin" ? "" : jarjestys, sivu: n > 1 ? n : "" }).filter(([, v]) => v)); return `/tietokanta/${p.size ? `?${p}` : ""}`; };
   const sivuja = Math.max(1, Math.ceil(yht / koko));
   const val = (o, a) => Object.entries(o).map(([id, t]) => `<option value="${id}"${id === a ? " selected" : ""}>${esc(t)}</option>`).join("");
-  const body = `<h1>Tietokanta</h1><p class="lede">Julkisen rahan menoja yhdessä paikassa. Jokaisella luvulla on lähde.</p>
+  const body = `<h1>Tietokanta</h1><p class="lede">Julkisen rahan menoja yhdessä paikassa. Jokaisella luvulla on lähde. <a href="/tilastot/">Katso tilastot</a></p>
 <form class="card" method="get" action="/tietokanta/"><label class="f">Hae<input type="search" name="hae" value="${esc(hae)}" placeholder="esim. ratikka tai ICEYE"></label>
 <div class="row"><label class="f">Alue<select name="alue"><option value="">Kaikki</option>${val({ ...ALUEET, uusimaa: "Uusimaa" }, alue)}</select></label>
 <label class="f">Järjestys<select name="jarjestys">${val({ suurin: "Suurin ensin", pienin: "Pienin ensin", uusin: "Uusin ensin" }, jarjestys)}</select></label></div><button>Hae</button></form>
@@ -136,6 +140,25 @@ ${rivit.map(m => `<div class="item"><div><b>${esc(m.nimi)}${m.saaja ? `: ${esc(m
 ${sivuja > 1 ? `<p style="display:flex;justify-content:space-between;margin:16px 0 0;font-weight:700">${s > 1 ? `<a href="${esc(q(s - 1))}">← Edellinen</a>` : "<span></span>"}<span>${s} / ${sivuja}</span>${s < sivuja ? `<a href="${esc(q(s + 1))}">Seuraava →</a>` : "<span></span>"}</p>` : ""}</div>
 <p>Lataa koko aineisto: <a href="/tietokanta.csv">CSV</a> tai <a href="/tietokanta.json">JSON</a></p>`;
   return sivu({ osa: "/tietokanta/", title: "Julkisen rahan tietokanta", path: "/tietokanta/", site, body, desc: "Hae valtion ja kaupunkien menoja lähteineen. Lataa CSV tai JSON." });
+}
+
+export const suomiHtml = (lista, { site }) => sivu({ osa: "/suomi/", title: "Suomi nyt: talous kuvaajina", path: "/suomi/", site, body: suomiRunko(lista),
+  desc: "Työttömyys, talouskasvu, julkinen velka, korkomenot ja hinnat vuodesta 2005. Lähteenä Eurostat." });
+
+const palkit = rivit => { const max = Math.max(...rivit.map(r => r.arvo), 1);
+  return rivit.map(r => `<div class="palkki"><p><b>${r.url ? `<a href="${esc(r.url)}">${esc(r.nimi)}</a>` : esc(r.nimi)}</b><b>${esc(r.teksti)}</b></p><i style="width:${(100 * r.arvo / max).toFixed(1)}%"></i></div>`).join(""); };
+
+export function tilastotHtml(t, { site, yksikot }) {
+  const kortti = (otsikko, alla, rivit) => rivit.length ? `<section class="card"><h2 style="font-size:21px;margin:0 0 4px">${otsikko}</h2><p class="small">${alla}</p>${palkit(rivit)}</section>` : "";
+  const nimet = { ...Object.fromEntries(yksikot.map(u => [u.id, u.label])), sama: "Juuri tähän, mihin raha meni" };
+  const aanet = t.aanet.filter(a => nimet[a.valinta]), N = aanet.reduce((s, a) => s + a.n, 0);
+  const body = `<h1>Tilastot</h1><p class="lede">Tietokannan luvut yhdellä silmäyksellä.</p>
+${kortti("Suurimmat summat", "Mukana on myös suunnitelmia ja budjetin tunnuslukuja. Osa sisältyy toisiinsa, joten näitä ei voi laskea yhteen.", t.suurimmat.map(m => ({ nimi: [m.nimi, m.saaja, String(m.nimi).includes(m.vuosi) ? "" : m.vuosi].filter(Boolean).join(", "), arvo: m.summa, teksti: euroa(m.summa), url: `/summa/${Math.round(m.summa)}/` })))}
+${kortti("Suurimmat saajat", "Tietokannan rivit, joissa saaja on nimetty. Ei kata kaikkea julkista rahaa.", t.saajat.map(s => ({ nimi: s.saaja, arvo: s.summa, teksti: euroa(s.summa), url: `/tietokanta/?hae=${encodeURIComponent(s.saaja)}` })))}
+${N ? kortti("Mihin lukijat käyttäisivät rahan?", `${fmt(N)} vastausta kaikista uutisista. Leikkimielinen, ei otantatutkimus.`, aanet.map(a => ({ nimi: nimet[a.valinta], arvo: a.n, teksti: fmt(a.n) }))) : ""}
+${kortti("Mistä tietoa on eniten?", "Rivien määrä tietokannassa.", t.alueet.map(a => ({ nimi: { ...ALUEET, uusimaa: "Uusimaa" }[a.alue] || a.alue, arvo: a.n, teksti: fmt(a.n), url: `/tietokanta/?alue=${encodeURIComponent(a.alue)}` })))}
+<p><a href="/tietokanta/">Hae tietokannasta</a></p>`;
+  return sivu({ osa: "/tietokanta/", title: "Tilastot julkisesta rahasta", path: "/tilastot/", site, body, desc: "Suurimmat menot ja saajat sekä se, mihin lukijat käyttäisivät rahan." });
 }
 
 const ruudut = (nimi, kohdat, valitut = []) => Object.entries(kohdat).map(([id, t]) => `<label class="check"><input type="checkbox" name="${nimi}" value="${id}"${valitut.includes(id) ? " checked" : ""}>${esc(t)}</label>`).join("");
@@ -160,11 +183,11 @@ export const valinnatHtml = ({ site, tilaaja: t }) => sivu({ osa: "", title: "Va
 export const nappiHtml = ({ site, otsikko, teksti, nappi, polku }) => sivu({ osa: "", title: otsikko, path: "/tilaa/", site, noindex: true, desc: otsikko,
   body: `<h1>${esc(otsikko)}</h1><div class="card"><p style="margin-top:0">${esc(teksti)}</p>${nappi ? `<form method="post" action="${esc(polku)}"><button>${esc(nappi)}</button></form>` : `<a href="/uutiset/">Lue uutiset</a>`}</div>` });
 
-export const tietosuojaHtml = ({ site, yhteys }) => sivu({ osa: "", title: "Tietosuoja", path: "/tietosuoja/", site, desc: "Mitä tietoja Paljonko se on? tallentaa.",
+export const tietosuojaHtml = ({ site, yhteys, brevo = /brevo\.com$/i.test(process.env.SMTP_HOST || "") }) => sivu({ osa: "", title: "Tietosuoja", path: "/tietosuoja/", site, desc: "Mitä tietoja Paljonko se on? tallentaa.",
   body: `<h1>Tietosuoja</h1><div class="card"><p style="margin-top:0"><strong>Kirjeen tilaajat.</strong> Tallennamme sähköpostiosoitteen, valitsemasi aiheet ja alueet sekä tilauksen ja viimeisen kirjeen ajan. Käytämme niitä vain kirjeen lähettämiseen, ja peruste on suostumuksesi.</p>
 <p><strong>Kuinka kauan.</strong> Tiedot poistetaan heti, kun lopetat tilauksen. Vahvistamaton osoite poistetaan viikon kuluttua.</p>
 <p><strong>Äänet.</strong> Äänestyksestä tallennetaan vain lukumäärä. Selaimesi muistaa, mitä valitsit.</p>
-<p><strong>Ei seurantaa.</strong> Kirjeissä ei ole seurantakuvia, emmekä myy tai luovuta osoitteita. Sivuston fontit haetaan Googlen palvelimelta, joka näkee IP-osoitteesi.</p>
+<p><strong>Ei seurantaa.</strong> Kirjeissä ei ole seurantakuvia, emmekä myy osoitteita.${brevo ? " Kirjeet lähtevät Brevo-palvelun kautta, joka käsittelee osoitetta puolestamme." : ""} Sivuston fontit haetaan Googlen palvelimelta, joka näkee IP-osoitteesi.</p>
 <p style="margin-bottom:0"><strong>Oikeutesi.</strong> Voit pyytää tietosi, korjata ne tai poistaa ne${yhteys ? `: ${esc(yhteys)}` : ""}. Voit myös valittaa tietosuojavaltuutetulle (tietosuoja.fi).</p></div>` });
 
 /* ── editor ── */
@@ -176,13 +199,18 @@ const lomake = (j, nappi, polku, lisa = "") => `<form method="post" action="${po
 <div class="row"><label class="f">Lähteen nimi<input name="lahde_nimi" required value="${esc(j.lahde_nimi || "")}"></label><label class="f">Lähteen linkki<input name="lahde_url" type="url" required value="${esc(j.lahde_url || "")}"></label></div>
 <label class="f">Miten muualla? Yksi riville: kuka; summa; linkki<textarea name="muualla" rows="2">${esc((j.muualla || []).map(m => `${m.kuka}; ${m.summa}; ${m.url}`).join("\n"))}</textarea></label>${lisa}${nappi}</form>`;
 
-export function hallintaHtml({ site, ehdotukset, vinkit, julkaistut, viesti, huono, postiAuki }) {
+export function hallintaHtml({ site, ehdotukset, vinkit, julkaistut, viesti, huono, postiAuki, agentit: g }) {
   const nappi = (t, arvo, alt) => `<button name="toiminto" value="${arvo}" style="margin:0 8px 8px 0${alt ? ";background:#E9E7F2;color:#17123A" : ""}">${t}</button>`;
   const body = `<h1>Hallinta</h1>${viesti ? `<p class="msg${huono ? " bad" : ""}" role="status">${esc(viesti)}</p>` : ""}
-${postiAuki ? "" : `<p class="msg bad">Kirjettä ei lähetetä: SMTP_HOST, MAIL_FROM tai CONTACT_EMAIL puuttuu.</p>`}
+<div class="card"><h2 style="margin-top:0">Agentit ja kirje</h2>
+<p>${g.avain ? `Tekoälyavain on paikallaan. Tässä kuussa noin ${g.kulut.kuukausi.toFixed(2).replace(".", ",")} $, raja ${g.rajat.kuukausi} $.` : "ANTHROPIC_API_KEY puuttuu: syötteistä tulee vain vinkkejä, ei luonnoksia."}<br>
+${g.avain ? `Tänään: ${[["luonnos", "luonnoksia"], ["etsinta", "etsintöjä"], ["vertailu", "vertailuja"], ["analyysi", "analyysejä"]].map(([k, t]) => `${t} ${g.kulut.tanaan[k] || 0}/${g.rajat.paiva[k]}`).join(", ")}.<br>` : ""}
+${postiAuki ? `Kirje on auki. Viestejä tänään ${g.posti}/${g.postiraja}.` : "Kirje on kiinni: SMTP_HOST, MAIL_FROM tai CONTACT_EMAIL puuttuu."}<br>
+${g.ajo ? `Viime ajo ${new Date(g.ajo.alku).toLocaleString("fi-FI", { timeZone: "Europe/Helsinki", dateStyle: "short", timeStyle: "short" })}: ${g.ajo.tulos ? `vinkkejä ${g.ajo.tulos.vinkkeja}, luonnoksia ${g.ajo.tulos.luonnoksia}, vertailuja ${g.ajo.tulos.vertailuja}, analyysejä ${g.ajo.tulos.analyyseja}, virheitä ${g.ajo.tulos.virheita}${g.ajo.tulos.rajat?.length ? `. ${esc(g.ajo.tulos.rajat.join(", "))}` : ""}` : "kesken"}.` : "Agentteja ei ole vielä ajettu."}</p>
+<form method="post" action="/hallinta/aja/"><button>Aja agentit nyt</button></form></div>
 <h2>Odottaa sinua (${ehdotukset.length})</h2><p>Tarkista luku ja nimi lähteestä ennen julkaisua.</p>
 ${ehdotukset.map(j => `<div class="card"><p class="meta">${j.tekija === "agentti" ? "Agentin luonnos" : "Käsin tehty"} · ${paiva(j.pvm)} · <a href="${esc(j.lahde_url)}" target="_blank" rel="noopener noreferrer">Avaa lähde</a></p>
-${lomake(j, nappi("Julkaise", "julkaise") + nappi("Tallenna", "tallenna", 1) + nappi("Hylkää", "hylkaa", 1), `/hallinta/juttu/${j.id}/`)}</div>`).join("") || '<div class="card">Ei odottavia juttuja.</div>'}
+${lomake(j, (j.analyysi.length ? `<fieldset><legend>Analyytikon vaihtoehdot. Poista rasti, jos et halua.</legend><input type="hidden" name="analyysi" value="1">${j.analyysi.map(a => `<label class="check"><input type="checkbox" name="pida" value="${esc(a.id)}" checked>${j.summa ? fmt(Math.floor(j.summa / a.cost)) : ""} ${esc(a.label)}</label><label class="f"><input name="idea_${esc(a.id)}" maxlength="120" value="${esc(a.idea)}" aria-label="Idea: ${esc(a.label)}"></label>`).join("")}</fieldset>` : "") + nappi("Julkaise", "julkaise") + nappi("Tallenna", "tallenna", 1) + nappi("Hylkää", "hylkaa", 1), `/hallinta/juttu/${j.id}/`)}</div>`).join("") || '<div class="card">Ei odottavia juttuja.</div>'}
 <h2>Vinkit syötteistä (${vinkit.length})</h2>
 <div class="card">${vinkit.map(v => `<div class="item"><div><b><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.otsikko)}</a></b><p class="small">${esc(v.lahde_nimi)}${v.pvm ? ` · ${paiva(v.pvm)}` : ""}</p></div>
 <div class="eur">${v.summa ? esc(euroa(v.summa)) : ""}<form method="post" action="/hallinta/vinkki/"><input type="hidden" name="url" value="${esc(v.url)}"><button style="padding:7px 12px;font-size:13px;background:#E9E7F2;color:#17123A">Poista</button></form></div></div>`).join("") || "Ei uusia vinkkejä."}</div>
@@ -203,7 +231,7 @@ const T = (x, y, koko, vari, s, lisa = "") => `<text x="${x}" y="${y}" font-fami
 
 /** Share image. The tall one suits an Instagram or Facebook feed. */
 export function juttuSvg(j, yksikot, pysty = false) {
-  const W = pysty ? 1080 : 1200, H = pysty ? 1350 : 630, v = vertaa(j.summa, yksikot, pysty ? 3 : 1);
+  const W = pysty ? 1080 : 1200, H = pysty ? 1350 : 630, v = vertailut(j, yksikot, pysty ? 3 : 1);
   const ots = rivita(j.otsikko, pysty ? 24 : 36, pysty ? 5 : 3), fs = pysty ? 60 : 42;
   let y = pysty ? 190 : 140, s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#FFD84D"/><rect x="48" y="48" width="${W - 96}" height="${H - 96}" rx="40" fill="#fff"/>`;
   for (const r of ots) { s += T(96, y, fs, "#17123A", r); y += fs * 1.2; }

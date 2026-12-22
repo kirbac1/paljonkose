@@ -11,7 +11,7 @@
  */
 
 export const ITEMS_EN = {
-  pma:            ["Ukraine: military aid", "cumulative 2022–5/2026, 33 packages"],
+  pma:            ["Ukraine: military aid", "cumulative 2022–12/2026, 36 packages"],
   hum:            ["Ukraine: civilian aid", "cumulative, incl. reception costs"],
   f35:            ["fighter jets", "2026 budget"],
   pmh:            ["defence procurement", "2026 budget"],

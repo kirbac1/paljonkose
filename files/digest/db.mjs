@@ -35,6 +35,11 @@ CREATE TABLE IF NOT EXISTS aanet (
 CREATE TABLE IF NOT EXISTS tilaajat (
   id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, avain TEXT NOT NULL UNIQUE,
   aiheet TEXT NOT NULL, alueet TEXT NOT NULL, luotu TEXT NOT NULL, vahvistettu TEXT, lahetetty TEXT);
+CREATE TABLE IF NOT EXISTS kutsut (id INTEGER PRIMARY KEY, aika TEXT NOT NULL, tyo TEXT NOT NULL, malli TEXT NOT NULL, usd REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS kutsut_aika ON kutsut(aika);
+CREATE TABLE IF NOT EXISTS ajot (id INTEGER PRIMARY KEY, alku TEXT NOT NULL, loppu TEXT, tulos TEXT);
+CREATE TABLE IF NOT EXISTS sarjat (id TEXT PRIMARY KEY, pisteet TEXT NOT NULL, haettu TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS posti (paiva TEXT PRIMARY KEY, n INTEGER NOT NULL);
 `;
 
 export const datakansio = () => process.env.DATA_DIR || path.join(os.homedir(), "paljonkose-data");
@@ -51,13 +56,16 @@ export async function avaa(tiedosto) {
   if (tiedosto !== ":memory:") { try { fs.chmodSync(tiedosto, 0o600); } catch {} }
   db.exec("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;");
   db.exec(SKEEMA);
+  const on = new Set(db.prepare("PRAGMA table_info(jutut)").all().map(c => c.name));
+  for (const [c, t] of [["analyysi", "TEXT NOT NULL DEFAULT '[]'"], ["tutkittu", "TEXT"], ["analysoitu", "TEXT"]])
+    if (!on.has(c)) db.exec(`ALTER TABLE jutut ADD COLUMN ${c} ${t}`);
   return kerros(db);
 }
 
 function kerros(db) {
   const k = {};
   const q = sql => (k[sql] ??= db.prepare(sql));
-  const juttu = r => r && { ...r, muualla: JSON.parse(r.muualla) };
+  const juttu = r => r && { ...r, muualla: JSON.parse(r.muualla), analyysi: JSON.parse(r.analyysi) };
 
   const api = {
     raw: db,
@@ -114,6 +122,45 @@ function kerros(db) {
       q(`UPDATE jutut SET tila=?, julkaistu=CASE WHEN ?='julkaistu' THEN coalesce(julkaistu, ?) ELSE julkaistu END WHERE id=?`)
         .run(tila, tila, nyt(), id);
     },
+    /** Proposals with an amount that a later agent has not looked at yet. */
+    tekematta: sarake => { if (!["tutkittu", "analysoitu"].includes(sarake)) throw new Error(sarake);
+      return q(`SELECT * FROM jutut WHERE tila='ehdotus' AND summa > 0 AND ${sarake} IS NULL ORDER BY luotu DESC LIMIT 10`).all().map(juttu); },
+    /** Never overwrites what the editor has already written by hand. */
+    asetaMuualla: (id, l) => q("UPDATE jutut SET muualla=CASE WHEN muualla='[]' THEN ? ELSE muualla END, tutkittu=? WHERE id=?").run(JSON.stringify(l), nyt(), id),
+    asetaAnalyysi: (id, l) => q("UPDATE jutut SET analyysi=?, analysoitu=? WHERE id=?").run(JSON.stringify(l), nyt(), id),
+    tunnettuLahde: url => !!(q("SELECT 1 FROM jutut WHERE lahde_url=?").get(url) || q("SELECT 1 FROM vinkit WHERE url=?").get(url) || q("SELECT 1 FROM menot WHERE lahde_url=?").get(url)),
+
+    /* ── agent runs and their cost ── */
+    kirjaaKutsu: (tyo, malli, usd) => Number(q("INSERT INTO kutsut (aika,tyo,malli,usd) VALUES (?,?,?,?)").run(nyt(), tyo, malli, usd).lastInsertRowid),
+    paataKutsu: (id, usd) => q("UPDATE kutsut SET usd=? WHERE id=?").run(usd, id),
+    kulutus(hetki = nyt()) {
+      return { kuukausi: q("SELECT coalesce(sum(usd),0) s FROM kutsut WHERE aika >= ?").get(hetki.slice(0, 7)).s,
+        tanaan: Object.fromEntries(q("SELECT tyo, count(*) n FROM kutsut WHERE aika >= ? GROUP BY tyo").all(hetki.slice(0, 10)).map(r => [r.tyo, r.n])) };
+    },
+    /** One statement, so two processes cannot both start. A run that died is forgotten after 45 minutes. */
+    aloitaAjo() {
+      const r = q("INSERT INTO ajot (alku) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM ajot WHERE loppu IS NULL AND alku > ?)")
+        .run(nyt(), new Date(Date.now() - 45 * 6e4).toISOString());
+      return r.changes ? Number(r.lastInsertRowid) : null;
+    },
+    paataAjo: (id, tulos) => q("UPDATE ajot SET loppu=?, tulos=? WHERE id=?").run(nyt(), JSON.stringify(tulos), id),
+    viimeAjo: () => { const r = q("SELECT * FROM ajot ORDER BY id DESC LIMIT 1").get(); return r && { ...r, tulos: r.tulos ? JSON.parse(r.tulos) : null }; },
+
+    /* ── messages sent today ── */
+    postia: (hetki = nyt()) => q("SELECT n FROM posti WHERE paiva=?").get(hetki.slice(0, 10))?.n ?? 0,
+    kirjaaPosti: (hetki = nyt()) => q("INSERT INTO posti VALUES (?,1) ON CONFLICT DO UPDATE SET n=n+1").run(hetki.slice(0, 10)),
+
+    /* ── economy series ── */
+    sarja: id => q("SELECT * FROM sarjat WHERE id=?").get(id),
+    tallennaSarja: (id, p) => q("INSERT INTO sarjat VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET pisteet=excluded.pisteet, haettu=excluded.haettu").run(id, JSON.stringify(p), nyt()),
+
+    /* ── statistics ── */
+    tilastot() {
+      return { suurimmat: q("SELECT * FROM menot ORDER BY summa DESC LIMIT 10").all(),
+        saajat: q("SELECT saaja, sum(summa) summa, count(*) n FROM menot WHERE saaja<>'' GROUP BY saaja ORDER BY summa DESC LIMIT 10").all(),
+        alueet: q("SELECT alue, count(*) n FROM menot GROUP BY alue ORDER BY n DESC").all(),
+        aanet: q("SELECT a.valinta, sum(a.n) n FROM aanet a JOIN jutut j ON j.id=a.juttu WHERE j.tila='julkaistu' GROUP BY a.valinta ORDER BY n DESC LIMIT 10").all() };
+    },
     juttu: id => juttu(q("SELECT * FROM jutut WHERE id=?").get(id)),
     julkaistuJuttu: id => juttu(q("SELECT * FROM jutut WHERE id=? AND tila='julkaistu'").get(id)),
     ehdotukset: () => q("SELECT * FROM jutut WHERE tila='ehdotus' ORDER BY luotu DESC").all().map(juttu),
@@ -155,7 +202,7 @@ function kerros(db) {
     valitse: (avain, aiheet, alueet) => q("UPDATE tilaajat SET aiheet=?, alueet=? WHERE avain=?").run(JSON.stringify(aiheet), JSON.stringify(alueet), avain),
     vahvista: avain => q("UPDATE tilaajat SET vahvistettu=coalesce(vahvistettu,?) WHERE avain=?").run(nyt(), avain).changes > 0,
     peru: avain => q("DELETE FROM tilaajat WHERE avain=?").run(avain).changes > 0,
-    vahvistetut: () => q("SELECT avain FROM tilaajat WHERE vahvistettu IS NOT NULL").all().map(r => api.tilaaja(r.avain)),
+    vahvistetut: () => q("SELECT avain FROM tilaajat WHERE vahvistettu IS NOT NULL ORDER BY coalesce(lahetetty, vahvistettu)").all().map(r => api.tilaaja(r.avain)),
     merkitseLahetetty: (id, hetki) => q("UPDATE tilaajat SET lahetetty=? WHERE id=?").run(hetki, id),
     /** Unconfirmed addresses are not kept: nobody agreed to be on the list. */
     siivoa: () => q("DELETE FROM tilaajat WHERE vahvistettu IS NULL AND luotu < ?")

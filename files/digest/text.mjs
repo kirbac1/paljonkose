@@ -36,6 +36,13 @@ export function vertaa(summa, yksikot, n = 3) {
     .slice(0, n);
 }
 
+/** What the reader sees: the analyst's picks first, then plain comparisons. */
+export function vertailut(j, yksikot, n = 3) {
+  if (!(j.summa > 0)) return [];
+  const omat = (j.analyysi ?? []).map(a => ({ ...a, count: Math.floor(j.summa / a.cost) })).filter(a => a.count >= 1);
+  return [...omat, ...vertaa(j.summa, yksikot, n + omat.length).filter(v => !omat.some(o => o.id === v.id))].slice(0, n);
+}
+
 const sanat = s => String(s).toLowerCase().match(/[\p{L}\d]+/gu) ?? [];
 
 /** Longest run of words the draft shares with its source. */

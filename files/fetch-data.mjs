@@ -72,7 +72,7 @@ const SOURCES = {
   plm: {
     name: "Puolustusministeriö — tiedotteet puolustustarvikeavusta",
     api: null,
-    docs: "https://www.defmin.fi/",
+    docs: "https://defmin.fi/-/puolustusministeri-hakkanen-suomelta-vahva-puolustustarvikeapupaketti-ukrainaan",
     licence: "julkinen tiedote",
     kind: "manual"
   },
@@ -203,7 +203,7 @@ const SCOPES = {
 const PLAN = {
   items: [
     { id:"pma",  label:"Ukraina: aseapu",       source:"plm",
-      fallback: 3_400_000_000, note:"kertymä 2022–5/2026, 33 pakettia" },
+      fallback: 4_200_000_000, note:"kertymä 2022–12/2026, 36 pakettia" },
     { id:"hum",  label:"Ukraina: siviiliapu",   source:"um",
       fallback: 1_200_000_000, note:"kertymä, sis. vastaanottokuluja" },
     { id:"f35",  label:"hävittäjät",            source:"vk_talous",

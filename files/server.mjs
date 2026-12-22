@@ -26,6 +26,7 @@ import { PATHS, LANGS, DEFAULT_LANG } from "./i18n-ui.mjs";
 import { avaa, alusta } from "./digest/db.mjs";
 import { lisaaReitit } from "./digest/routes.mjs";
 import { lahetin, postiValmis } from "./digest/mail.mjs";
+import { ajaPutki } from "./digest/putki.mjs";
 
 /* Passenger doesn't guarantee a working directory, so every path is
    computed from this file's own location. A relative path works in
@@ -257,7 +258,8 @@ try {
   digest = await avaa();
   alusta(digest, DATA, JSON.parse(await fs.readFile(P("digest", "seed.json"), "utf8")));
   lisaaReitit(app, { db: digest, data: () => DATA, site: SITE, png: svgPng,
-    laheta: postiValmis() ? await lahetin() : null });
+    laheta: postiValmis() ? await lahetin() : null,
+    aja: async () => ajaPutki(digest, { syotteet: JSON.parse(await fs.readFile(P("digest", "feeds.json"), "utf8")).syotteet, yksikot: DATA.units }) });
 } catch (e) {
   digest = null;
   console.warn("News and database pages are off:", e.message);
@@ -266,7 +268,7 @@ try {
 app.get("/sitemap.xml", (req, res) => {
   const urls = [];
   if (digest) {
-    for (const x of ["uutiset", "tietokanta", "tilaa"]) urls.push(`  <url><loc>${SITE}/${x}/</loc></url>`);
+    for (const x of ["uutiset", "tietokanta", "suomi", "tilastot", "tilaa"]) urls.push(`  <url><loc>${SITE}/${x}/</loc></url>`);
     for (const j of digest.julkaistut({ koko: 1000 })) urls.push(`  <url><loc>${SITE}/uutiset/${j.id}/</loc><lastmod>${j.julkaistu.slice(0, 10)}</lastmod></url>`);
   }
   for (const i of DATA.items)

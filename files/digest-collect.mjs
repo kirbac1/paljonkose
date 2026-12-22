@@ -1,15 +1,16 @@
 #!/usr/bin/env node
-/** Reads the feeds and leaves tips and drafts for the editor. Run every few hours. */
+/** Runs the agents and leaves tips and drafts for the editor. Safe to run several times a day. */
 import fs from "node:fs/promises";
 import { avaa } from "./digest/db.mjs";
-import { keraa } from "./digest/agent.mjs";
+import { ajaPutki } from "./digest/putki.mjs";
 
 const juuri = f => new URL(f, import.meta.url);
 try { process.loadEnvFile(juuri(".env")); } catch {}
 const db = await avaa();
 const { syotteet } = JSON.parse(await fs.readFile(juuri("digest/feeds.json"), "utf8"));
-const t = await keraa(db, syotteet);
+const { units } = JSON.parse(await fs.readFile(juuri("data.json"), "utf8"));
+const t = await ajaPutki(db, { syotteet, yksikot: units });
 const poistettu = db.siivoa();
-console.log(`vinkkejä ${t.vinkkeja}, luonnoksia ${t.luonnoksia}, virheitä ${t.virheita}, vanhentuneita tilauksia poistettu ${poistettu}`);
+if (t) console.log(`vinkkejä ${t.vinkkeja}, luonnoksia ${t.luonnoksia}, vertailuja ${t.vertailuja}, analyysejä ${t.analyyseja}, virheitä ${t.virheita}, vanhentuneita tilauksia poistettu ${poistettu}${t.rajat.length ? `. ${t.rajat.join(", ")}` : ""}`);
 db.sulje();
-process.exitCode = t.virheita && !t.vinkkeja ? 1 : 0;
+process.exitCode = t?.virheita && !t.vinkkeja ? 1 : 0;

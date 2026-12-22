@@ -41,8 +41,8 @@ export function News({ lang }: { lang: Lang }) {
 }
 
 const NAV = {
-  fi: { label: "Sivut", links: [["/uutiset/", "Uutiset"], ["/tietokanta/", "Tietokanta"], ["/tilaa/", "Tilaa kirje"]] },
-  en: { label: "Pages", links: [["/uutiset/", "News"], ["/tietokanta/", "Database"], ["/tilaa/", "Newsletter"]] }
+  fi: { label: "Sivut", links: [["/uutiset/", "Uutiset"], ["/tietokanta/", "Tietokanta"], ["/suomi/", "Suomi nyt"], ["/tilaa/", "Tilaa kirje"]] },
+  en: { label: "Pages", links: [["/uutiset/", "News"], ["/tietokanta/", "Database"], ["/suomi/", "Finland now"], ["/tilaa/", "Newsletter"]] }
 } as const;
 
 export function TopNav({ lang }: { lang: Lang }) {

@@ -1,18 +1,24 @@
 /** mail.mjs — the confirmation message and the daily digest. */
 import { esc, fmt } from "../render.mjs";
-import { vertaa } from "./text.mjs";
+import { vertailut } from "./text.mjs";
 import { AIHEET, ALUEET } from "./topics.mjs";
 
 /** Sign-up stays closed until there is a mailbox to send from and a contact
  *  address for the privacy notice. */
 export const postiValmis = (e = process.env) => !!(e.SMTP_HOST && e.MAIL_FROM && e.CONTACT_EMAIL);
 
+/** Messages a day. Brevo's free plan allows 300, confirmations included. */
+export const postiraja = (e = process.env) => (Number(e.MAIL_DAILY_LIMIT) > 0 ? Number(e.MAIL_DAILY_LIMIT) : 300);
+const VARALLA = 20;   // kept for new readers' confirmation messages
+
 export async function lahetin(e = process.env) {
   const { default: nodemailer } = await import("nodemailer");
   const portti = Number(e.SMTP_PORT || 587);
   const t = nodemailer.createTransport({ host: e.SMTP_HOST, port: portti, secure: portti === 465, requireTLS: portti !== 465,
     auth: e.SMTP_USER ? { user: e.SMTP_USER, pass: e.SMTP_PASS } : undefined });
-  return viesti => t.sendMail({ from: e.MAIL_FROM, ...viesti });
+  const laheta = viesti => t.sendMail({ from: e.MAIL_FROM, ...viesti });
+  laheta.tarkista = () => t.verify();
+  return laheta;
 }
 
 const runko = (sisus, alas) => `<!DOCTYPE html><html lang="fi"><body style="margin:0;background:#FFD84D;font-family:Arial,sans-serif;color:#17123A">
@@ -32,7 +38,7 @@ export function vahvistusviesti(site, avain) {
 export function koosteviesti(site, jutut, yksikot, avain, pvm = new Date()) {
   const paiva = pvm.toLocaleDateString("fi-FI", { timeZone: "Europe/Helsinki", day: "numeric", month: "numeric" });
   const peru = `${site}/peru/${avain}/`, muuta = `${site}/tilaa/vahvista/${avain}/`;
-  const osat = jutut.map(j => ({ j, v: vertaa(j.summa, yksikot, 1)[0], url: `${site}/uutiset/${j.id}/` }));
+  const osat = jutut.map(j => ({ j, v: vertailut(j, yksikot, 1)[0], url: `${site}/uutiset/${j.id}/` }));
   return {
     subject: `Päivän rahat ${paiva}: ${jutut[0].otsikko}`,
     headers: { "List-Unsubscribe": `<${peru}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
@@ -53,14 +59,17 @@ export const kuuluuTilaajalle = (j, t) =>
 
 /** Each reader gets the newest stories (at most six) published since their
  *  previous letter, so running this twice never sends the same story twice. */
-export async function lahetaKooste(db, { site, yksikot, laheta, nyt = new Date(), loki = console.log }) {
+export async function lahetaKooste(db, { site, yksikot, laheta, nyt = new Date(), loki = console.log, raja = postiraja() }) {
   const hetki = nyt.toISOString();
-  const tulos = { lahetetty: 0, eiUutta: 0, virheita: 0 };
+  const tulos = { lahetetty: 0, eiUutta: 0, virheita: 0, huomiselle: 0 };
   for (const t of db.vahvistetut()) {
     const jutut = db.julkaistut({ jalkeen: t.lahetetty || t.vahvistettu, koko: 50 })
       .filter(j => j.julkaistu <= hetki && kuuluuTilaajalle(j, t)).slice(0, 6);
     if (!jutut.length) { tulos.eiUutta++; continue; }
+    // Whoever has waited longest is first in line, so the same readers are not left out twice.
+    if (db.postia(hetki) >= raja - Math.min(VARALLA, raja / 2)) { tulos.huomiselle++; continue; }
     try {
+      db.kirjaaPosti(hetki);
       await laheta({ to: t.email, ...koosteviesti(site, jutut, yksikot, t.avain, nyt) });
       db.merkitseLahetetty(t.id, hetki);
       tulos.lahetetty++;

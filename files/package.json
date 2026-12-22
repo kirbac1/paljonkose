@@ -10,6 +10,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "digest:collect": "node digest-collect.mjs",
+    "digest:check": "node digest-check.mjs",
     "digest:send": "node digest-send.mjs",
     "db:import": "node db-import.mjs"
   },
