@@ -34,18 +34,18 @@ jobs:
             fi
           done
           "$HOME/.nodenv/versions/22/bin/node" --env-file=.env --input-type=module <<'JS'
-          import { lahetin, postiValmis } from './digest/mail.mjs'
-          if (!postiValmis()) { console.log('Missing mail settings'); process.exit(1) }
-          const { SMTP_HOST: host, SMTP_USER: user = '', SMTP_PASS: pass = '' } = process.env
-          console.log('Brevo relay:',host==='smtp-relay.brevo.com','SMTP login format:',user.endsWith('@smtp-brevo.com'),'password present:',!!pass,'API key format:',pass.startsWith('xkeysib-'),'SMTP key format:',pass.startsWith('xsmtpsib-'),'extra space:',user.trim()!==user||pass.trim()!==pass)
-          const limit = setTimeout(()=>{console.log('Verification exceeded 25 seconds');process.exit(1)},25000)
-          try {
-            const send = await lahetin()
-            await send.tarkista()
-            console.log('SMTP verification passed')
-          } catch (e) {
-            console.log('SMTP verification failed', /^[A-Z_]{2,40}$/.test(e.code) ? e.code : 'unknown', Number(e.responseCode)||0)
-            process.exitCode = 1
-          } finally { clearTimeout(limit) }
+          const e = process.env
+          if(e.SMTP_HOST!=='smtp-relay.brevo.com'||!e.SMTP_PASS.startsWith('xkeysib-')) process.exit(1)
+          const email = e.MAIL_FROM.match(/<([^>]+)>/)?.[1] || e.MAIL_FROM
+          for (const path of ['senders','smtp/email']) {
+            const res = await fetch('https://api.brevo.com/v3/'+path, {
+              redirect:'error', signal:AbortSignal.timeout(12000),
+              headers:{'api-key':e.SMTP_PASS,'content-type':'application/json'},
+              ...(path==='senders'?{}:{method:'POST',body:JSON.stringify({sender:{email},to:[{email:'test@example.com'}],subject:'Test',textContent:'Test',headers:{'X-Sib-Sandbox':'drop'}})})
+            })
+            const data = await res.json()
+            console.log(path,res.status, path==='senders' ? !!data.senders?.some(s=>s.email===email&&s.active) : !!data.messageId)
+            if(!res.ok) process.exitCode=1
+          }
           JS
           REMOTE
