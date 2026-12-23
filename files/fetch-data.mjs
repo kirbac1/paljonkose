@@ -247,11 +247,11 @@ const PLAN = {
       fallback: 1_186_000_000, arvio: 714_000_000,
       note:"Ruoholahti–Matinkylä; valtuustojen hyväksymä arvio 2008 oli 714 M€" },
     { id:"hki-kruunusillat", scope:"helsinki", label:"Kruunusillat", source:"hanke",
-      fallback: 800_000_000, arvio: 380_000_000,
-      note:"raitiotieyhteys Laajasaloon; hinta kaksinkertaistui 2021" },
+      fallback: 800_000_000, arvio: 430_000_000, uusin:"arvio 2021",
+      note:"raitiotieyhteys Laajasaloon liittyvine hankkeineen; valtuustolle 2016 esitetty kokonaisuus oli 430 M€, lähes 800 M€ on vuoden 2021 arvio — lopullista hintaa ei ole julkaistu" },
     { id:"hki-jokeri", scope:"helsinki", label:"Raide-Jokeri", source:"hanke",
-      fallback: 386_000_000, arvio: 275_000_000,
-      note:"Helsinki 268 M€ + Espoo 118 M€; arvio 2016 oli 275 M€" },
+      fallback: 382_000_000, arvio: 275_000_000,
+      note:"raitiotieinfra ilman varikkoa; valtuustojen 2016 hyväksymä arvio oli 275 M€, korotettu budjetti 386 M€; toteutunut 382 M€ tarkentuu 2028" },
     { id:"hki-stadion", scope:"helsinki", label:"Olympiastadionin remontti", source:"hanke",
       fallback: 337_000_000, arvio: 197_000_000,
       note:"lopullinen hinta 337 M€, VTV:n mukaan arvio oli 197 M€" },
@@ -269,8 +269,8 @@ const PLAN = {
     { id:"tre-vaunut", scope:"tampere", label:"Ratikkavaunut", source:"hanke",
       fallback: 81_000_000, note:"kalustohankinta, arvio 2016" },
     { id:"tre-tunneli", scope:"tampere", label:"Rantatunneli", source:"hanke",
-      fallback: 176_000_000, arvio: 180_000_000,
-      note:"Suomen pisin maantietunneli; tavoitekustannus ALITTUI 4,1 M€:lla" },
+      fallback: 192_000_000, arvio: 180_000_000,
+      note:"alkuperäinen tavoitekustannus 180 M€, laajuusmuutosten jälkeen 196 M€; ennuste 192 M€ ennen bonuksia alitti korotetun tavoitteen" },
     { id:"tre-areena", scope:"tampere", label:"Kansi ja Areena", source:"hanke",
       fallback: 550_000_000, note:"koko hanke, kaupungin osuus pienempi — TARKISTA" },
 
@@ -288,9 +288,8 @@ const PLAN = {
        estimate), since it's the audited figure and Apotti itself
        arrives at the same 58% increase. */
     { id:"apotti", scope:"uusimaa", label:"Apotti", source:"hanke",
-      fallback: 626_000_000, arvio: 396_000_000,
-      note:"HUSin tarkastuslautakunta 2022: 625,6 M€, 229,5 M€ yli alkuperäisen arvion; " +
-           "suurin syy oli 41 % arvioitua suurempi käyttäjämäärä" },
+      fallback: 626_000_000, arvio: 396_000_000, uusin:"ennuste 2021",
+      note:"HUSin arviointikertomus: 625,6 M€ on elokuun 2021 ennuste ja sisältää jatkuvan palvelun kustannukset; 229,5 M€ yli alkuperäisen arvion, merkittävä syy oli arvioitua suurempi käyttäjämäärä" },
 
     /* In the register only as a comparison point: NOT state or municipal
        money, but an investment by TVO and its owners. Hence vainRekisteri
@@ -371,6 +370,7 @@ async function resolve(entry) {
     id: entry.id,
     scope: entry.scope || "valtio",
     arvio: entry.arvio || null,
+    uusin: entry.uusin || null,
     tuleva: !!entry.tuleva,
     paatos: entry.paatos || null,
     vainRekisteri: !!entry.vainRekisteri,
@@ -430,7 +430,9 @@ for (const it of items) {
     label: it.label + (ero > 0 ? ": ylitys" : ": alitus"),
     value: Math.abs(ero),
     note: ero > 0
-        ? `toteutunut ${Math.round(it.value/1e6)} M€, arvio oli ${Math.round(it.arvio/1e6)} M€`
+        ? (it.uusin   // the newest figure is itself still an estimate, so do not call it actual
+          ? `${it.uusin} oli ${Math.round(it.value/1e6)} M€, alkuperäinen arvio ${Math.round(it.arvio/1e6)} M€`
+          : `toteutunut ${Math.round(it.value/1e6)} M€, arvio oli ${Math.round(it.arvio/1e6)} M€`)
         : `arvio oli ${Math.round(it.arvio/1e6)} M€, toteutunut ${Math.round(it.value/1e6)} M€ — hanke alitti budjettinsa`,
     status: it.status
   });

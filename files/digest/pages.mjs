@@ -80,7 +80,8 @@ ${kohta("Aihe", aihe, AIHEET, { alue })}${kohta("Alue", alue, ALUEET, { aihe })}
 ${jutut.map(j => { const v = vertailut(j, yksikot, 1)[0]; return `<article class="card story">${meta(j)}
   <h2><a href="/uutiset/${j.id}/">${esc(j.otsikko)}</a></h2><p style="margin:0">${esc(j.tiivistelma)}</p>
   ${v ? `<p class="instead">Samalla rahalla: ${fmt(v.count)} ${esc(v.label)}</p>` : ""}</article>`; }).join("")
-  || `<div class="card">Tällä rajauksella ei ole vielä uutisia. <a href="/uutiset/">Näytä kaikki</a></div>`}
+  || `<div class="card">${aihe || alue ? `Tällä rajauksella ei ole vielä uutisia. <a href="/uutiset/">Näytä kaikki</a>`
+    : `Uutisia ei ole vielä julkaistu. Sillä välin voit selata <a href="/tietokanta/">tietokantaa</a>.`}</div>`}
 ${auki ? "" : tilausruutu(false)}`;
   return sivu({ osa: "/uutiset/", title: "Päivän rahat", path: "/uutiset/", site, body,
     desc: "Lyhyet uutiset julkisesta rahasta: mitä maksettiin ja mitä muuta samalla saisi." });

@@ -58,12 +58,13 @@ export const T = {
     forecastTitle: "Tämä on arvio, ei toteutunut hinta.",
     forecastBody: (n, kerroin, hinta, maara, unit) =>
       `${n} vertailukelpoista suomalaista suurhanketta maksoi lopulta mediaanissa ${kerroin}× arvionsa. Jos sama toistuu, hinta olisi ${hinta} — eli ${maara} ${unit}.`,
-    forecastTail: "Yksi hankkeista alitti budjettinsa, joten tämä ei ole luonnonlaki.",
+    forecastTail: "Otos on pieni, joten tämä ei ole luonnonlaki.",
 
     /* Overrun register */
     overrunsTitle: "Arvio vs. toteutunut",
     overrunsLede:
-      "Suomalaisten suurhankkeiden alkuperäiset kustannusarviot ja lopulliset hinnat. Kaikki hankkeet, joista molemmat luvut ovat saatavilla — myös ne, jotka alittivat budjettinsa.",
+      "Suomalaisten suurhankkeiden alkuperäiset kustannusarviot ja toteutuneet hinnat. Jos lopullista hintaa ei ole julkaistu, mukana on uusin arvio, ja se on kerrottu hankkeen kohdalla.",
+    sources: "Lähteet –",
     colProject: "Hanke", colEstimate: "Arvio", colActual: "Toteutunut",
     colDiff: "Erotus", colRatio: "Kerroin",
     medianLine: (m, n) => `<strong>Mediaani ${m}×</strong> (${n} hanketta). Mediaani eikä keskiarvo, jottei yksi karkaava hanke vääristä kuvaa.`,
@@ -137,11 +138,12 @@ export const T = {
     forecastTitle: "This is an estimate, not a final cost.",
     forecastBody: (n, kerroin, hinta, maara, unit) =>
       `${n} comparable Finnish megaprojects ended up costing a median of ${kerroin}× their estimate. If that repeats, the cost would be ${hinta} — that is ${maara} ${unit}.`,
-    forecastTail: "One of the projects came in under budget, so this is not a law of nature.",
+    forecastTail: "The sample is small, so this is not a law of nature.",
 
     overrunsTitle: "Estimate vs. actual",
     overrunsLede:
-      "Original cost estimates and final prices for Finnish megaprojects. Every project for which both figures are available — including those that came in under budget.",
+      "Original cost estimates and actual costs for Finnish megaprojects. Where no final cost has been published, the latest estimate is used and the project's note says so.",
+    sources: "Sources –",
     colProject: "Project", colEstimate: "Estimate", colActual: "Actual",
     colDiff: "Difference", colRatio: "Ratio",
     medianLine: (m, n) => `<strong>Median ${m}×</strong> (${n} projects). Median rather than mean, so that one runaway project does not distort the picture.`,

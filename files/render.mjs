@@ -1,5 +1,6 @@
 import { t as T, paths as P, DEFAULT_LANG } from "./i18n-ui.mjs";
 import { ASUKAS_EN } from "./i18n-data.mjs";
+import { lahteet } from "./lahteet.mjs";
 
 /* Language-specific label. A missing translation falls back to Finnish —
    a visible Finnish word is better than a blank spot. */
@@ -32,6 +33,13 @@ export const STATUS = {
   arvio:     "oma suuruusluokka-arvio",
   varaluku:  "varaluku",
   muokattu:  "lukijan muuttama"
+};
+
+/** Links to the documents behind a project's estimate and final cost, or "". */
+const lahdeLinkit = (id, tr) => {
+  const l = lahteet(id);
+  return l ? [["arvio", tr.colEstimate], ["toteutunut", tr.colActual]].map(([k, nimi]) =>
+    `${esc(nimi)}: <a href="${esc(l[k].url)}" target="_blank" rel="noopener">${esc(l[k].nimi)}</a>`).join(" · ") : "";
 };
 
 /** Computes one combination. cost may be the reader's own value. */
@@ -235,7 +243,7 @@ ${JSON.stringify({
 ────────────────────
 <span class="res">= ${esc(c.per)}</span>   <span class="from">${esc(tr.perPerson(c.asukas))}</span></div>
 
-    <p class="note"><strong>${esc(tr.numerator)}</strong> ${badge(c.item.status)}${esc(c.item.source?.name || "")}${N(c.item, lang) ? " — " + esc(N(c.item, lang)) : ""}${c.item.source?.retrieved ? ` · ${esc(tr.retrieved)} ` + new Date(c.item.source.retrieved).toLocaleDateString(tr.locale) : ""}</p>
+    <p class="note"><strong>${esc(tr.numerator)}</strong> ${badge(c.item.status)}${lahdeLinkit(c.item.id, tr) || esc(c.item.source?.name || "")}${N(c.item, lang) ? " — " + esc(N(c.item, lang)) : ""}${c.item.source?.retrieved ? ` · ${esc(tr.retrieved)} ` + new Date(c.item.source.retrieved).toLocaleDateString(tr.locale) : ""}</p>
     <p class="note"><strong>${esc(tr.denominator)}</strong> ${badge(c.edited ? "muokattu" : c.unit.status)}${c.edited ? `${esc(tr.originalSource)} ${esc(c.unit.source?.name || "")}` : esc(c.unit.source?.name || "")}${N(c.unit, lang) ? " — " + esc(N(c.unit, lang)) : ""}</p>
     <p class="note"><strong>${esc(tr.caveatTitle)}</strong> ${c.item.scope === "valtio"
       ? esc(tr.caveatState(L(c.unit, lang).replace(/^(uutta |kilometriä |new |kilometres of )/, "")))
@@ -353,6 +361,7 @@ ${altPath ? `<link rel="alternate" hreflang="${lang === "en" ? "fi" : "en"}" hre
    padding:2px 7px;border-radius:99px;white-space:nowrap;vertical-align:middle}
  .pop{color:var(--pop);font-weight:700}
  .sub{font-size:13px;color:var(--mut);display:block;font-weight:400}
+ .src{margin-top:3px}
  .note{background:#F6F6F6;border-radius:12px;padding:13px 15px;font-size:14px;
    color:#3a3a3a;margin:16px 0 0}
  .note strong{display:block;margin-bottom:3px}
@@ -396,7 +405,7 @@ export function ylityksetHtml(data, { site, lang = DEFAULT_LANG }) {
 </tr></thead><tbody>
 ${rivit.map(r => `<tr>
   <td>${esc(L(r, lang))}${r.vainRekisteri ? ` <span class="mark">${
-    esc(lang === "en" ? "not public money" : "ei julkista rahaa")}</span>` : ""}<span class="sub">${esc(N(r, lang))}</span></td>
+    esc(lang === "en" ? "not public money" : "ei julkista rahaa")}</span>` : ""}<span class="sub">${esc(N(r, lang))}</span><span class="sub src">${esc(tr.sources)} ${lahdeLinkit(r.id, tr)}</span></td>
   <td class="num">${er(r.arvio)}</td>
   <td class="num">${er(r.amount)}</td>
   <td class="num ${r.ero > 0 ? "pop" : ""}">${r.ero > 0 ? "+" : "−"}${er(Math.abs(r.ero))}</td>

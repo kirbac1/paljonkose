@@ -10,11 +10,11 @@ export const FALLBACK: Dataset = {
     "hankkeet": [
       {
         "label": "Rantatunneli",
-        "suhde": 0.978
+        "suhde": 1.067
       },
       {
         "label": "Raide-Jokeri",
-        "suhde": 1.404
+        "suhde": 1.389
       },
       {
         "label": "Apotti",
@@ -30,11 +30,11 @@ export const FALLBACK: Dataset = {
       },
       {
         "label": "Olkiluoto 3",
-        "suhde": 1.813
+        "suhde": 1.812
       },
       {
         "label": "Kruunusillat",
-        "suhde": 2.105
+        "suhde": 1.86
       }
     ]
   },
@@ -449,14 +449,14 @@ export const FALLBACK: Dataset = {
       "scope": "helsinki",
       "label": "Kruunusillat",
       "amount": 800000000,
-      "arvio": 380000000,
+      "arvio": 430000000,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Crown Bridges",
-      "note_en": "tram link to Laajasalo; cost doubled in 2021",
+      "note_en": "tram link to Laajasalo including related projects; the package presented to the council in 2016 was 430 M€, almost 800 M€ is a 2021 estimate — no final cost has been published",
       "vakiluku": 680000,
-      "note": "raitiotieyhteys Laajasaloon; hinta kaksinkertaistui 2021",
+      "note": "raitiotieyhteys Laajasaloon liittyvine hankkeineen; valtuustolle 2016 esitetty kokonaisuus oli 430 M€, lähes 800 M€ on vuoden 2021 arvio — lopullista hintaa ei ole julkaistu",
       "status": "kasin",
       "source": {
         "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
@@ -471,15 +471,15 @@ export const FALLBACK: Dataset = {
       "id": "hki-jokeri",
       "scope": "helsinki",
       "label": "Raide-Jokeri",
-      "amount": 386000000,
+      "amount": 382000000,
       "arvio": 275000000,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Jokeri Light Rail",
-      "note_en": "Helsinki 268 M€ + Espoo 118 M€; 2016 estimate was 275 M€",
+      "note_en": "tram infrastructure without the depot; the estimate approved by the councils in 2016 was 275 M€, the raised budget 386 M€; the actual 382 M€ will be finalised in 2028",
       "vakiluku": 680000,
-      "note": "Helsinki 268 M€ + Espoo 118 M€; arvio 2016 oli 275 M€",
+      "note": "raitiotieinfra ilman varikkoa; valtuustojen 2016 hyväksymä arvio oli 275 M€, korotettu budjetti 386 M€; toteutunut 382 M€ tarkentuu 2028",
       "status": "kasin",
       "source": {
         "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
@@ -632,15 +632,15 @@ export const FALLBACK: Dataset = {
       "id": "tre-tunneli",
       "scope": "tampere",
       "label": "Rantatunneli",
-      "amount": 176000000,
+      "amount": 192000000,
       "arvio": 180000000,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Rantatunneli",
-      "note_en": "Finland's longest road tunnel; came in 4.1 M€ UNDER its target cost",
+      "note_en": "original target cost 180 M€, raised to 196 M€ after scope changes; the forecast 192 M€ before bonuses came in under the raised target",
       "vakiluku": 260000,
-      "note": "Suomen pisin maantietunneli; tavoitekustannus ALITTUI 4,1 M€:lla",
+      "note": "alkuperäinen tavoitekustannus 180 M€, laajuusmuutosten jälkeen 196 M€; ennuste 192 M€ ennen bonuksia alitti korotetun tavoitteen",
       "status": "kasin",
       "source": {
         "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
@@ -753,9 +753,9 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Apotti",
-      "note_en": "HUS audit committee 2022: 625.6 M€, 229.5 M€ above the original estimate; the main cause was a user count 41 % higher than forecast",
+      "note_en": "HUS evaluation report: 625.6 M€ is an August 2021 forecast and includes the cost of the ongoing service; 229.5 M€ above the original estimate, largely because there were more users than forecast",
       "vakiluku": 1750000,
-      "note": "HUSin tarkastuslautakunta 2022: 625,6 M€, 229,5 M€ yli alkuperäisen arvion; suurin syy oli 41 % arvioitua suurempi käyttäjämäärä",
+      "note": "HUSin arviointikertomus: 625,6 M€ on elokuun 2021 ennuste ja sisältää jatkuvan palvelun kustannukset; 229,5 M€ yli alkuperäisen arvion, merkittävä syy oli arvioitua suurempi käyttäjämäärä",
       "status": "kasin",
       "source": {
         "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
@@ -908,15 +908,15 @@ export const FALLBACK: Dataset = {
       "id": "hki-kruunusillat-ylitys",
       "scope": "helsinki",
       "label": "Kruunusillat: ylitys",
-      "amount": 420000000,
+      "amount": 370000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Crown Bridges: overrun",
-      "note_en": "actual 800 M€, estimate was 380 M€",
+      "note_en": "2021 estimate 800 M€, original estimate 430 M€",
       "vakiluku": 680000,
-      "note": "toteutunut 800 M€, arvio oli 380 M€",
+      "note": "arvio 2021 oli 800 M€, alkuperäinen arvio 430 M€",
       "status": "kasin",
       "source": {
         "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
@@ -931,15 +931,15 @@ export const FALLBACK: Dataset = {
       "id": "hki-jokeri-ylitys",
       "scope": "helsinki",
       "label": "Raide-Jokeri: ylitys",
-      "amount": 111000000,
+      "amount": 107000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Jokeri Light Rail: overrun",
-      "note_en": "actual 386 M€, estimate was 275 M€",
+      "note_en": "actual 382 M€, estimate was 275 M€",
       "vakiluku": 680000,
-      "note": "toteutunut 386 M€, arvio oli 275 M€",
+      "note": "toteutunut 382 M€, arvio oli 275 M€",
       "status": "kasin",
       "source": {
         "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
@@ -976,16 +976,16 @@ export const FALLBACK: Dataset = {
     {
       "id": "tre-tunneli-ylitys",
       "scope": "tampere",
-      "label": "Rantatunneli: alitus",
-      "amount": 4000000,
+      "label": "Rantatunneli: ylitys",
+      "amount": 12000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
-      "label_en": "Rantatunneli: under budget",
-      "note_en": "estimate was 180 M€, actual 176 M€ — the project came in under budget",
+      "label_en": "Rantatunneli: overrun",
+      "note_en": "actual 192 M€, estimate was 180 M€",
       "vakiluku": 260000,
-      "note": "arvio oli 180 M€, toteutunut 176 M€ — hanke alitti budjettinsa",
+      "note": "toteutunut 192 M€, arvio oli 180 M€",
       "status": "kasin",
       "source": {
         "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
@@ -1006,9 +1006,9 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Apotti: overrun",
-      "note_en": "actual 626 M€, estimate was 396 M€",
+      "note_en": "2021 forecast 626 M€, original estimate 396 M€",
       "vakiluku": 1750000,
-      "note": "toteutunut 626 M€, arvio oli 396 M€",
+      "note": "ennuste 2021 oli 626 M€, alkuperäinen arvio 396 M€",
       "status": "kasin",
       "source": {
         "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",

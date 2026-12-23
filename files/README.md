@@ -199,9 +199,11 @@ Worth reading before changing them.
   to a daycare center isn't a real choice, and the page says so itself
 - **Real comparisons are set apart.** Four rail projects compete for
   the same funding — only in that box does it say the comparison is real
-- **The overrun register includes under-runs.** The Rantatunneli tunnel
-  (0.98×) sits alongside the Crown Bridges (2.11×). Without it, the
-  whole register would be open to a charge of cherry-picking an agenda
+- **Every figure in the overrun register has a source link**
+  (`lahteet.mjs`), one for the estimate and one for the actual cost.
+  Under-runs belong in it too, but none of the current projects beat its
+  original estimate: the Rantatunneli tunnel (1.07×) only came in under a
+  target that had been raised after scope changes
 - **Median, not average**, so one runaway project doesn't skew the picture
 - **No personal-consumption comparisons.** Comparing everyday purchases
   ("a kilo of carrots instead of a burger") was tried and removed: it

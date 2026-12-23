@@ -29,8 +29,8 @@ export const ITEMS_EN = {
 
   "hki-budjetti":    ["Helsinki city budget", "operating budget — VERIFY year and figure"],
   "hki-lansimetro":  ["West Metro, phase 1", "Ruoholahti–Matinkylä; the 2008 estimate approved by the councils was 714 M€"],
-  "hki-kruunusillat":["Crown Bridges", "tram link to Laajasalo; cost doubled in 2021"],
-  "hki-jokeri":      ["Jokeri Light Rail", "Helsinki 268 M€ + Espoo 118 M€; 2016 estimate was 275 M€"],
+  "hki-kruunusillat":["Crown Bridges", "tram link to Laajasalo including related projects; the package presented to the council in 2016 was 430 M€, almost 800 M€ is a 2021 estimate — no final cost has been published"],
+  "hki-jokeri":      ["Jokeri Light Rail", "tram infrastructure without the depot; the estimate approved by the councils in 2016 was 275 M€, the raised budget 386 M€; the actual 382 M€ will be finalised in 2028"],
   "hki-stadion":     ["Olympic Stadium renovation", "final cost 337 M€; according to the National Audit Office the estimate was 197 M€"],
   "hki-oodi":        ["Oodi", "central library, completed 2018 — VERIFY"],
 
@@ -38,16 +38,16 @@ export const ITEMS_EN = {
   "tre-ratikka":   ["Tram, part 1", "Hervanta–centre–Tays; state share 71 M€"],
   "tre-ratikka2":  ["Tram, part 2", "centre–Hiedanranta–Lentävänniemi, 2016 estimate"],
   "tre-vaunut":    ["Tram vehicles", "rolling stock, 2016 estimate"],
-  "tre-tunneli":   ["Rantatunneli", "Finland's longest road tunnel; came in 4.1 M€ UNDER its target cost"],
+  "tre-tunneli":   ["Rantatunneli", "original target cost 180 M€, raised to 196 M€ after scope changes; the forecast 192 M€ before bonuses came in under the raised target"],
   "tre-areena":    ["Deck and Arena", "whole project; the city's share is smaller — VERIFY"],
 
   "tku-budjetti":  ["Turku city budget", "operating budget — VERIFY year and figure"],
   "tku-ratikka":   ["Turku tram", "project estimate — VERIFY"],
   "oul-budjetti":  ["Oulu city budget", "operating budget — VERIFY year and figure"],
 
-  apotti: ["Apotti", "HUS audit committee 2022: 625.6 M€, 229.5 M€ above the original estimate; the main cause was a user count 41 % higher than forecast"],
+  apotti: ["Apotti", "HUS evaluation report: 625.6 M€ is an August 2021 forecast and includes the cost of the ongoing service; 229.5 M€ above the original estimate, largely because there were more users than forecast"],
   ol3: ["Olkiluoto 3", "TVO's investment 5.8 bn €; the 2002 contract price was 3.2 bn €. Total cost including the supplier's losses has been estimated at about 11 bn €. NOT public money — included for comparison only"],
-  "apotti-ylitys": ["Apotti: overrun", "actual 626 M€, estimate was 396 M€"],
+  "apotti-ylitys": ["Apotti: overrun", "2021 forecast 626 M€, original estimate 396 M€"],
   "ol3-ylitys": ["Olkiluoto 3: overrun", "actual 5.8 bn €, estimate was 3.2 bn €"],
 
   lansirata:  ["Western Railway (Turku one-hour train)", "preliminary estimate, 2022 price level; nominal value 4.82 bn €; benefit-cost ratio 0.44"],
@@ -57,10 +57,10 @@ export const ITEMS_EN = {
 
 
   "hki-lansimetro-ylitys":   ["West Metro, phase 1: overrun", "actual 1186 M€, estimate was 714 M€"],
-  "hki-kruunusillat-ylitys": ["Crown Bridges: overrun", "actual 800 M€, estimate was 380 M€"],
-  "hki-jokeri-ylitys":       ["Jokeri Light Rail: overrun", "actual 386 M€, estimate was 275 M€"],
+  "hki-kruunusillat-ylitys": ["Crown Bridges: overrun", "2021 estimate 800 M€, original estimate 430 M€"],
+  "hki-jokeri-ylitys":       ["Jokeri Light Rail: overrun", "actual 382 M€, estimate was 275 M€"],
   "hki-stadion-ylitys":      ["Olympic Stadium renovation: overrun", "actual 337 M€, estimate was 197 M€"],
-  "tre-tunneli-ylitys":      ["Rantatunneli: under budget", "estimate was 180 M€, actual 176 M€ — the project came in under budget"]
+  "tre-tunneli-ylitys":      ["Rantatunneli: overrun", "actual 192 M€, estimate was 180 M€"]
 };
 
 export const UNITS_EN = {

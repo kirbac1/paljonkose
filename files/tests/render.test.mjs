@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
-import { fmt, eur, esc, combo, verokuitti } from "../render.mjs";
+import { fmt, eur, esc, combo, verokuitti, ylityksetHtml } from "../render.mjs";
+import { uutisetHtml } from "../digest/pages.mjs";
+import { lahteet } from "../lahteet.mjs";
 
 describe("fmt", () => {
   it("groups thousands with the fi-FI separator", () => {
@@ -127,5 +129,30 @@ describe("verokuitti", () => {
     expect(r.rivit).toHaveLength(2);
     expect(r.rivit[0].label).toBe("a");
     expect(r.rivit[0].euroa).toBeCloseTo(7207.25 * 0.6, 6);
+  });
+});
+
+describe("ylityksetHtml", () => {
+  const data = JSON.parse(fs.readFileSync(new URL("../data.json", import.meta.url), "utf8"));
+  const hankkeet = data.items.filter(i => i.arvio);
+
+  it("links a source for both figures of every project, in both languages", () => {
+    expect(hankkeet.length).toBeGreaterThan(0);
+    for (const lang of ["fi", "en"]) {
+      const html = ylityksetHtml(data, { site: "https://x.fi", lang });
+      for (const h of hankkeet) for (const k of ["arvio", "toteutunut"]) {
+        const url = lahteet(h.id)?.[k]?.url;
+        expect(url, `${h.id} ${k}`).toMatch(/^https:\/\//);
+        expect(html).toContain(`href="${esc(url)}"`);
+      }
+    }
+  });
+});
+
+describe("empty news list", () => {
+  const o = { site: "https://x.fi", yksikot: [], aihe: "", alue: "", auki: true };
+  it("offers 'show all' only when a filter is on", () => {
+    expect(uutisetHtml([], o)).not.toContain("Näytä kaikki");
+    expect(uutisetHtml([], { ...o, aihe: "energia" })).toContain("Näytä kaikki");
   });
 });

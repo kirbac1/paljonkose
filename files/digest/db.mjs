@@ -11,6 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { slug } from "./text.mjs";
+import { lahteet } from "../lahteet.mjs";
 
 const SKEEMA = `
 CREATE TABLE IF NOT EXISTS menot (
@@ -236,7 +237,7 @@ export function alusta(db, data, siemen) {
       db.tallennaMeno({ id: `sivu-${i.id}`, nimi: i.label, summa: i.amount, alue, kuvaus: i.note,
         maksaja: alue === "valtio" ? "Valtio" : data.scopes?.[alue]?.label || alue,
         vuosi: Number(i.id.match(/27$/) ? 2027 : null) || null,
-        lahde_nimi: i.source?.name || "Lähde merkitsemättä", lahde_url: i.source?.docs || "", laatu: i.status || "kasin" });
+        lahde_nimi: i.source?.name || "Lähde merkitsemättä", lahde_url: i.source?.docs || lahteet(i.id)?.toteutunut.url || "", laatu: i.status || "kasin" });
     }
     for (const m of siemen.menot) db.tallennaMeno(m);
     for (const j of siemen.jutut) db.ehdota(j);
