@@ -10,7 +10,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev || npm install --omit=dev
 
-COPY render.mjs server.mjs fetch-data.mjs build-pages.mjs ./
+COPY *.mjs alternatives.json ./
 COPY public ./public
 # optional: your own brand fonts
 COPY font[s] ./fonts

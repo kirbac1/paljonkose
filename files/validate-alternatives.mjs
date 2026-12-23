@@ -150,7 +150,7 @@ export function validate(doc, data) {
           errs.push(`${w}: unit "${l.unit}" is not in data.json`);
         } else if (!isNum(l.count) || l.count <= 0) {
           errs.push(`${w}: a unit basis needs a positive count`);
-        } else if (Math.abs(l.count * u.cost - l.amount) > Math.max(1, l.amount * 0.01)) {
+        } else if (Math.round(l.count * u.cost * 100) !== Math.round(l.amount * 100)) {
           errs.push(`${w}: ${l.count} × ${u.cost} = ${l.count * u.cost}, but amount is ${l.amount}`);
         }
       } else if (!l.source || !isText(l.source.publisher) || !isText(l.source.url)) {
@@ -159,10 +159,10 @@ export function validate(doc, data) {
     });
 
     if (isNum(p.budget)) {
-      if (total > p.budget + 0.5) {
-        errs.push(`${where}: lines total ${Math.round(total)} €, which is more than the ${p.budget} € budget`);
+      if (Math.round(total * 100) > Math.round(p.budget * 100)) {
+        errs.push(`${where}: lines total ${total.toFixed(2)} €, which is more than the ${p.budget} € budget`);
       } else if (total < p.budget * MIN_ALLOCATED) {
-        errs.push(`${where}: lines total ${Math.round(total)} €, under ${MIN_ALLOCATED * 100}% of the ${p.budget} € budget`);
+        errs.push(`${where}: lines total ${total.toFixed(2)} €, under ${MIN_ALLOCATED * 100}% of the ${p.budget} € budget`);
       }
     }
   }

@@ -17,7 +17,7 @@ export function BudgetTicker({ annualBudget, lang }: Props) {
 
   useEffect(() => {
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const perSecond = annualBudget / (365.25 * 24 * 3600);
+    const perSecond = annualBudget / (365 * 24 * 3600);
     const tick = () => setSpent((Date.now() - start.current) / 1000 * perSecond);
 
     tick();

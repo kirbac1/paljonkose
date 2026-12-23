@@ -1,3 +1,4 @@
+import { divideEuros, parseEuros } from "../../../files/money.mjs";
 import type { Calculation, Dataset, Item, Lang, Unit } from "../types";
 
 /** Synthetic item id for the reader's own sum. Never has a /p/ page of its own. */
@@ -9,8 +10,8 @@ export const OWN_ID = "__oma";
  * calculator and the only place numbers are handled.
  */
 export function calculate(item: Item, unit: Unit, cost?: number): Calculation {
-  const used = cost != null && cost > 0 ? cost : unit.cost;
-  const count = Math.floor(item.amount / used);
+  const used = parseEuros(String(cost)) ?? unit.cost;
+  const { count, remainder } = divideEuros(item.amount, used);
 
   return {
     item,
@@ -21,7 +22,7 @@ export function calculate(item: Item, unit: Unit, cost?: number): Calculation {
     // The sum can be smaller than the unit. "0 nurses' annual salaries"
     // is a dead end, so a fraction is shown instead.
     fraction: count < 1 ? item.amount / used : null,
-    remainder: item.amount - count * used,
+    remainder,
     perCapita: item.amount / (item.vakiluku || 1)
   };
 }
@@ -54,7 +55,7 @@ export function bestUnitFor(amount: number, units: Unit[]): Unit | undefined {
 export function comboPath(calc: Calculation, lang: Lang): string | null {
   if (calc.item.id === OWN_ID || calc.count < 1) return null;
   const slug = `${calc.item.id}-${calc.unit.id}` +
-    (calc.edited ? `-${Math.round(calc.cost)}` : "");
+    (calc.edited ? `-${calc.cost}` : "");
   return lang === "en" ? `/en/p/${slug}/` : `/p/${slug}/`;
 }
 

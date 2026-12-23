@@ -85,7 +85,7 @@ describe("combo", () => {
 
   it("falls back to the item's own vakiluku for the per-person share", () => {
     const c = combo(data, "tiny", "ruoka", 1);
-    expect(c.per).toBe((100 / 650_000).toLocaleString("fi-FI", { maximumFractionDigits: 0 }) + " €");
+    expect(c.per).toBe("< 0,01 €");
   });
 });
 
@@ -119,13 +119,53 @@ describe("verokuitti", () => {
 
   it("applies the correct 2026 bracket and splits by top-level category share", () => {
     const r = verokuitti(data, 40_000, 7.5);
-    expect(r.valtionvero).toBe(7207);
+    expect(r.valtionvero).toBe(7033);
     expect(r.kunnallisvero).toBe(3000);
-    expect(r.maksut).toBe(3856);
-    expect(r.yhteensa).toBe(14063);
-    expect(r.aste).toBeCloseTo(35.158125, 6);
+    expect(r.maksut).toBe(4068);
+    expect(r.yhteensa).toBe(14101);
+    expect(r.aste).toBeCloseTo(35.25325, 6);
     expect(r.rivit).toHaveLength(2);
     expect(r.rivit[0].label).toBe("a");
-    expect(r.rivit[0].euroa).toBeCloseTo(7207.25 * 0.6, 6);
+    expect(r.rivit[0].euroa).toBeCloseTo(7033.30 * 0.6, 6);
+  });
+});
+
+describe("2026 statutory values and live comparisons", () => {
+  const data = JSON.parse(fs.readFileSync(new URL("../data.json", import.meta.url), "utf8"));
+  it.each([[22000,2781],[32600,4795],[40100,7064],[52100,11054],[60000,14016],[150000,47766]])(
+    "uses the statutory state tax for %i before deductions", (pay, tax) => {
+      expect(verokuitti(data, pay).valtionvero).toBe(tax);
+    });
+  it("applies the daily allowance threshold to all eligible wages", () => {
+    expect(verokuitti(data, 17254.99).maksut).toBe(Math.round(17254.99 * .0929));
+    expect(verokuitti(data, 17255).maksut).toBe(Math.round(17255 * .1017));
+  });
+  it("reconciles all classes and the original budget", () => {
+    expect(data.paaluokat.reduce((sum, p) => sum + p.amount, 0)).toBe(90829841000);
+    expect(data.items.find(i => i.id === "koko").amount).toBe(90829841000);
+    expect(data.scopes.tuleva.vakiluku).toBe(data.vakiluku);
+    for (const i of data.items) {
+      expect(i.vakiluku).toBe(data.scopes[i.scope].vakiluku);
+      expect(i.source.docs).toMatch(/^https:/);
+    }
+  });
+  it("checks all pairs in cents and all six project differences", () => {
+    for (const i of data.items) {
+      if (i.vainRekisteri) continue;
+      if (i.arvio) expect(data.items.find(x => x.id === i.id + "-ylitys").amount)
+        .toBe(Math.abs(i.amount - i.arvio));
+      for (const u of data.units) {
+        const a = BigInt(i.amount) * 100n, b = BigInt(Math.round(u.cost * 100));
+        for (const lang of ["fi","en"]) {
+          const c = combo(data,i.id,u.id,null,lang);
+          if (a < b) expect(c).toBeNull();
+          else {
+            expect(c.count).toBe(Number(a/b));
+            expect(c.jaa).toBe(Number(a%b)/100);
+          }
+        }
+      }
+    }
+    expect(data.ylityshistoria.mediaani).toBeCloseTo((386/275 + 625.6/396.1)/2, 12);
   });
 });

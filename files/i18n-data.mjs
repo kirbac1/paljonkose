@@ -11,67 +11,67 @@
  */
 
 export const ITEMS_EN = {
-  pma:            ["Ukraine: military aid", "cumulative 2022–5/2026, 33 packages"],
-  hum:            ["Ukraine: civilian aid", "cumulative, incl. reception costs"],
-  f35:            ["fighter jets", "2026 budget"],
-  pmh:            ["defence procurement", "2026 budget"],
-  pvtm:           ["Defence Forces", "operating expenses 2026"],
-  koko:           ["the entire state budget", "2026 budget"],
+  pma:            ["Ukraine: military aid", "approximate cumulative support since February 2022"],
+  hum:            ["Ukraine: civilian aid", "development and humanitarian aid, including reception costs"],
+  f35:            ["fighter jets", "original 2026 appropriation, 27.10.19"],
+  pmh:            ["defence procurement", "original 2026 appropriation, 27.10.18"],
+  pvtm:           ["Defence Forces", "original 2026 appropriation, 27.10.01"],
+  koko:           ["the entire state budget", "original 2026 appropriations"],
 
   // Budget session 1-2 Sep 2026 — the 2027 proposal, not yet passed
-  saasto27:       ["spending cuts, 2027", "2027 budget proposal, +0.9bn on 2026"],
-  korko27:        ["interest on the state debt, 2027", "estimate, 2027 budget proposal"],
-  alij27:         ["the 2027 budget deficit", "revenue 80.1bn, spending 92.5bn"],
-  kehy27:         ["cut: development cooperation", "from 2027 onwards"],
-  hall27:         ["cut: government running costs", "at 2027 level, c. 700m by 2030"],
-  stea27:         ["cut: STEA grants to NGOs", "from 2027 onwards"],
-  koto27:         ["cut: integration services", "at 2027 level"],
+  saasto27:       ["spending cuts, 2027", "rounded 2027 estimate from the budget session"],
+  korko27:        ["interest on the state debt, 2027", "rounded 2027 estimate from the budget session"],
+  alij27:         ["the 2027 budget deficit", "rounded 2027 estimate from the budget session"],
+  kehy27:         ["cut: development cooperation", "rounded 2027 estimate from the budget session"],
+  hall27:         ["cut: government running costs", "rounded 2027 estimate from the budget session"],
+  stea27:         ["STEA grant reduction, 2026–2027", "proposed €190m, down €84m from the original 2026 appropriation"],
+  koto27:         ["cut: integration services", "rounded 2027 estimate from the budget session"],
 
-  "hki-budjetti":    ["Helsinki city budget", "operating budget — VERIFY year and figure"],
-  "hki-lansimetro":  ["West Metro, phase 1", "Ruoholahti–Matinkylä; the 2008 estimate approved by the councils was 714 M€"],
-  "hki-kruunusillat":["Crown Bridges", "tram link to Laajasalo; cost doubled in 2021"],
-  "hki-jokeri":      ["Jokeri Light Rail", "Helsinki 268 M€ + Espoo 118 M€; 2016 estimate was 275 M€"],
-  "hki-stadion":     ["Olympic Stadium renovation", "final cost 337 M€; according to the National Audit Office the estimate was 197 M€"],
-  "hki-oodi":        ["Oodi", "central library, completed 2018 — VERIFY"],
+  "hki-budjetti":    ["Helsinki city budget", "operating expenditure, 2026 budget (municipal services excluding health, social and rescue services)"],
+  "hki-lansimetro":  ["West Metro, phase 1", "final cost compared with the original €714m plan before indexation"],
+  "hki-kruunusillat":["Crown Bridges", "2021 phase 1 tram infrastructure ceiling, increased by €59m"],
+  "hki-jokeri":      ["Jokeri Light Rail", "tram infrastructure estimate compared with the 2015 project plan"],
+  "hki-stadion":     ["Olympic Stadium renovation", "estimate at audit completion compared with 2012 estimate"],
+  "hki-oodi":        ["Oodi", "total project cost"],
 
-  "tre-budjetti":  ["Tampere city budget", "operating budget — VERIFY year and figure"],
-  "tre-ratikka":   ["Tram, part 1", "Hervanta–centre–Tays; state share 71 M€"],
-  "tre-ratikka2":  ["Tram, part 2", "centre–Hiedanranta–Lentävänniemi, 2016 estimate"],
-  "tre-vaunut":    ["Tram vehicles", "rolling stock, 2016 estimate"],
-  "tre-tunneli":   ["Rantatunneli", "Finland's longest road tunnel; came in 4.1 M€ UNDER its target cost"],
-  "tre-areena":    ["Deck and Arena", "whole project; the city's share is smaller — VERIFY"],
+  "tre-budjetti":  ["Tampere city budget", "operating expenditure, 2026 budget"],
+  "tre-ratikka":   ["Tram, part 1", "gross investment, phase 1"],
+  "tre-ratikka2":  ["Tram, part 2", "gross investment, phase 2"],
+  "tre-vaunut":    ["Tram vehicles", "rolling stock, phase 1"],
+  "tre-tunneli":   ["Rantatunneli (before bonuses)", "2017 pre-bonus forecast against the adjusted target"],
+  "tre-areena":    ["Deck and Arena", "2019 estimate for the entire development, includes private investment"],
 
-  "tku-budjetti":  ["Turku city budget", "operating budget — VERIFY year and figure"],
-  "tku-ratikka":   ["Turku tram", "project estimate — VERIFY"],
-  "oul-budjetti":  ["Oulu city budget", "operating budget — VERIFY year and figure"],
+  "tku-budjetti":  ["Turku city budget", "operating expenditure, 2026 budget"],
+  "tku-ratikka":   ["Turku tram", "2026 project estimate excluding rolling stock"],
+  "oul-budjetti":  ["Oulu city budget", "operating expenditure, 2026 budget"],
 
-  apotti: ["Apotti", "HUS audit committee 2022: 625.6 M€, 229.5 M€ above the original estimate; the main cause was a user count 41 % higher than forecast"],
-  ol3: ["Olkiluoto 3", "TVO's investment 5.8 bn €; the 2002 contract price was 3.2 bn €. Total cost including the supplier's losses has been estimated at about 11 bn €. NOT public money — included for comparison only"],
-  "apotti-ylitys": ["Apotti: overrun", "actual 626 M€, estimate was 396 M€"],
-  "ol3-ylitys": ["Olkiluoto 3: overrun", "actual 5.8 bn €, estimate was 3.2 bn €"],
+  apotti: ["Apotti", "2021 forecast for the project and ongoing services across all owners"],
+  ol3: ["Olkiluoto 3", "TVO investment estimate against the 2003 price-level plan, for comparison only"],
+  "apotti-ylitys": ["Apotti: overrun"],
+  "ol3-ylitys": ["Olkiluoto 3: overrun"],
 
-  lansirata:  ["Western Railway (Turku one-hour train)", "preliminary estimate, 2022 price level; nominal value 4.82 bn €; benefit-cost ratio 0.44"],
-  lentorata:  ["Airport Rail Line", "30 km of track, 28 km of it in tunnel; Pasila–airport–Kerava"],
-  itarata:    ["Eastern Railway", "Helsinki–Porvoo–Kouvola; nominal value 3.48 bn €; preliminary planning under way"],
-  suomirata:  ["Finland Line (high-speed option)", "airport line + new high-speed track; cheaper option 4.0 bn €; planning suspended"],
+  lansirata:  ["Western Railway (Turku one-hour train)", "preliminary estimate at 2022 prices"],
+  lentorata:  ["Airport Rail Line", "estimate, MAKU 120 (2015 = 100)"],
+  itarata:    ["Eastern Railway", "preliminary estimate at 2022 prices"],
+  suomirata:  ["Finland Line (high-speed option)", "preliminary estimate at 2022 prices"],
 
 
-  "hki-lansimetro-ylitys":   ["West Metro, phase 1: overrun", "actual 1186 M€, estimate was 714 M€"],
-  "hki-kruunusillat-ylitys": ["Crown Bridges: overrun", "actual 800 M€, estimate was 380 M€"],
-  "hki-jokeri-ylitys":       ["Jokeri Light Rail: overrun", "actual 386 M€, estimate was 275 M€"],
-  "hki-stadion-ylitys":      ["Olympic Stadium renovation: overrun", "actual 337 M€, estimate was 197 M€"],
-  "tre-tunneli-ylitys":      ["Rantatunneli: under budget", "estimate was 180 M€, actual 176 M€ — the project came in under budget"]
+  "hki-lansimetro-ylitys":   ["West Metro, phase 1: overrun"],
+  "hki-kruunusillat-ylitys": ["Crown Bridges: overrun"],
+  "hki-jokeri-ylitys":       ["Jokeri Light Rail: overrun"],
+  "hki-stadion-ylitys":      ["Olympic Stadium renovation: overrun"],
+  "tre-tunneli-ylitys":      ["Rantatunneli: under budget"]
 };
 
 export const UNITS_EN = {
-  ruoka:  ["weekly grocery shops", "family, one week"],
-  lapsi:  ["years of child benefit", "one child"],
-  palkka: ["months of salary", "median earnings, gross"],
-  opp:    ["pupil-years of basic education", "per pupil"],
-  hoit:   ["nurses' annual salaries", "salary plus employer costs"],
-  tie:    ["kilometres of road repair", "paved road"],
-  pk:     ["new daycare centres", "approx. 100 places"],
-  oodi:   ["Oodi libraries", "actual construction cost"]
+  ruoka:  ["weekly grocery shops", "assumption: one family, one week"],
+  lapsi:  ["years of child benefit", "first child aged 3 or older, 12 × €94.88 without supplements"],
+  palkka: ["months of salary", "median gross total monthly earnings, full-time employees, 2024"],
+  opp:    ["pupil-years of basic education", "2024 average per pupil in basic education"],
+  hoit:   ["nurses' annual salaries", "assumption: salary and employer costs"],
+  tie:    ["kilometres of road repair", "assumption: paved road"],
+  pk:     ["new daycare centres", "assumption: about 100 places"],
+  oodi:   ["Oodi libraries", "total project cost"]
 };
 
 export const SCOPES_EN = {
@@ -85,8 +85,8 @@ export const SCOPES_EN = {
 };
 
 export const PAALUOKAT_EN = {
-  "33":  ["Ministry of Social Affairs and Health", "incl. funding for the wellbeing services counties"],
-  "28":  ["Ministry of Finance", "incl. central government transfers to municipalities and EU payments"],
+  "33":  ["Ministry of Social Affairs and Health", ""],
+  "28":  ["Ministry of Finance", "incl. funding for the wellbeing services counties"],
   "29":  ["Ministry of Education and Culture", ""],
   "27":  ["Ministry of Defence", ""],
   "32":  ["Ministry of Economic Affairs and Employment", ""],

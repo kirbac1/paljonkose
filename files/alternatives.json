@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-09-20T00:00:00.000Z",
+  "generated": "2026-12-23T00:00:00.000Z",
   "plans": [
     {
       "id": "tampere-koti-ensin-1m",
@@ -50,7 +50,7 @@
         {
           "label": "Varainsiirtovero 1,5 %",
           "label_en": "Transfer tax, 1.5%",
-          "amount": 14698,
+          "amount": 14697.6,
           "source": {
             "publisher": "Verohallinto — Varainsiirtovero",
             "url": "https://www.vero.fi/henkiloasiakkaat/asuminen/varainsiirtovero/",
@@ -62,15 +62,15 @@
         }
       ],
       "recurring": {
-        "amount": 18700,
-        "note": "Hoitovastikkeet: 10 × 32 m² × 4,86 €/m²/kk (Tilastokeskuksen kerrostaloyhtiöiden hoitovastike 2025, koko maa pl. pääkaupunkiseutu). Asukkaiden vuokra voi kattaa tämän, mutta asumisen tuki — se osa, jota asunto ensin -malli oikeasti vaatii — on Pirkanmaan hyvinvointialueen lakisääteinen tehtävä eikä sisälly tähän summaan lainkaan.",
-        "note_en": "Maintenance charges: 10 × 32 m² × €4.86/m²/month (Statistics Finland's 2025 figure for blocks of flats outside the capital region). Tenants' rent can cover this, but the support services that Housing First actually requires are the Pirkanmaa wellbeing services county's statutory job and are not in this sum at all."
+        "amount": 18662.4,
+        "note": "Hoitovastikkeet: 10 × 32 m² × 4,86 €/m²/kk (Tilastokeskuksen kerrostaloyhtiöiden hoitovastike 2025, StatFin 15gj, koko maa pl. pääkaupunkiseutu). Asukkaiden vuokra voi kattaa tämän, mutta asumisen tuki — se osa, jota asunto ensin -malli oikeasti vaatii — on Pirkanmaan hyvinvointialueen lakisääteinen tehtävä eikä sisälly tähän summaan lainkaan.",
+        "note_en": "Maintenance charges: 10 × 32 m² × €4.86/m²/month (Statistics Finland's 2025 StatFin 15gj figure for blocks of flats outside the capital region). Tenants' rent can cover this, but the support services that Housing First actually requires are the Pirkanmaa wellbeing services county's statutory job and are not in this sum at all."
       },
       "decider": "kunta",
       "deciderBody": "Tampereen kaupunginvaltuusto; hankinnat asunto- ja kiinteistölautakunnan alaisuudessa",
       "deciderBody_en": "Tampere City Council; purchases under the housing and property committee",
-      "tradeoff": "Rahaa ei ole varattu. Tampereen vuoden 2026 talousarvio on yli 40 miljoonaa euroa alijäämäinen ja asunto- ja kiinteistölautakunta toteuttaa itse noin 0,8 miljoonan euron sopeuttamistoimet. Miljoona euroa tähän on miljoona euroa lisää lainaa tai pois toisesta kohteesta.",
-      "tradeoff_en": "The money is not set aside. Tampere's 2026 budget is more than €40 million in deficit and the housing and property committee is itself making about €0.8 million of savings. A million euros here is a million more of borrowing, or a million taken from something else.",
+      "tradeoff": "Tampereen vuoden 2026 talousarviossa on yli 40 M€ alijäämää. Tälle hankinnalle ei ole varattu rahoitusta.",
+      "tradeoff_en": "Tampere’s 2026 budget has a deficit of over €40m. No money has been allocated to this purchase.",
       "confidence": "laskettu",
       "blindspots": [
         "Asunto ei ole tuki. Asunto ensin -mallin vaikuttavuus perustuu asunnon ja tuen yhdistelmään, ja tuki on hyvinvointialueen vastuulla. Kaupungin ja Pirkanmaan hyvinvointialueen yhteinen pitkäaikaisasunnottomuuden poisto-ohjelma on olemassa juuri siksi, ettei kumpikaan pysty tähän yksin.",
@@ -110,9 +110,9 @@
           "date": "2026-03-23"
         },
         {
-          "publisher": "Tamperelainen",
+          "publisher": "Tampereen kaupunki",
           "figure": "Keskustan kouluille 4 480 m² siirtokelpoinen väistötila Lemminkäisenkatu 14:ään, vuokra 80 640 €/kk, vuokra-aika 1.7.2027–30.6.2035, arvo yli 7,7 milj. euroa (alv 0 %).",
-          "url": "https://www.tamperelainen.fi/paikalliset/9794373",
+          "url": "https://tampere.cloudnc.fi/download/noname/%7B1a39639b-f8e4-4a22-b8e9-f72091e96bb1%7D/10973010#page=1",
           "date": "2026-09-16"
         }
       ],
@@ -229,15 +229,15 @@
         }
       ],
       "recurring": {
-        "amount": 20000000,
-        "note": "Tämä on vuosittainen paketti: sama 20 miljoonaa on löydyttävä joka vuosi, ja se kasvaa palkkaratkaisujen mukana. Tampereen vuoden 2026 talousarviossa pelkän kunta-alan palkkaratkaisun kustannusvaikutus on 15,2 miljoonaa euroa. Henkilöstö on myös sitoumus, jota ei pureta yhtä helposti kuin investointi jätetään tekemättä.",
-        "note_en": "This is an annual package: the same €20 million has to be found every year, and it grows with pay settlements — the municipal pay settlement alone adds €15.2 million to Tampere's 2026 budget. Staff are also a commitment that is far harder to unwind than an investment is to postpone."
+        "amount": 19968000,
+        "note": "416 × 48 000 € vuodessa ennen palkankorotuksia.",
+        "note_en": "416 × €48,000 per year before pay increases."
       },
       "decider": "kunta",
       "deciderBody": "Tampereen kaupunginvaltuusto ja kasvatus- ja opetuslautakunta",
       "deciderBody_en": "Tampere City Council and the education and early childhood education committee",
-      "tradeoff": "20 miljoonaa euroa vuodessa on 4,4 prosenttia kaupungin varhaiskasvatuksen ja perusopetuksen yhteenlasketuista 450,6 miljoonan euron toimintamenoista. Kaupunki kulkee nyt vastakkaiseen suuntaan: vuoden 2026 talousarvio on yli 40 miljoonaa euroa alijäämäinen ja tasapaino-ohjelma leikkaa kasvatus- ja opetuslautakunnalta 2,7 miljoonaa euroa sopeuttamisina ja 1,4 miljoonaa euroa tehostamisina. Tämä paketti on siis joko veronkorotus, lisää lainaa tai leikkaus muualta.",
-      "tradeoff_en": "€20 million a year is 4.4% of the €450.6 million the city spends on early childhood and basic education combined. The city is currently going the other way: the 2026 budget is over €40 million in deficit and the balancing programme takes €2.7 million of savings and €1.4 million of efficiencies from the education committee. So this package means a tax rise, more borrowing, or cuts elsewhere.",
+      "tradeoff": "20 M€ vastaa 4,4 % kaupungin varhaiskasvatuksen ja perusopetuksen 450,6 M€:n toimintamenoista vuonna 2026. Hanke vaatisi pysyvää lisärahoitusta.",
+      "tradeoff_en": "€20m represents 4.4% of the €450.6m budgeted for early childhood and basic education in 2026. The plan would require ongoing funding.",
       "confidence": "arvio",
       "blindspots": [
         "416 ihmistä ei ole palkattavissa. Kelpoisista varhaiskasvatuksen ja erityisopetuksen opettajista on valtakunnallinen pula, ja Tampere käynnistää omassa talousarviossaan tilaustutkintokoulutuksia juuri siksi, ettei tehtäviin saada tekijöitä. Rahaa suuremmalle osalle tästä paketista ei ole sitova rajoite.",
@@ -261,8 +261,8 @@
       "title_en": "Twenty nurses for Helsinki's most congested health stations",
       "problem": "Helsingissä toimii 23 terveysasemaa. Kaupungin oman tiedotteen mukaan joulukuussa 2024 vain 10 asemaa ylsi kaupungin omaan tavoitteeseen kiireettömälle hoitajavastaanotolle (14 vrk) ja 6 asemaa lääkärivastaanotolle (30 vrk). Takaisinsoittoon meni keskimäärin neljä ja puoli tuntia, kun tavoite on sama päivä.",
       "problem_en": "Helsinki runs 23 health stations. According to the city's own release, in December 2024 only 10 of them met the city's target of 14 days for a non-urgent nurse appointment and 6 met the 30-day target for a doctor. Callbacks took four and a half hours on average against a same-day target.",
-      "urgency": "Hoitotakuu löystyi vuoden 2025 alussa: 23 vuotta täyttäneillä perusterveydenhuollon enimmäisaika on nyt kolme kuukautta, alle 23-vuotiailla edelleen 14 vuorokautta. Samaan aikaan mitattu pääsy heikkeni koko maassa: vuonna 2025 vain 59 prosenttia 23 vuotta täyttäneiden ja 56 prosenttia alle 23-vuotiaiden kiireettömistä käynneistä toteutui kahdessa viikossa, kun vuonna 2024 osuudet olivat 70 ja 74 prosenttia. Lain alaraja laski, mutta jono piteni.",
-      "urgency_en": "The care guarantee was relaxed at the start of 2025: for people aged 23 and over the primary-care limit is now three months, while for under-23s it remains 14 days. Measured access got worse nationally at the same time: in 2025 only 59% of visits by people aged 23+ and 56% of visits by under-23s happened within two weeks, against 70% and 74% in 2024. The legal floor dropped, and the queue still grew.",
+      "urgency": "Hoitotakuu löystyi vuoden 2025 alussa: 23 vuotta täyttäneillä perusterveydenhuollon enimmäisaika on nyt kolme kuukautta, alle 23-vuotiailla edelleen 14 vuorokautta. Samaan aikaan mitattu pääsy heikkeni koko maassa: vuonna 2025 vain 59 prosenttia 23 vuotta täyttäneiden ja 56 prosenttia alle 23-vuotiaiden kiireettömistä lääkärikäynneistä toteutui kahdessa viikossa, kun vuonna 2024 osuudet olivat 70 ja 74 prosenttia. Lain alaraja laski, mutta jono piteni.",
+      "urgency_en": "The care guarantee was relaxed at the start of 2025: for people aged 23 and over the primary-care limit is now three months, while for under-23s it remains 14 days. Measured access got worse nationally at the same time: in 2025 only 59% of doctor visits by people aged 23+ and 56% of doctor visits by under-23s happened within two weeks, against 70% and 74% in 2024. The legal floor dropped, and the queue still grew.",
       "evidence": [
         {
           "publisher": "Helsingin kaupunki, sosiaali-, terveys- ja pelastustoimiala",
@@ -272,7 +272,7 @@
         },
         {
           "publisher": "Terveyden ja hyvinvoinnin laitos (THL), Tilastoraportti 20/2026",
-          "figure": "Vuonna 2025 kiireettömistä käynneistä toteutui kahdessa viikossa 59 % (23 v. täyttäneet) ja 56 % (alle 23-vuotiaat); vuonna 2024 vastaavat osuudet olivat 70 % ja 74 %.",
+          "figure": "Vuonna 2025 kiireettömistä lääkärikäynneistä toteutui kahdessa viikossa 59 % (23 v. täyttäneet) ja 56 % (alle 23-vuotiaat); vuonna 2024 vastaavat osuudet olivat 70 % ja 74 %.",
           "url": "https://thl.fi/data-ja-tilastot/hoitoon-paasy/perusterveydenhuolto",
           "date": "2026-06-03"
         },
@@ -317,8 +317,8 @@
       "decider": "kunta",
       "deciderBody": "Helsingin kaupunginvaltuusto ja sosiaali-, terveys- ja pelastuslautakunta — Helsinki järjestää sote-palvelunsa itse",
       "deciderBody_en": "Helsinki City Council and the social services, health care and rescue services committee — Helsinki organises its own health and social services",
-      "tradeoff": "Helsinki on ainoa kunta, joka järjestää sote-palvelunsa itse, joten tämä on samaa rahaa kuin koulut ja kadut. Huhtikuussa 2026 toimiala ennusti 3,1 miljoonan euron ylijäämää talousarvioonsa nähden, mutta samassa ennusteessa vammaispalveluissa oli 23,0 miljoonan euron ja päihde- ja asumispalveluissa 7,0 miljoonan euron menopaine. Ylijäämä on siis jo varattu.",
-      "tradeoff_en": "Helsinki is the only municipality that organises its own health and social services, so this is the same money as the schools and the streets. In April 2026 the sector forecast a €3.1 million surplus against its budget, but the same forecast showed €23.0 million of expenditure pressure in disability services and €7.0 million in substance-abuse and housing services. The surplus is already spoken for.",
+      "tradeoff": "Helsinki järjestää sote-palvelunsa itse. Huhtikuussa 2026 toimialan toimintakatteen ennustettiin olevan 3,1 M€ budjetoitua parempi. Tämä ei takaa rahoitusta uusille hoitajille.",
+      "tradeoff_en": "Helsinki runs its own health services. In April 2026 its operating balance was forecast to beat the budget by €3.1m. That does not guarantee funding for extra nurses.",
       "confidence": "arvio",
       "blindspots": [
         "Helsingin oma asemakohtainen luku on joulukuulta 2024. Kaupunki ei ole julkaissut vastaavaa erittelyä sen jälkeen, joten paketti olettaa, ettei tilanne ole parantunut — kansallinen suunta vuonna 2025 oli päinvastainen, mutta se ei ole Helsingin luku.",
@@ -362,7 +362,7 @@
         {
           "label": "200 vuoden työsuhdetta kaupungin omissa tehtävissä",
           "label_en": "200 year-long jobs in the city's own services",
-          "amount": 8640000,
+          "amount": 8676000,
           "unit": "palkka",
           "count": 2400,
           "note": "2 400 kuukauden palkkaa mediaaniansiolla = 200 henkilöä vuodeksi. Bruttopalkka ilman työnantajakuluja.",
@@ -371,7 +371,7 @@
         {
           "label": "75 vuoden työsuhdetta järjestöissä ja yhdistyksissä",
           "label_en": "75 year-long jobs in associations and NGOs",
-          "amount": 3240000,
+          "amount": 3253500,
           "unit": "palkka",
           "count": 900,
           "note": "900 kuukauden palkkaa kaupungin rahoittamiin työsuhteisiin kolmannella sektorilla.",
@@ -386,17 +386,17 @@
       "decider": "kunta",
       "deciderBody": "Oulun kaupunginvaltuusto; Oulun seudun työllisyysalue vastuukuntana",
       "deciderBody_en": "Oulu City Council; the Oulu region employment area, with Oulu as the responsible municipality",
-      "tradeoff": "12 miljoonaa euroa vastaa noin kolmea ja puolta kuukautta kaupungin nykyistä työttömyysetuuksien kuntarahoitusosuutta. Summaa ei ole varattu mihinkään: se olisi lainaa tai pois muista palveluista. Vertailun vuoksi kaupungin koko omaisuuden perusparantamisen investointitaso on 15,4 miljoonaa euroa vuodessa.",
-      "tradeoff_en": "€12 million is about three and a half months of the city's current co-payment for unemployment benefits. The sum is not set aside anywhere: it would be borrowed or taken from other services. For comparison, the city's entire asset-renovation investment programme is €15.4 million a year.",
+      "tradeoff": "12 miljoonaa euroa vastaa noin kolmea ja puolta kuukautta kaupungin nykyistä työttömyysetuuksien kuntarahoitusosuutta. Summaa ei ole varattu mihinkään: se olisi lainaa tai pois muista palveluista. Vertailun vuoksi kaupungin koko omaisuuden perusparantamisen investointitaso on 15,4 miljoonaa euroa vuonna 2026.",
+      "tradeoff_en": "€12 million is about three and a half months of the city's current co-payment for unemployment benefits. The sum is not set aside anywhere: it would be borrowed or taken from other services. For comparison, the city's entire asset-renovation investment programme is €15.4 million in 2026.",
       "confidence": "arvio",
       "blindspots": [
-        "Sivuston palkkayksikkö on bruttopalkka mediaaniansiolla. Työnantajan sivukulut (noin 20–25 %) eivät sisälly siihen, joten 275 työvuotta on yläraja — todellinen määrä on lähempänä 220:ta.",
+        "275 henkilötyövuotta kattaa vain bruttopalkat. Jos sivukuluiksi oletetaan 20–25 %, 12 M€ riittäisi 221–230 kokonaiseen henkilötyövuoteen.",
         "Määräaikainen kuntatyöpaikka ei ole sama asia kuin työllistyminen avoimille markkinoille. Tämä paketti ostaa vuoden palkkaa ja työtä, ei uraa, eikä vaikutuksesta pysyvään työllistymiseen anneta tässä lupausta suuntaan tai toiseen.",
         "Osa palkkakuluista voitaisiin kattaa palkkatuella, jota kaupunki nykyään itse myöntää työllisyysviranomaisena. Se venyttäisi rahaa, mutta siirtäisi kustannuksen valtiolle — se ei poistuisi.",
         "275 työvuotta on 4 prosenttia Oulun 6 998 yli vuoden työttömästä. Mittasuhde on syytä sanoa ääneen: tämä on kokeilun kokoinen, ei ratkaisun kokoinen."
       ],
       "blindspots_en": [
-        "The site's salary unit is gross median pay. Employer contributions (roughly 20–25%) are not included, so 275 job-years is an upper bound — the real figure is closer to 220.",
+        "275 job-years cover gross pay only. Assuming additional employer costs of 20–25%, €12m would cover 221–230 whole job-years.",
         "A fixed-term municipal job is not the same as employment in the open market. This package buys a year of wages and work, not a career, and it makes no promise either way about lasting employment effects.",
         "Part of the wage cost could be covered by the state wage subsidy, which the city itself now grants as the employment authority. That would stretch the money, but it would shift the cost to the state rather than remove it.",
         "275 job-years is 4% of Oulu's 6,998 people unemployed for over a year. The proportion is worth saying out loud: this is the size of a trial, not of a solution."
@@ -409,14 +409,14 @@
       "kind": "kertaluonteinen",
       "title": "Kaihi- ja tekonivelleikkausjonot pois ja pisimmät odotukset katki",
       "title_en": "Clearing the cataract and joint-replacement queues, and the longest waits",
-      "problem": "Vuoden 2025 lopussa yli 140 000 potilasta odotti kiireetöntä erikoissairaanhoitoa, ja heistä 12,7 prosenttia oli odottanut yli 180 vuorokautta. Suurimmat yksittäiset jonot olivat kaihileikkaus (16 258 odottajaa, joista 19,6 % yli puoli vuotta) ja lonkan tai polven tekonivelleikkaus (10 374 odottajaa, joista 24 % yli puoli vuotta).",
-      "problem_en": "At the end of 2025 more than 140,000 patients were waiting for non-urgent specialist care, and 12.7% of them had waited more than 180 days. The largest single queues were cataract surgery (16,258 waiting, 19.6% of them over six months) and hip or knee replacement (10,374 waiting, 24% over six months).",
-      "urgency": "Erikoissairaanhoidon hoitotakuu on kuusi kuukautta hoidon tarpeen toteamisesta, joten jokainen yli 180 vuorokautta odottanut on lain rajan yli. Alue-erot ovat kuusikymmenkertaiset: yli 180 vuorokautta odottaneiden osuus vaihteli 0,3 prosentista (Kainuu) 15,8 prosenttiin (Pohjois-Karjala). Kaihi ja tekonivel ovat leikkauksia, joissa odotusaika on itsessään haitta: näkö ja liikkuminen huononevat odottaessa.",
-      "urgency_en": "The care guarantee in specialist care is six months from the point the need for treatment is established, so every patient waiting over 180 days is past the legal limit. Regional differences are sixtyfold: the share waiting over 180 days ranged from 0.3% (Kainuu) to 15.8% (North Karelia). Cataract and joint surgery are procedures where the wait is itself the harm: sight and mobility deteriorate while people wait.",
+      "problem": "Vuoden 2025 lopussa yli 140 000 potilasta odotti kiireetöntä erikoissairaanhoitoa, ja heistä 12,7 prosenttia oli odottanut yli 180 vuorokautta. Kaihileikkausta odotti 16 258 ja lonkan tai polven tekonivelleikkausta 10 374 potilasta.",
+      "problem_en": "At the end of 2025 more than 140,000 patients were waiting for non-urgent specialist care, and 12.7% of them had waited more than 180 days. The queues included 16,258 patients waiting for cataract surgery and 10,374 for hip or knee replacement.",
+      "urgency": "THL:n mukaan vuoden 2025 lopussa 12,7 % potilaista oli odottanut yli 180 vuorokautta. Jonotilasto ei yksin osoita hoitotakuun rikkomista.",
+      "urgency_en": "THL reports that 12.7% of patients had waited over 180 days at the end of 2025. The waiting list alone cannot establish a legal violation.",
       "evidence": [
         {
           "publisher": "Terveyden ja hyvinvoinnin laitos (THL), Tilastoraportti 21/2026",
-          "figure": "Yli 140 000 potilasta jonotti kiireetöntä erikoissairaanhoitoa vuoden 2025 lopussa; yli 180 vrk odottaneita 12,7 %; kaihileikkaus 16 258 odottajaa (19,6 % yli 6 kk); lonkan/polven tekonivelleikkaus 10 374 odottajaa (24 % yli 6 kk); alue-ero 0,3 %–15,8 %.",
+          "figure": "Yli 140 000 potilasta jonotti kiireetöntä erikoissairaanhoitoa vuoden 2025 lopussa; yli 180 vrk odottaneita 12,7 %; kaihileikkaus 16 258 odottajaa (19,6 % yli 6 kk); lonkan/polven tekonivelleikkaus 10 374 odottajaa (24 % yli 6 kk).",
           "url": "https://thl.fi/data-ja-tilastot/hoitoon-paasy/erikoissairaanhoito",
           "date": "2026-06-03"
         },
@@ -455,8 +455,8 @@
           "note_en": "10,374 × €5,935. A standard primary joint replacement; complex cases cost up to €10,525 in the same price list."
         },
         {
-          "label": "Muiden erikoisalojen yli 180 vrk odottaneet: 12 103 toimenpidettä",
-          "label_en": "Patients past 180 days in other specialties: 12,103 procedures",
+          "label": "Muut erikoisalat, arvio 12 103 toimenpidettä",
+          "label_en": "Other specialties, estimated 12,103 procedures",
           "amount": 18384457,
           "source": {
             "publisher": "Pohjois-Karjalan hyvinvointialue — Tuotehinnasto 2026, päiväkirurgian hintaryhmät",
@@ -464,8 +464,8 @@
             "figure": "Päiväkirurgian hintaryhmä R3, elektiivinen leikkaus 1 519,00 € (ryhmät R1–R5: 725–2 741 €)",
             "date": "2025-12-16"
           },
-          "note": "12,7 % × 140 000 = 17 780 yli 180 vrk odottanutta; heistä kaihissa 3 187 ja tekonivelissä 2 490, jotka sisältyvät jo yllä oleviin riveihin. Jäljelle jää 12 103, hinnoiteltuna päiväkirurgian keskimmäisellä hintaryhmällä.",
-          "note_en": "12.7% × 140,000 = 17,780 patients past 180 days; 3,187 of them in cataract and 2,490 in joint surgery are already covered by the lines above. That leaves 12,103, priced at the middle day-surgery price group."
+          "note": "Arvio pyöristetyistä tiedoista: 140 000 × 12,7 % − 3 187 − 2 490 = 12 103. Vähennykset perustuvat vuoden 2025 osuuksiin (19,6 % ja 24 %). Oletushinta 1 519 €/toimenpide.",
+          "note_en": "Estimate from rounded inputs: 140,000 × 12.7% − 3,187 − 2,490 = 12,103. The deductions use 2025 shares of 19.6% and 24%. Assumed price €1,519 per procedure."
         }
       ],
       "recurring": {
@@ -476,8 +476,8 @@
       "decider": "valtio",
       "deciderBody": "Eduskunta (lisätalousarvio); rahoitus hyvinvointialueille sosiaali- ja terveysministeriön kautta",
       "deciderBody_en": "Parliament (supplementary budget); funding to the wellbeing services counties via the Ministry of Social Affairs and Health",
-      "tradeoff": "Summaa ei ole varattu. 100 miljoonaa euroa on 0,11 prosenttia valtion 91,3 miljardin euron budjetista ja 0,8 prosenttia vuoden 2027 alijäämästä (12,4 mrd €) — eli tämän kokoinen erä lisää velkaa tai siirtyy jostain muualta saman hallinnonalan sisältä.",
-      "tradeoff_en": "The sum is not set aside. €100 million is 0.11% of the state's €91.3 billion budget and 0.8% of the 2027 deficit (€12.4bn) — an item this size adds to the debt or moves from somewhere else inside the same administrative branch.",
+      "tradeoff": "Summaa ei ole varattu. 100 miljoonaa euroa on 0,11 prosenttia valtion 90,83 miljardin euron budjetista ja 0,8 prosenttia vuoden 2027 alijäämäarviosta (12,4 mrd €) — eli tämän kokoinen erä lisää velkaa tai siirtyy jostain muualta saman hallinnonalan sisältä.",
+      "tradeoff_en": "The sum is not set aside. €100 million is 0.11% of the state's €90.83 billion budget and 0.8% of the projected 2027 deficit (€12.4bn) — an item this size adds to the debt or moves from somewhere else inside the same administrative branch.",
       "confidence": "arvio",
       "blindspots": [
         "Valtio ei voi määrätä hyvinvointialuetta käyttämään rahaa jonoihin. Alueet järjestävät palvelunsa itse ja rahoitus on yleiskatteista. Tämä on sivuston fungibiliteettivaroitus yhden paketin sisällä: raha voidaan myöntää, mutta sen kohdentuminen on jonkun toisen päätös.",
@@ -499,12 +499,12 @@
       "scope": "valtio",
       "budget": 800000000,
       "kind": "kertaluonteinen",
-      "title": "1 600 kilometriä tietä ja 366 siltaa pois korjausvelasta",
-      "title_en": "1,600 kilometres of road and 366 bridges off the repair backlog",
+      "title": "1 600 kilometriä tietä ja 365 siltaa pois korjausvelasta",
+      "title_en": "1,600 kilometres of road and 365 bridges off the repair backlog",
       "problem": "Väyläomaisuuden korjausvelka oli 31.12.2025 yhteensä 4 278 miljoonaa euroa, josta maanteille kohdistui 2 646 miljoonaa, rautateille 1 603 miljoonaa ja vesiväylille 29 miljoonaa. Korjaustarpeessa oli 14 442 ajoratakilometriä pintakunnoltaan ja 905 maantiesiltaa (256 155 m²).",
-      "problem_en": "At 31 December 2025 the repair backlog on state transport infrastructure stood at €4,278 million: €2,646 million on roads, €1,603 million on railways and €29 million on waterways. 14,442 lane-kilometres needed surface repair and 905 road bridges (256,155 m²) needed work.",
-      "urgency": "Velka kasvaa nopeammin kuin sitä lyhennetään: Väylävirasto ennustaa sen nousevan 4 570 miljoonaan euroon vuoden 2026 loppuun mennessä, eli noin 290 miljoonaa euroa vuodessa nykyisellä rahoitustasolla. Traficomin mukaan päällystetyistä teistä noin 10 340 kilometriä eli 18 prosenttia on huonokuntoisia. Huonokuntoinen tie ja silta eivät odota: niiden korjaushinta nousee sitä mukaa kuin rakenne pettää, ja sillan seuraava vaihe on painorajoitus.",
-      "urgency_en": "The debt grows faster than it is paid down: the Transport Infrastructure Agency forecasts it will reach €4,570 million by the end of 2026, roughly €290 million a year at current funding levels. According to Traficom about 10,340 kilometres of paved road, 18% of the network, is in poor condition. A worn road or bridge does not wait: the cost of repair rises as the structure fails, and the next stage for a bridge is a weight restriction.",
+      "problem_en": "At 31 December 2025 the repair backlog on state transport infrastructure stood at €4,278 million: €2,646 million on roads, €1,603 million on railways and €29 million on waterways. 14,442 carriageway-kilometres needed surface repair and 905 road bridges (256,155 m²) needed work.",
+      "urgency": "Velka kasvaa nopeammin kuin sitä lyhennetään: Väylävirasto ennustaa sen nousevan 4 570 miljoonaan euroon vuoden 2026 loppuun mennessä, eli noin 290 miljoonaa euroa vuodessa nykyisellä rahoitustasolla. Traficomin mukaan päällystetyistä teistä noin 10 700 kilometriä eli 20 prosenttia on huonokuntoisia. Huonokuntoinen tie ja silta eivät odota: niiden korjaushinta nousee sitä mukaa kuin rakenne pettää, ja sillan seuraava vaihe on painorajoitus.",
+      "urgency_en": "The debt grows faster than it is paid down: the Transport Infrastructure Agency forecasts it will reach €4,570 million by the end of 2026, roughly €290 million a year at current funding levels. According to Traficom about 10,700 kilometres of paved road, 20% of the network, is in poor condition. A worn road or bridge does not wait: the cost of repair rises as the structure fails, and the next stage for a bridge is a weight restriction.",
       "evidence": [
         {
           "publisher": "Väylävirasto — Liikenneväylien korjausvelka 2026 (Väyläviraston julkaisuja 35/2026)",
@@ -514,9 +514,9 @@
         },
         {
           "publisher": "Traficom — Maantieverkon kunto",
-          "figure": "Päällystetyistä teistä noin 10 340 km (18 %) on huonokuntoisia; korjausvelka noin 2,55 miljardia euroa (vuoden 2024 tiedot, sivu päivitetty 4.12.2025).",
+          "figure": "Vuoden 2025 lopussa noin 10 700 km (20 %) päällystetyistä teistä oli huonokuntoisia. Maantieverkon korjausvelka oli noin 2,65 miljardia euroa.",
           "url": "https://tieto.traficom.fi/fi/tilastot/maantieverkon-kunto",
-          "date": "2025-12-04"
+          "date": "2026-12-11"
         }
       ],
       "lines": [
@@ -527,20 +527,20 @@
           "unit": "tie",
           "count": 1600,
           "note": "Hinnoiteltu sivuston kilometrihinnalla. Tämä on 11 % siitä 14 442 ajoratakilometristä, joka on pintakunnoltaan korjaustarpeessa.",
-          "note_en": "Priced with this site's per-kilometre unit. That is 11% of the 14,442 lane-kilometres whose surface needs repair."
+          "note_en": "Priced with this site's per-kilometre unit. That is 11% of the 14,442 carriageway-kilometres whose surface needs repair."
         },
         {
-          "label": "366 huonokuntoista maantiesiltaa korjattuna",
-          "label_en": "366 poor-condition road bridges repaired",
-          "amount": 159942000,
+          "label": "365 huonokuntoista maantiesiltaa korjattuna",
+          "label_en": "365 poor-condition road bridges repaired",
+          "amount": 159712685,
           "source": {
             "publisher": "Väylävirasto — Liikenneväylien korjausvelka 2026",
             "url": "https://www.doria.fi/handle/10024/194944",
-            "figure": "Maantiesiltojen korjausvelka 396 M€ ja 905 korjaustarpeessa olevaa siltaa → keskimäärin noin 437 000 € siltaa kohden",
+            "figure": "Maantiesiltojen korjausvelka 396 M€ ja 905 korjaustarpeessa olevaa siltaa → keskimäärin noin 437 569 € siltaa kohden",
             "date": "2026-05-29"
           },
-          "note": "366 × 437 000 €. Keskiarvo on johdettu viraston omista luvuista; yksittäisen sillan hinta vaihtelee pienestä korjauksesta koko sillan uusimiseen.",
-          "note_en": "366 × €437,000. The average is derived from the agency's own figures; a single bridge ranges from a minor repair to full replacement."
+          "note": "365 × 437 569 €. Keskiarvo on johdettu viraston omista luvuista; yksittäisen sillan hinta vaihtelee pienestä korjauksesta koko sillan uusimiseen.",
+          "note_en": "365 × €437,569. The average is derived from the agency's own figures; a single bridge ranges from a minor repair to full replacement."
         }
       ],
       "recurring": {
@@ -551,18 +551,18 @@
       "decider": "valtio",
       "deciderBody": "Eduskunta (valtion talousarvio, perusväylänpidon momentti); toteutus Väylävirasto",
       "deciderBody_en": "Parliament (state budget, the basic transport infrastructure maintenance appropriation); implemented by the Finnish Transport Infrastructure Agency",
-      "tradeoff": "Perusväylänpidon taso päätetään vuosittain talousarviossa, eikä tätä 800:aa miljoonaa ole varattu. Summa on saman kokoinen kuin Kruunusiltojen kustannus tällä sivustolla — mutta se on mittatikku, ei rahoituslähde: kaupungin siltahanke ja valtion väylänpito eivät ole samasta kukkarosta, ja tämä sivusto sanoo sen jokaisella sivullaan.",
-      "tradeoff_en": "The level of basic infrastructure maintenance is set annually in the state budget, and this €800 million is not set aside. The sum happens to match the cost of the Crown Bridges elsewhere on this site — but that is a yardstick, not a source of funds: a city bridge project and state road maintenance are not paid from the same purse, and this site says so on every page.",
+      "tradeoff": "800 M€ on laskuesimerkki. Eduskunta päättää perusväylänpidon määrärahoista vuosittain.",
+      "tradeoff_en": "The €800m budget is illustrative. Parliament decides basic transport infrastructure maintenance funding annually.",
       "confidence": "arvio",
       "blindspots": [
         "Sivuston kilometrihinta (400 000 €/km) hinnoittelee rakenteeltaan uusitun tien. Väyläviraston laskelmassa pintakunnon korjausvelka on 1 295 miljoonaa euroa 14 442 ajoratakilometrille, eli noin 90 000 euroa ajoratakilometriltä. Jos työ on päällysteen uusimista, sama raha riittää moninkertaiseen kilometrimäärään; jos se on rakenteen korjaamista, vähempään. Lukijan oma hinnanmuokkaus vaikuttaa tässä paketissa enemmän kuin missään muussa.",
-        "437 000 euroa siltaa kohden on keskiarvo 396 miljoonasta eurosta ja 905 sillasta. Yksittäiset sillat eroavat toisistaan enemmän kuin mikään keskiarvo kertoo, eikä korjattavien siltojen valikoima ole satunnaisotos.",
+        "437 569 euroa siltaa kohden on keskiarvo 396 miljoonasta eurosta ja 905 sillasta. Yksittäiset sillat eroavat toisistaan enemmän kuin mikään keskiarvo kertoo, eikä korjattavien siltojen valikoima ole satunnaisotos.",
         "800 miljoonan euron lisätyö yhtenä vuotena kohtaa rajallisen urakoitsijakunnan. Kun valtio ostaa paljon kerralla, hinnat nousevat — juuri se mekanismi näkyy tämän sivuston ylitysrekisterissä.",
         "Vain noin 9 prosenttia tieverkon korjausvelasta on pääväylillä. Nämä kilometrit ovat siis enimmäkseen vähäliikenteisillä teillä: hyöty jakautuu ohuesti ja liikennemäärillä mitattu tuotto on pienempi kuin summa antaa ymmärtää."
       ],
       "blindspots_en": [
-        "This site's unit price (€400,000/km) prices a road rebuilt from the structure up. In the agency's model the surface-condition backlog is €1,295 million over 14,442 lane-kilometres, about €90,000 per lane-kilometre. If the work is resurfacing, the same money covers several times more kilometres; if it is structural repair, fewer. The reader's own edit of the unit price matters more in this package than in any other.",
-        "€437,000 per bridge is an average of €396 million over 905 bridges. Individual bridges differ more than any average conveys, and the set that gets repaired is not a random sample.",
+        "This site's unit price (€400,000/km) prices a road rebuilt from the structure up. In the agency's model the surface-condition backlog is €1,295 million over 14,442 carriageway-kilometres, about €90,000 per carriageway-kilometre. If the work is resurfacing, the same money covers several times more kilometres; if it is structural repair, fewer. The reader's own edit of the unit price matters more in this package than in any other.",
+        "€437,569 per bridge is an average of €396 million over 905 bridges. Individual bridges differ more than any average conveys, and the set that gets repaired is not a random sample.",
         "€800 million of extra roadworks in a single year meets a contracting sector of finite size. When the state buys a lot at once, prices rise — that is exactly the mechanism behind this site's overrun register.",
         "Only about 9% of the road network's backlog sits on main roads. These kilometres are therefore mostly on low-traffic roads: the benefit is spread thin and the return measured in traffic is smaller than the headline sum suggests."
       ]
@@ -609,7 +609,7 @@
         {
           "label": "Varainsiirtovero 1,5 %",
           "label_en": "Transfer tax, 1.5%",
-          "amount": 1425,
+          "amount": 1425.06,
           "source": {
             "publisher": "Verohallinto — Varainsiirtovero",
             "url": "https://www.vero.fi/henkiloasiakkaat/asuminen/varainsiirtovero/",
@@ -621,15 +621,15 @@
         }
       ],
       "recurring": {
-        "amount": 2100,
-        "note": "Hoitovastike 36 m² × 4,86 €/m²/kk (Tilastokeskus, kerrostaloyhtiöt 2025, koko maa pl. pääkaupunkiseutu). Asukkaan vuokra kattaa tämän tavallisesti kokonaan; asumisen tuki sen sijaan ei sisälly tähän eikä ole kaupungin vastuulla vaan Varsinais-Suomen hyvinvointialueen.",
-        "note_en": "A maintenance charge of 36 m² × €4.86/m²/month (Statistics Finland, blocks of flats 2025, Finland excluding the capital region). The tenant's rent normally covers it in full; the support services do not appear here at all and are the responsibility of the Southwest Finland wellbeing services county, not the city."
+        "amount": 2099.52,
+        "note": "Hoitovastike 36 m² × 4,86 €/m²/kk (Tilastokeskus, kerrostaloyhtiöt 2025, StatFin 15gj, koko maa pl. pääkaupunkiseutu). Asukkaan vuokra kattaa tämän tavallisesti kokonaan; asumisen tuki sen sijaan ei sisälly tähän eikä ole kaupungin vastuulla vaan Varsinais-Suomen hyvinvointialueen.",
+        "note_en": "A maintenance charge of 36 m² × €4.86/m²/month (Statistics Finland, blocks of flats 2025, StatFin 15gj, Finland excluding the capital region). The tenant's rent normally covers it in full; the support services do not appear here at all and are the responsibility of the Southwest Finland wellbeing services county, not the city."
       },
       "decider": "kunta",
       "deciderBody": "Turun kaupunginvaltuusto; hankinta kaupungin oman vuokra-asuntokannan kautta",
       "deciderBody_en": "Turku City Council; the purchase made through the city's own rental housing stock",
-      "tradeoff": "Sata tuhatta euroa on 0,008 prosenttia Turun noin 1,2 miljardin euron budjetista. Se on niin pieni erä, ettei se näy kaupungin tilinpäätöksessä — ja juuri siksi se kannattaa laskea: tämä on se, mitä pienin tällä sivustolla käsiteltävä summa oikeasti ostaa.",
-      "tradeoff_en": "One hundred thousand euros is 0.008% of Turku's roughly €1.2 billion budget. It is small enough to be invisible in the city's accounts — which is exactly why it is worth calculating: this is what the smallest sum on this site actually buys.",
+      "tradeoff": "100 000 euroa vastaa noin 0,012 prosenttia Turun vuoden 2026 toimintamenoista (868,5 M€).",
+      "tradeoff_en": "€100,000 is about 0.012% of Turku’s 2026 operating budget (€868.5m).",
       "confidence": "laskettu",
       "blindspots": [
         "Yksi asunto on 0,2 prosenttia Turun asunnottomista ja 1,3 prosenttia pitkäaikaisasunnottomista. Paketin rehellinen sisältö on mittakaava, ei ratkaisu.",

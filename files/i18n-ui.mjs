@@ -23,10 +23,10 @@ export const T = {
     langName: "Suomeksi",
     otherLangName: "In English",
 
-    yourShare: "Sinun osuutesi:",
+    yourShare: "Asukasta kohti:",
     perPerson: (who) => `${who} kohden`,
     ifEveryone: "Jos jokainen suomalainen ostaisi tämän kerran:",
-    showCalc: "Näytä laskutoimitus",
+    showCalc: "Miten tämä laskettiin?",
     copyLink: "Kopioi linkki",
     copied: "Kopioitu ✓",
     copyFailed: "Kopiointi ei onnistunut",
@@ -37,38 +37,38 @@ export const T = {
     wholeCountry: "koko maa",
     leftOver: (n) => `jää yli ${n} €`,
 
-    numerator: "Osoittaja.",
-    denominator: "Nimittäjä.",
+    numerator: "Summan lähde",
+    denominator: "Hinnan lähde",
     retrieved: "haettu",
     originalSource: "alkuperäinen lähde:",
     edited: (orig, used) =>
       `Huom: yksikköhintaa on muutettu. Alkuperäinen arvio oli ${orig} €, tässä on käytetty ${used} €.`,
 
-    caveatTitle: "Mitä tämä ei kerro.",
+    caveatTitle: "Hyvä tietää",
     caveatState: (unit) =>
       `Jakolasku olettaa että euro on euro. Oikeasti raha on sidottu momenttiin ja hallinnonalaan, eikä ${unit} makseta samasta pussista. Luku kertoo mittasuhteen, ei toteutettavaa vaihtoehtoa.`,
     caveatCity:
-      "Tämä on kaupungin omaa rahaa, joten vertailu on lähempänä aitoa vaihtoehtoa kuin valtion menoissa — päiväkodit ja koulut maksetaan samasta budjetista. Silti: investointi ja käyttötalous ovat eri momentteja, iso hanke rahoitetaan yleensä lainalla ja jaksotetaan vuosille, eikä sote-palveluita enää makseta kaupungin kassasta vaan hyvinvointialueelta.",
+      "Asukaskohtainen luku kuvaa hankkeen mittakaavaa. Rahoittajina voi olla useita kuntia, valtio tai yksityisiä tahoja.",
 
-    rivalTitle: "Tässä vertailu on aito.",
-    rivalBody: "Samasta ratarahasta kilpailevat myös:",
+    rivalTitle: "Muita ratahankkeita.",
+    rivalBody: "Suunnitelmien laajuus ja hintataso vaihtelevat.",
     rivalTail:
-      "Näiden välillä valinta on todellinen — toisin kuin vertailussa kokonaan eri hallinnonalojen välillä.",
+      "Hankkeet voivat olla osin päällekkäisiä.",
 
     forecastTitle: "Tämä on arvio, ei toteutunut hinta.",
     forecastBody: (n, kerroin, hinta, maara, unit) =>
-      `${n} vertailukelpoista suomalaista suurhanketta maksoi lopulta mediaanissa ${kerroin}× arvionsa. Jos sama toistuu, hinta olisi ${hinta} — eli ${maara} ${unit}.`,
-    forecastTail: "Yksi hankkeista alitti budjettinsa, joten tämä ei ole luonnonlaki.",
+      `${n} hankkeen päivitetty arvio tai toteuma oli mediaaniltaan ${kerroin}× arvionsa. Jos sama toistuu, hinta olisi ${hinta} — eli ${maara} ${unit}.`,
+    forecastTail: "Tämä on laskuesimerkki, ei kustannusennuste.",
 
     /* Overrun register */
-    overrunsTitle: "Arvio vs. toteutunut",
+    overrunsTitle: "Hankkeiden kustannusvertailu",
     overrunsLede:
-      "Suomalaisten suurhankkeiden alkuperäiset kustannusarviot ja lopulliset hinnat. Kaikki hankkeet, joista molemmat luvut ovat saatavilla — myös ne, jotka alittivat budjettinsa.",
-    colProject: "Hanke", colEstimate: "Arvio", colActual: "Toteutunut",
+      "Vertailussa on sekä arvioita että toteumia. Olkiluoto 3 on mukana vain vertailukohtana eikä vaikuta mediaaniin.",
+    colProject: "Hanke", colEstimate: "Arvio", colActual: "Uudempi luku",
     colDiff: "Erotus", colRatio: "Kerroin",
     medianLine: (m, n) => `<strong>Mediaani ${m}×</strong> (${n} hanketta). Mediaani eikä keskiarvo, jottei yksi karkaava hanke vääristä kuvaa.`,
     overrunsCaveat:
-      "Vertailukelpoisuus on tulkinnanvaraista: hankkeen sisältö, laajuus ja hintataso muuttuvat suunnittelun aikana, eikä jokainen ylitys ole virhe. Osa eroista selittyy inflaatiolla, osa laajennuksilla, joista on päätetty erikseen. Alkuperäisen arvion vuosi on merkitty jokaisen hankkeen kohdalle. Otos on pieni.",
+      "Vertailukelpoisuus on tulkinnanvaraista: hankkeen sisältö, laajuus ja hintataso muuttuvat suunnittelun aikana, eikä jokainen ylitys ole virhe. Osa eroista selittyy inflaatiolla, osa laajennuksilla, joista on päätetty erikseen. Otos on pieni.",
 
     /* Tax receipt */
     receiptTitle: "Verokuitti",
@@ -78,14 +78,14 @@ export const T = {
     calculate: "Laske",
     stateTax: "Valtion tulovero",
     municipalTax: "Kunnallisvero",
-    municipalNote: (p) => `${p} % — vaihtelee kunnittain`,
-    contributions: "Eläke- ja työttömyysvakuutusmaksut",
+    municipalNote: (p) => `oletus ${p.toLocaleString("fi-FI")} % — vaihtelee kunnittain`,
+    contributions: "Työntekijän vakuutusmaksut",
     contributionsNote: "ei veroa, mutta palkasta",
     total: "Yhteensä",
     whereItWent: "Mihin valtion tuloverosi meni",
     colMainClass: "Pääluokka", colShare: "Osuus", colYourEuros: "Sinun euroistasi",
     receiptCaveat: (p) =>
-      `Laskelma käyttää valtion tuloveroasteikkoa ja ${p} %:n kunnallisveroa, eikä huomioi vähennyksiä, pääomatuloja, kirkollisveroa tai kotikuntasi todellista veroprosenttia — todellinen veroprosenttisi poikkeaa tästä. Jako pääluokkiin on laskennallinen: verot menevät yhteiseen kassaan, eikä yksittäistä euroa voi jäljittää tiettyyn menoon. Kunnallisveroa ei ole jaettu tässä lainkaan.`,
+      `Vuoden 2026 arvio koskee 18–64-vuotiasta palkansaajaa. Maksut lasketaan bruttopalkasta (TyEL 7,30 %, työttömyysvakuutus 0,89 %, sairaanhoito 1,10 % ja päiväraha 0,88 % vähintään 17 255 euron vuosituloista). Laskelma käyttää valtion tuloveroasteikkoa ja ${p.toLocaleString("fi-FI")} %:n kunnallisveroa, eikä huomioi vähennyksiä, pääomatuloja, kirkollisveroa tai kotikuntasi todellista veroprosenttia — todellinen veroprosenttisi poikkeaa tästä. Jako pääluokkiin on laskennallinen: verot menevät yhteiseen kassaan, eikä yksittäistä euroa voi jäljittää tiettyyn menoon. Kunnallisveroa ei ole jaettu tässä lainkaan.`,
 
     /* Free-form sum */
     sumTitle: "Mitä sillä sais?",
@@ -138,10 +138,10 @@ export const T = {
     langName: "In English",
     otherLangName: "Suomeksi",
 
-    yourShare: "Your share:",
+    yourShare: "Per resident:",
     perPerson: (who) => `per ${who}`,
     ifEveryone: "If everyone in Finland bought this once:",
-    showCalc: "Show the calculation",
+    showCalc: "How was this calculated?",
     copyLink: "Copy link",
     copied: "Copied ✓",
     copyFailed: "Copying failed",
@@ -152,37 +152,37 @@ export const T = {
     wholeCountry: "whole country",
     leftOver: (n) => `${n} € left over`,
 
-    numerator: "Numerator.",
-    denominator: "Denominator.",
+    numerator: "Amount source",
+    denominator: "Price source",
     retrieved: "retrieved",
     originalSource: "original source:",
     edited: (orig, used) =>
       `Note: the unit price has been changed. The original estimate was ${orig} €; ${used} € was used here.`,
 
-    caveatTitle: "What this does not tell you.",
+    caveatTitle: "Good to know",
     caveatState: (unit) =>
       `The division assumes a euro is a euro. In reality the money is tied to a specific budget line and administrative branch, and ${unit} are not paid from the same pot. The figure shows a sense of scale, not a workable alternative.`,
     caveatCity:
-      "This is the city's own money, so the comparison is closer to a real alternative than with central government spending — daycare centres and schools are paid from the same budget. Even so: investment and operating budgets are separate lines, a large project is usually financed with debt and spread over several years, and health and social services are no longer paid from the city's coffers but by the wellbeing services county.",
+      "The per-resident figure shows scale. Several municipalities, the state or private investors may share the cost.",
 
-    rivalTitle: "Here the comparison is a real one.",
-    rivalBody: "The same rail funding is also being sought by:",
+    rivalTitle: "Other rail projects.",
+    rivalBody: "Plans vary in scope and price level.",
     rivalTail:
-      "The choice between these is genuine — unlike a comparison across entirely different branches of government.",
+      "Some projects overlap.",
 
     forecastTitle: "This is an estimate, not a final cost.",
     forecastBody: (n, kerroin, hinta, maara, unit) =>
-      `${n} comparable Finnish megaprojects ended up costing a median of ${kerroin}× their estimate. If that repeats, the cost would be ${hinta} — that is ${maara} ${unit}.`,
-    forecastTail: "One of the projects came in under budget, so this is not a law of nature.",
+      `${n} projects had updated estimates or costs at a median of ${kerroin}× their estimate. If that repeats, the cost would be ${hinta} — that is ${maara} ${unit}.`,
+    forecastTail: "This is an illustrative scenario, not a forecast.",
 
-    overrunsTitle: "Estimate vs. actual",
+    overrunsTitle: "Project cost comparisons",
     overrunsLede:
-      "Original cost estimates and final prices for Finnish megaprojects. Every project for which both figures are available — including those that came in under budget.",
-    colProject: "Project", colEstimate: "Estimate", colActual: "Actual",
+      "Figures include revised estimates and actual costs. Olkiluoto 3 is shown for comparison and excluded from the median.",
+    colProject: "Project", colEstimate: "Estimate", colActual: "Later figure",
     colDiff: "Difference", colRatio: "Ratio",
     medianLine: (m, n) => `<strong>Median ${m}×</strong> (${n} projects). Median rather than mean, so that one runaway project does not distort the picture.`,
     overrunsCaveat:
-      "Comparability is a matter of judgement: a project's content, scope and price level change during planning, and not every overrun is a mistake. Some of the difference is inflation, some is expansions decided separately. The year of the original estimate is noted for each project. The sample is small.",
+      "Comparability is a matter of judgement: a project's content, scope and price level change during planning, and not every overrun is a mistake. Some of the difference is inflation, some is expansions decided separately. The sample is small.",
 
     receiptTitle: "Tax receipt",
     receiptLede:
@@ -191,14 +191,14 @@ export const T = {
     calculate: "Calculate",
     stateTax: "State income tax",
     municipalTax: "Municipal tax",
-    municipalNote: (p) => `${p} % — varies by municipality`,
-    contributions: "Pension and unemployment insurance contributions",
+    municipalNote: (p) => `assumed ${p}% — varies by municipality`,
+    contributions: "Employee insurance contributions",
     contributionsNote: "not tax, but taken from pay",
     total: "Total",
     whereItWent: "Where your state income tax went",
     colMainClass: "Main class", colShare: "Share", colYourEuros: "Of your euros",
     receiptCaveat: (p) =>
-      `The calculation uses the state income tax scale and a municipal tax rate of ${p} %, and ignores deductions, capital income, church tax and your own municipality's actual rate — your real tax rate will differ. The split by main class is notional: taxes go into a common pot, and no individual euro can be traced to a particular expenditure. Municipal tax is not allocated here at all.`,
+      `This 2026 estimate assumes an employee aged 18–64. Gross pay is used for pension (7.30%), unemployment (0.89%), medical care (1.10%) and daily allowance (0.88% from €17,255 annually). The calculation uses the state income tax scale and a municipal tax rate of ${p} %, and ignores deductions, capital income, church tax and your own municipality's actual rate — your real tax rate will differ. The split by main class is notional: taxes go into a common pot, and no individual euro can be traced to a particular expenditure. Municipal tax is not allocated here at all.`,
 
     sumTitle: "What would that buy?",
     sumLede: "What would this sum buy? Enter any figure — one picked out of the news, for instance.",

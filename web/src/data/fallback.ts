@@ -3,14 +3,18 @@
 import type { Dataset } from "../types";
 
 export const FALLBACK: Dataset = {
-  "generated": "2026-09-19T21:37:34.509Z",
+  "generated": "2026-12-23T08:02:06.631Z",
   "ylityshistoria": {
-    "mediaani": 1.6610644257703082,
-    "otos": 7,
+    "mediaani": 1.4915177526336323,
+    "otos": 6,
     "hankkeet": [
       {
-        "label": "Rantatunneli",
-        "suhde": 0.978
+        "label": "Rantatunneli (ennen bonuksia)",
+        "suhde": 0.981
+      },
+      {
+        "label": "Kruunusillat",
+        "suhde": 1.221
       },
       {
         "label": "Raide-Jokeri",
@@ -18,23 +22,15 @@ export const FALLBACK: Dataset = {
       },
       {
         "label": "Apotti",
-        "suhde": 1.581
+        "suhde": 1.579
       },
       {
         "label": "Länsimetro, 1. vaihe",
-        "suhde": 1.661
+        "suhde": 1.64
       },
       {
         "label": "Olympiastadionin remontti",
         "suhde": 1.711
-      },
-      {
-        "label": "Olkiluoto 3",
-        "suhde": 1.813
-      },
-      {
-        "label": "Kruunusillat",
-        "suhde": 2.105
       }
     ]
   },
@@ -45,7 +41,7 @@ export const FALLBACK: Dataset = {
     "docs": "https://stat.fi/fi/palvelut/tilastodatapalvelut/avoin-data-ja-rajapinnat/tietokantojen-rajapintakaytto",
     "licence": "CC BY 4.0",
     "kind": "api",
-    "retrieved": "2026-09-19T21:37:34.509Z"
+    "retrieved": "2026-12-23T08:02:06.631Z"
   },
   "scopes": {
     "valtio": {
@@ -81,13 +77,13 @@ export const FALLBACK: Dataset = {
     "tuleva": {
       "id": "tuleva",
       "label": "Suunnitteilla",
-      "vakiluku": 5600000,
+      "vakiluku": 5652881,
       "label_en": "Planned"
     },
     "uusimaa": {
       "id": "uusimaa",
       "label": "Uusimaa",
-      "vakiluku": 1750000,
+      "vakiluku": 1799629,
       "label_en": "Uusimaa"
     }
   },
@@ -97,30 +93,27 @@ export const FALLBACK: Dataset = {
     "docs": "https://stat.fi/fi/palvelut/tilastodatapalvelut/avoin-data-ja-rajapinnat/tietokantojen-rajapintakaytto",
     "licence": "CC BY 4.0",
     "kind": "api",
-    "retrieved": "2026-09-19T21:37:34.509Z"
+    "retrieved": "2026-12-23T08:02:06.631Z"
   },
   "items": [
     {
       "id": "pma",
       "scope": "valtio",
       "label": "Ukraina: aseapu",
-      "amount": 3400000000,
+      "amount": 3600000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Ukraine: military aid",
-      "note_en": "cumulative 2022–5/2026, 33 packages",
+      "note_en": "approximate cumulative support since February 2022",
       "vakiluku": 5652881,
-      "note": "kertymä 2022–5/2026, 33 pakettia",
+      "note": "noin, helmikuusta 2022 lähtien",
       "status": "kasin",
       "source": {
-        "name": "Puolustusministeriö — tiedotteet puolustustarvikeavusta",
-        "api": null,
-        "docs": "https://www.defmin.fi/",
-        "licence": "julkinen tiedote",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Ulkoministeriö",
+        "docs": "https://um.fi/suomen-tuki-ukrainalle",
+        "kind": "manual"
       }
     },
     {
@@ -133,114 +126,99 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Ukraine: civilian aid",
-      "note_en": "cumulative, incl. reception costs",
+      "note_en": "development and humanitarian aid, including reception costs",
       "vakiluku": 5652881,
-      "note": "kertymä, sis. vastaanottokuluja",
+      "note": "kehitysyhteistyö ja humanitaarinen apu, sis. vastaanottokuluja",
       "status": "kasin",
       "source": {
-        "name": "Ulkoministeriö — Ukrainan tukitilastot",
-        "api": null,
-        "docs": "https://um.fi/",
-        "licence": "julkinen tiedote",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Ulkoministeriö",
+        "docs": "https://um.fi/suomen-tuki-ukrainalle",
+        "kind": "manual"
       }
     },
     {
       "id": "f35",
       "scope": "valtio",
       "label": "hävittäjät",
-      "amount": 1360500000,
+      "amount": 1354600000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "fighter jets",
-      "note_en": "2026 budget",
+      "note_en": "original 2026 appropriation, 27.10.19",
       "vakiluku": 5652881,
-      "note": "talousarvio 2026",
-      "status": "rajapinta",
+      "note": "varsinainen talousarvio 2026, 27.10.19",
+      "status": "kasin",
       "source": {
-        "name": "Valtiokonttori — Valtion talous -API",
-        "api": "https://api.tutkihallintoa.fi/valtiontalous/v1/budjettitaloudentapahtumat",
-        "docs": "https://avoindata.tutkihallintoa.fi/api-details#api=valtiontalous",
-        "licence": "CC BY 4.0",
-        "kind": "api",
-        "retrieved": "2026-09-19T21:37:34.509Z"
+        "name": "VM — 2026 TA",
+        "docs": "https://budjetti.vm.fi/indox/sisalto.jsp?id=%2F2026%2Faky%2FYksityiskohtaisetPerustelut%2F27%2F27.html&lang=fi&maindoc=%2F2026%2Faky%2Faky.xml&year=2026",
+        "kind": "manual"
       }
     },
     {
       "id": "pmh",
       "scope": "valtio",
       "label": "puolustushankinnat",
-      "amount": 1550716000,
+      "amount": 1452194000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "defence procurement",
-      "note_en": "2026 budget",
+      "note_en": "original 2026 appropriation, 27.10.18",
       "vakiluku": 5652881,
-      "note": "talousarvio 2026",
-      "status": "rajapinta",
+      "note": "varsinainen talousarvio 2026, 27.10.18",
+      "status": "kasin",
       "source": {
-        "name": "Valtiokonttori — Valtion talous -API",
-        "api": "https://api.tutkihallintoa.fi/valtiontalous/v1/budjettitaloudentapahtumat",
-        "docs": "https://avoindata.tutkihallintoa.fi/api-details#api=valtiontalous",
-        "licence": "CC BY 4.0",
-        "kind": "api",
-        "retrieved": "2026-09-19T21:37:34.509Z"
+        "name": "VM — 2026 TA",
+        "docs": "https://budjetti.vm.fi/indox/sisalto.jsp?id=%2F2026%2Faky%2FYksityiskohtaisetPerustelut%2F27%2F27.html&lang=fi&maindoc=%2F2026%2Faky%2Faky.xml&year=2026",
+        "kind": "manual"
       }
     },
     {
       "id": "pvtm",
       "scope": "valtio",
       "label": "Puolustusvoimat",
-      "amount": 2629186000,
+      "amount": 2622218000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Defence Forces",
-      "note_en": "operating expenses 2026",
+      "note_en": "original 2026 appropriation, 27.10.01",
       "vakiluku": 5652881,
-      "note": "toimintamenot 2026",
-      "status": "rajapinta",
+      "note": "varsinainen talousarvio 2026, 27.10.01",
+      "status": "kasin",
       "source": {
-        "name": "Valtiokonttori — Valtion talous -API",
-        "api": "https://api.tutkihallintoa.fi/valtiontalous/v1/budjettitaloudentapahtumat",
-        "docs": "https://avoindata.tutkihallintoa.fi/api-details#api=valtiontalous",
-        "licence": "CC BY 4.0",
-        "kind": "api",
-        "retrieved": "2026-09-19T21:37:34.509Z"
+        "name": "VM — 2026 TA",
+        "docs": "https://budjetti.vm.fi/indox/sisalto.jsp?id=%2F2026%2Faky%2FYksityiskohtaisetPerustelut%2F27%2F27.html&lang=fi&maindoc=%2F2026%2Faky%2Faky.xml&year=2026",
+        "kind": "manual"
       }
     },
     {
       "id": "koko",
       "scope": "valtio",
       "label": "koko valtion budjetti",
-      "amount": 91300000000,
+      "amount": 90829841000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "the entire state budget",
-      "note_en": "2026 budget",
+      "note_en": "original 2026 appropriations",
       "vakiluku": 5652881,
-      "note": "talousarvio 2026",
+      "note": "varsinainen talousarvio 2026",
       "status": "kasin",
       "source": {
-        "name": "Valtiokonttori — Valtion talous -API",
-        "api": "https://api.tutkihallintoa.fi/valtiontalous/v1/budjettitaloudentapahtumat",
-        "docs": "https://avoindata.tutkihallintoa.fi/api-details#api=valtiontalous",
-        "licence": "CC BY 4.0",
-        "kind": "api",
-        "retrieved": null
+        "name": "VM — 2026 TA",
+        "docs": "https://budjetti.vm.fi/sisalto.jsp?lang=fi&maindoc=%2F2026%2Fltae1%2FhallituksenEsitys%2FhallituksenEsitys.xml&opennode=0%3A1%3A3%3A5%3A&year=2026",
+        "kind": "manual"
       }
     },
     {
       "id": "saasto27",
-      "scope": "tuleva",
+      "scope": "valtio",
       "label": "menosäästöt 2027",
       "amount": 4800000000,
       "arvio": null,
@@ -248,22 +226,19 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "spending cuts, 2027",
-      "note_en": "2027 budget proposal, +0.9bn on 2026",
-      "vakiluku": 5600000,
-      "note": "talousarvioesitys 2027, +0,9 mrd vuodesta 2026",
+      "note_en": "rounded 2027 estimate from the budget session",
+      "vakiluku": 5652881,
+      "note": "budjettiriihen arvio vuodelle 2027, pyöristetty",
       "status": "kasin",
       "source": {
-        "name": "Valtiovarainministeriö — budjettiriihen esitysmateriaali 1.9.2026",
-        "api": null,
-        "docs": "https://budjetti.vm.fi/",
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Valtioneuvosto — 1.9.2026",
+        "docs": "https://valtioneuvosto.fi/documents/194055633/200124281/Hallituksen%2Bbudjettiriihen%2Btiedotustilaisuuden%2Besitysmateriaali%2B1.9.2026.pdf/42142b91-83ab-7bb5-370f-183de76b2d80#page=10",
+        "kind": "manual"
       }
     },
     {
       "id": "korko27",
-      "scope": "tuleva",
+      "scope": "valtio",
       "label": "valtionvelan korot 2027",
       "amount": 4400000000,
       "arvio": null,
@@ -271,22 +246,19 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "interest on the state debt, 2027",
-      "note_en": "estimate, 2027 budget proposal",
-      "vakiluku": 5600000,
-      "note": "arvio, talousarvioesitys 2027",
+      "note_en": "rounded 2027 estimate from the budget session",
+      "vakiluku": 5652881,
+      "note": "budjettiriihen arvio vuodelle 2027, pyöristetty",
       "status": "kasin",
       "source": {
-        "name": "Valtiovarainministeriö — budjettiriihen esitysmateriaali 1.9.2026",
-        "api": null,
-        "docs": "https://budjetti.vm.fi/",
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Valtioneuvosto — 1.9.2026",
+        "docs": "https://valtioneuvosto.fi/documents/194055633/200124281/Hallituksen%2Bbudjettiriihen%2Btiedotustilaisuuden%2Besitysmateriaali%2B1.9.2026.pdf/42142b91-83ab-7bb5-370f-183de76b2d80#page=10",
+        "kind": "manual"
       }
     },
     {
       "id": "alij27",
-      "scope": "tuleva",
+      "scope": "valtio",
       "label": "budjetin alijäämä 2027",
       "amount": 12400000000,
       "arvio": null,
@@ -294,22 +266,19 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "the 2027 budget deficit",
-      "note_en": "revenue 80.1bn, spending 92.5bn",
-      "vakiluku": 5600000,
-      "note": "tulot 80,1 mrd, menot 92,5 mrd",
+      "note_en": "rounded 2027 estimate from the budget session",
+      "vakiluku": 5652881,
+      "note": "budjettiriihen arvio vuodelle 2027, pyöristetty",
       "status": "kasin",
       "source": {
-        "name": "Valtiovarainministeriö — budjettiriihen esitysmateriaali 1.9.2026",
-        "api": null,
-        "docs": "https://budjetti.vm.fi/",
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Valtioneuvosto — 1.9.2026",
+        "docs": "https://valtioneuvosto.fi/documents/194055633/200124281/Hallituksen%2Bbudjettiriihen%2Btiedotustilaisuuden%2Besitysmateriaali%2B1.9.2026.pdf/42142b91-83ab-7bb5-370f-183de76b2d80#page=10",
+        "kind": "manual"
       }
     },
     {
       "id": "kehy27",
-      "scope": "tuleva",
+      "scope": "valtio",
       "label": "säästö: kehitysyhteistyö",
       "amount": 500000000,
       "arvio": null,
@@ -317,22 +286,19 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "cut: development cooperation",
-      "note_en": "from 2027 onwards",
-      "vakiluku": 5600000,
-      "note": "vuodesta 2027 eteenpäin",
+      "note_en": "rounded 2027 estimate from the budget session",
+      "vakiluku": 5652881,
+      "note": "budjettiriihen arvio vuodelle 2027, pyöristetty",
       "status": "kasin",
       "source": {
-        "name": "Valtiovarainministeriö — budjettiriihen esitysmateriaali 1.9.2026",
-        "api": null,
-        "docs": "https://budjetti.vm.fi/",
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Valtioneuvosto — 1.9.2026",
+        "docs": "https://valtioneuvosto.fi/documents/194055633/200124281/Hallituksen%2Bbudjettiriihen%2Btiedotustilaisuuden%2Besitysmateriaali%2B1.9.2026.pdf/42142b91-83ab-7bb5-370f-183de76b2d80#page=10",
+        "kind": "manual"
       }
     },
     {
       "id": "hall27",
-      "scope": "tuleva",
+      "scope": "valtio",
       "label": "säästö: hallinnon toimintamenot",
       "amount": 592000000,
       "arvio": null,
@@ -340,45 +306,39 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "cut: government running costs",
-      "note_en": "at 2027 level, c. 700m by 2030",
-      "vakiluku": 5600000,
-      "note": "vuoden 2027 tasolla, n. 700 milj. vuonna 2030",
+      "note_en": "rounded 2027 estimate from the budget session",
+      "vakiluku": 5652881,
+      "note": "budjettiriihen arvio vuodelle 2027, pyöristetty",
       "status": "kasin",
       "source": {
-        "name": "Valtiovarainministeriö — budjettiriihen esitysmateriaali 1.9.2026",
-        "api": null,
-        "docs": "https://budjetti.vm.fi/",
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Valtioneuvosto — 1.9.2026",
+        "docs": "https://valtioneuvosto.fi/documents/194055633/200124281/Hallituksen%2Bbudjettiriihen%2Btiedotustilaisuuden%2Besitysmateriaali%2B1.9.2026.pdf/42142b91-83ab-7bb5-370f-183de76b2d80#page=10",
+        "kind": "manual"
       }
     },
     {
       "id": "stea27",
-      "scope": "tuleva",
-      "label": "säästö: Stea-avustukset",
-      "amount": 190000000,
+      "scope": "valtio",
+      "label": "STEA-avustusten vähennys 2026–2027",
+      "amount": 84000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
-      "label_en": "cut: STEA grants to NGOs",
-      "note_en": "from 2027 onwards",
-      "vakiluku": 5600000,
-      "note": "vuodesta 2027 eteenpäin",
+      "label_en": "STEA grant reduction, 2026–2027",
+      "note_en": "proposed €190m, down €84m from the original 2026 appropriation",
+      "vakiluku": 5652881,
+      "note": "esitys 190 M€, 84 M€ alle vuoden 2026 varsinaisen määrärahan",
       "status": "kasin",
       "source": {
-        "name": "Valtiovarainministeriö — budjettiriihen esitysmateriaali 1.9.2026",
-        "api": null,
-        "docs": "https://budjetti.vm.fi/",
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "VM — 2027 TAE",
+        "docs": "https://budjetti.vm.fi/sisalto.jsp?lang=fi&maindoc=%2F2027%2Ftae%2FhallituksenEsitys%2FhallituksenEsitys.xml&opennode=0%3A1%3A3%3A35%3A&year=2027",
+        "kind": "manual"
       }
     },
     {
       "id": "koto27",
-      "scope": "tuleva",
+      "scope": "valtio",
       "label": "säästö: kotoutuminen",
       "amount": 150000000,
       "arvio": null,
@@ -386,86 +346,74 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "cut: integration services",
-      "note_en": "at 2027 level",
-      "vakiluku": 5600000,
-      "note": "vuoden 2027 tasolla",
+      "note_en": "rounded 2027 estimate from the budget session",
+      "vakiluku": 5652881,
+      "note": "budjettiriihen arvio vuodelle 2027, pyöristetty",
       "status": "kasin",
       "source": {
-        "name": "Valtiovarainministeriö — budjettiriihen esitysmateriaali 1.9.2026",
-        "api": null,
-        "docs": "https://budjetti.vm.fi/",
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Valtioneuvosto — 1.9.2026",
+        "docs": "https://valtioneuvosto.fi/documents/194055633/200124281/Hallituksen%2Bbudjettiriihen%2Btiedotustilaisuuden%2Besitysmateriaali%2B1.9.2026.pdf/42142b91-83ab-7bb5-370f-183de76b2d80#page=10",
+        "kind": "manual"
       }
     },
     {
       "id": "hki-budjetti",
       "scope": "helsinki",
       "label": "Helsingin budjetti",
-      "amount": 6000000000,
+      "amount": 3480000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Helsinki city budget",
-      "note_en": "operating budget — VERIFY year and figure",
+      "note_en": "operating expenditure, 2026 budget (municipal services excluding health, social and rescue services)",
       "vakiluku": 694392,
-      "note": "käyttötalous — TARKISTA vuosi ja luku",
+      "note": "toimintamenot, talousarvio 2026 (kaupunkiympäristö ja muut kunnan tehtävät ilman sotea ja pelastustointa)",
       "status": "kasin",
       "source": {
-        "name": "Valtiokonttori — Kuntatalouden tietopalvelu",
-        "api": "https://prodkuntarest.westeurope.cloudapp.azure.com/rest/v1/json/aineistot",
-        "docs": "https://www.tutkihallintoa.fi/kunnat/",
-        "licence": "CC BY 4.0",
-        "kind": "api",
-        "retrieved": null
+        "name": "Helsinki — 2026",
+        "docs": "https://www.hel.fi/static/helsinki/talousarvio/helsinki-talousarvio-tiivistelma-2026.pdf",
+        "kind": "manual"
       }
     },
     {
       "id": "hki-lansimetro",
       "scope": "helsinki",
       "label": "Länsimetro, 1. vaihe",
-      "amount": 1186000000,
+      "amount": 1171000000,
       "arvio": 714000000,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "West Metro, phase 1",
-      "note_en": "Ruoholahti–Matinkylä; the 2008 estimate approved by the councils was 714 M€",
+      "note_en": "final cost compared with the original €714m plan before indexation",
       "vakiluku": 694392,
-      "note": "Ruoholahti–Matinkylä; valtuustojen hyväksymä arvio 2008 oli 714 M€",
+      "note": "loppukustannus verrattuna alkuperäiseen 714 M€:n arvioon ilman indeksikorjausta",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Länsimetro Oy",
+        "docs": "https://www.lansimetro.fi/tietoa-meista/talous/ruoholahti-matinkyla/",
+        "kind": "manual"
       }
     },
     {
       "id": "hki-kruunusillat",
       "scope": "helsinki",
       "label": "Kruunusillat",
-      "amount": 800000000,
-      "arvio": 380000000,
+      "amount": 326000000,
+      "arvio": 267000000,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Crown Bridges",
-      "note_en": "tram link to Laajasalo; cost doubled in 2021",
+      "note_en": "2021 phase 1 tram infrastructure ceiling, increased by €59m",
       "vakiluku": 694392,
-      "note": "raitiotieyhteys Laajasaloon; hinta kaksinkertaistui 2021",
+      "note": "1. vaiheen raitiotieinfran enimmäishinta 2021, korotus 59 M€",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Helsinki — Kruunusillat",
+        "docs": "https://kruunusillat.hel.fi/tiedotteet/kaupunginvaltuusto-paatti-kruunusillat-raitiotien-rakentamisen-vaiheistuksesta-ja-kustannuksista/",
+        "kind": "manual"
       }
     },
     {
@@ -478,17 +426,14 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Jokeri Light Rail",
-      "note_en": "Helsinki 268 M€ + Espoo 118 M€; 2016 estimate was 275 M€",
+      "note_en": "tram infrastructure estimate compared with the 2015 project plan",
       "vakiluku": 694392,
-      "note": "Helsinki 268 M€ + Espoo 118 M€; arvio 2016 oli 275 M€",
+      "note": "raitiotieinfran kustannusarvio verrattuna vuoden 2015 hankesuunnitelmaan",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Raide-Jokeri",
+        "docs": "https://raidejokeri.info/usein-kysyttya/paljonko-raide-jokerin-rakentaminen-maksaa/",
+        "kind": "manual"
       }
     },
     {
@@ -501,17 +446,14 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Olympic Stadium renovation",
-      "note_en": "final cost 337 M€; according to the National Audit Office the estimate was 197 M€",
+      "note_en": "estimate at audit completion compared with 2012 estimate",
       "vakiluku": 694392,
-      "note": "lopullinen hinta 337 M€, VTV:n mukaan arvio oli 197 M€",
+      "note": "arvio tarkastuksen päättyessä verrattuna vuoden 2012 arvioon",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "VTV",
+        "docs": "https://vtv.fi/raportti/valtiontalouden-tarkastusviraston-vuosikertomus-eduskunnalle-2021-2/",
+        "kind": "manual"
       }
     },
     {
@@ -524,132 +466,114 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Oodi",
-      "note_en": "central library, completed 2018 — VERIFY",
+      "note_en": "total project cost",
       "vakiluku": 694392,
-      "note": "keskustakirjasto, valmistui 2018 — TARKISTA",
+      "note": "kokonaiskustannus",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Oodi",
+        "docs": "https://oodihelsinki.fi/mika-oodi/usein-kysyttya/",
+        "kind": "manual"
       }
     },
     {
       "id": "tre-budjetti",
       "scope": "tampere",
       "label": "Tampereen budjetti",
-      "amount": 1500000000,
+      "amount": 1116811000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Tampere city budget",
-      "note_en": "operating budget — VERIFY year and figure",
+      "note_en": "operating expenditure, 2026 budget",
       "vakiluku": 263337,
-      "note": "käyttötalous — TARKISTA vuosi ja luku",
+      "note": "toimintamenot, talousarvio 2026",
       "status": "kasin",
       "source": {
-        "name": "Valtiokonttori — Kuntatalouden tietopalvelu",
-        "api": "https://prodkuntarest.westeurope.cloudapp.azure.com/rest/v1/json/aineistot",
-        "docs": "https://www.tutkihallintoa.fi/kunnat/",
-        "licence": "CC BY 4.0",
-        "kind": "api",
-        "retrieved": null
+        "name": "Tampere — 2026",
+        "docs": "https://www.tampere.fi/sites/default/files/2025-11/Talousarvio-2026.pdf",
+        "kind": "manual"
       }
     },
     {
       "id": "tre-ratikka",
       "scope": "tampere",
       "label": "Ratikka, osa 1",
-      "amount": 240000000,
+      "amount": 265200000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Tram, part 1",
-      "note_en": "Hervanta–centre–Tays; state share 71 M€",
+      "note_en": "gross investment, phase 1",
       "vakiluku": 263337,
-      "note": "Hervanta–keskusta–Tays; valtion osuus 71 M€",
+      "note": "bruttoinvestointi, osa 1",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Tampereen Raitiotie Oy",
+        "docs": "https://www.tampereenratikka.fi/tampereen-ratikka/ratikan-kustannukset/",
+        "kind": "manual"
       }
     },
     {
       "id": "tre-ratikka2",
       "scope": "tampere",
       "label": "Ratikka, osa 2",
-      "amount": 44000000,
+      "amount": 100200000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Tram, part 2",
-      "note_en": "centre–Hiedanranta–Lentävänniemi, 2016 estimate",
+      "note_en": "gross investment, phase 2",
       "vakiluku": 263337,
-      "note": "keskusta–Hiedanranta–Lentävänniemi, arvio 2016",
+      "note": "bruttoinvestointi, osa 2",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Tampereen Raitiotie Oy",
+        "docs": "https://www.tampereenratikka.fi/tampereen-ratikka/ratikan-kustannukset/",
+        "kind": "manual"
       }
     },
     {
       "id": "tre-vaunut",
       "scope": "tampere",
       "label": "Ratikkavaunut",
-      "amount": 81000000,
+      "amount": 82000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Tram vehicles",
-      "note_en": "rolling stock, 2016 estimate",
+      "note_en": "rolling stock, phase 1",
       "vakiluku": 263337,
-      "note": "kalustohankinta, arvio 2016",
+      "note": "vaunut, osa 1",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Tampereen Raitiotie Oy",
+        "docs": "https://www.tampereenratikka.fi/tampereen-ratikka/ratikan-kustannukset/",
+        "kind": "manual"
       }
     },
     {
       "id": "tre-tunneli",
       "scope": "tampere",
-      "label": "Rantatunneli",
-      "amount": 176000000,
-      "arvio": 180000000,
+      "label": "Rantatunneli (ennen bonuksia)",
+      "amount": 192183048,
+      "arvio": 195938844,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
-      "label_en": "Rantatunneli",
-      "note_en": "Finland's longest road tunnel; came in 4.1 M€ UNDER its target cost",
+      "label_en": "Rantatunneli (before bonuses)",
+      "note_en": "2017 pre-bonus forecast against the adjusted target",
       "vakiluku": 263337,
-      "note": "Suomen pisin maantietunneli; tavoitekustannus ALITTUI 4,1 M€:lla",
+      "note": "ennuste ennen bonuksia suhteessa tarkistettuun tavoitekustannukseen (2017)",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Liikennevirasto — 2018",
+        "docs": "https://www.doria.fi/bitstream/handle/10024/149451/LR%202018_Rantatunneli_978-952-317-517-4.pdf?isAllowed=y&sequence=5#page=45",
+        "kind": "manual"
       }
     },
     {
@@ -662,109 +586,94 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Deck and Arena",
-      "note_en": "whole project; the city's share is smaller — VERIFY",
+      "note_en": "2019 estimate for the entire development, includes private investment",
       "vakiluku": 263337,
-      "note": "koko hanke, kaupungin osuus pienempi — TARKISTA",
+      "note": "koko hankkeen arvioitu arvo vuonna 2019, sisältää yksityistä rahoitusta",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "SRV — 2019",
+        "docs": "https://cdn.srv.fi/2023-06/osavuosikatsaus_q1_2019_esitys_fi-1.pdf#page=26",
+        "kind": "manual"
       }
     },
     {
       "id": "tku-budjetti",
       "scope": "turku",
       "label": "Turun budjetti",
-      "amount": 1200000000,
+      "amount": 868500000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Turku city budget",
-      "note_en": "operating budget — VERIFY year and figure",
+      "note_en": "operating expenditure, 2026 budget",
       "vakiluku": 209633,
-      "note": "käyttötalous — TARKISTA vuosi ja luku",
+      "note": "toimintamenot, talousarvio 2026",
       "status": "kasin",
       "source": {
-        "name": "Valtiokonttori — Kuntatalouden tietopalvelu",
-        "api": "https://prodkuntarest.westeurope.cloudapp.azure.com/rest/v1/json/aineistot",
-        "docs": "https://www.tutkihallintoa.fi/kunnat/",
-        "licence": "CC BY 4.0",
-        "kind": "api",
-        "retrieved": null
+        "name": "Turku — 2026",
+        "docs": "https://www.turku.fi/sites/default/files/document/osavuosikatsaus-1-2026.pdf",
+        "kind": "manual"
       }
     },
     {
       "id": "tku-ratikka",
       "scope": "turku",
       "label": "Turun raitiotie",
-      "amount": 300000000,
+      "amount": 465200000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Turku tram",
-      "note_en": "project estimate — VERIFY",
+      "note_en": "2026 project estimate excluding rolling stock",
       "vakiluku": 209633,
-      "note": "hankearvio — TARKISTA",
+      "note": "raitiotien kustannusarvio 2026 ilman vaunuhankintaa",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Turku — 2026",
+        "docs": "https://www.turku.fi/ajankohtaista/turkuun-rakennetaan-raitiotie-raitiovaunut-kulkevat-turussa-vuonna-2033",
+        "kind": "manual"
       }
     },
     {
       "id": "oul-budjetti",
       "scope": "oulu",
       "label": "Oulun budjetti",
-      "amount": 1300000000,
+      "amount": 839800000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Oulu city budget",
-      "note_en": "operating budget — VERIFY year and figure",
+      "note_en": "operating expenditure, 2026 budget",
       "vakiluku": 217469,
-      "note": "käyttötalous — TARKISTA vuosi ja luku",
+      "note": "toimintamenot, talousarvio 2026",
       "status": "kasin",
       "source": {
-        "name": "Valtiokonttori — Kuntatalouden tietopalvelu",
-        "api": "https://prodkuntarest.westeurope.cloudapp.azure.com/rest/v1/json/aineistot",
-        "docs": "https://www.tutkihallintoa.fi/kunnat/",
-        "licence": "CC BY 4.0",
-        "kind": "api",
-        "retrieved": null
+        "name": "Oulu — 2026",
+        "docs": "https://www.ouka.fi/media/15873/download",
+        "kind": "manual"
       }
     },
     {
       "id": "apotti",
       "scope": "uusimaa",
       "label": "Apotti",
-      "amount": 626000000,
-      "arvio": 396000000,
+      "amount": 625600000,
+      "arvio": 396100000,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Apotti",
-      "note_en": "HUS audit committee 2022: 625.6 M€, 229.5 M€ above the original estimate; the main cause was a user count 41 % higher than forecast",
-      "vakiluku": 1750000,
-      "note": "HUSin tarkastuslautakunta 2022: 625,6 M€, 229,5 M€ yli alkuperäisen arvion; suurin syy oli 41 % arvioitua suurempi käyttäjämäärä",
+      "note_en": "2021 forecast for the project and ongoing services across all owners",
+      "vakiluku": 1799629,
+      "note": "hanke ja jatkuva palvelu, ennuste 2021 kaikille omistajille",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "HUS — 2022",
+        "docs": "https://arviointikertomushus.fi/wp-content/uploads/2023/04/Arviointikertomus-2022.pdf#page=65",
+        "kind": "manual"
       }
     },
     {
@@ -772,22 +681,19 @@ export const FALLBACK: Dataset = {
       "scope": "tuleva",
       "label": "Olkiluoto 3",
       "amount": 5800000000,
-      "arvio": 3200000000,
+      "arvio": 3000000000,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": true,
       "label_en": "Olkiluoto 3",
-      "note_en": "TVO's investment 5.8 bn €; the 2002 contract price was 3.2 bn €. Total cost including the supplier's losses has been estimated at about 11 bn €. NOT public money — included for comparison only",
-      "vakiluku": 5600000,
-      "note": "TVO:n investointi 5,8 mrd €; sopimushinta 2002 oli 3,2 mrd €. Kokonaiskustannus laitostoimittajan tappiot mukaan lukien on arvioitu n. 11 mrd €:ksi. EI julkista rahaa — mukana vain vertailukohtana",
+      "note_en": "TVO investment estimate against the 2003 price-level plan, for comparison only",
+      "vakiluku": 5652881,
+      "note": "TVO:n arvio investoinnista verrattuna vuoden 2003 hintatasoon, vain vertailukohta",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "TVO — 2022",
+        "docs": "https://www.tvo.fi/material/sites/vanhattvo/20230215113517/HqC4RsY9z/TVO_Hallituksen-toimintakertomus-ja-tilinpaatos_2022.pdf#page=36",
+        "kind": "manual"
       }
     },
     {
@@ -800,17 +706,14 @@ export const FALLBACK: Dataset = {
       "paatos": "ratahankkeet",
       "vainRekisteri": false,
       "label_en": "Western Railway (Turku one-hour train)",
-      "note_en": "preliminary estimate, 2022 price level; nominal value 4.82 bn €; benefit-cost ratio 0.44",
-      "vakiluku": 5600000,
-      "note": "alustava arvio, v. 2022 hintataso; nimellisarvo 4,82 mrd €; hyöty-kustannussuhde 0,44",
+      "note_en": "preliminary estimate at 2022 prices",
+      "vakiluku": 5652881,
+      "note": "alustava arvio, vuoden 2022 hintataso",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Valtioneuvosto — VM",
+        "docs": "https://valtioneuvosto.fi/-/10623/suuret-raideliikennehankkeet-olisivat-huomattavia-investointeja-ja-niiden-vaikutukset-monipuolisia",
+        "kind": "manual"
       }
     },
     {
@@ -823,17 +726,14 @@ export const FALLBACK: Dataset = {
       "paatos": "ratahankkeet",
       "vainRekisteri": false,
       "label_en": "Airport Rail Line",
-      "note_en": "30 km of track, 28 km of it in tunnel; Pasila–airport–Kerava",
-      "vakiluku": 5600000,
-      "note": "30 km rataa, josta 28 km tunnelissa; Pasila–lentoasema–Kerava",
+      "note_en": "estimate, MAKU 120 (2015 = 100)",
+      "vakiluku": 5652881,
+      "note": "arvio, MAKU 120 (2015 = 100)",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Suomi-rata Oy",
+        "docs": "https://lentorata.fi/wp-content/uploads/2022/10/Suomirata_Suurnopeusradan-paasuuntaselvitys_Vantaa-Tampere_RevB.pdf#page=17",
+        "kind": "manual"
       }
     },
     {
@@ -846,17 +746,14 @@ export const FALLBACK: Dataset = {
       "paatos": "ratahankkeet",
       "vainRekisteri": false,
       "label_en": "Eastern Railway",
-      "note_en": "Helsinki–Porvoo–Kouvola; nominal value 3.48 bn €; preliminary planning under way",
-      "vakiluku": 5600000,
-      "note": "Helsinki–Porvoo–Kouvola; nimellisarvo 3,48 mrd €; esisuunnittelu kesken",
+      "note_en": "preliminary estimate at 2022 prices",
+      "vakiluku": 5652881,
+      "note": "alustava arvio, vuoden 2022 hintataso",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Valtioneuvosto — VM",
+        "docs": "https://valtioneuvosto.fi/-/10623/suuret-raideliikennehankkeet-olisivat-huomattavia-investointeja-ja-niiden-vaikutukset-monipuolisia",
+        "kind": "manual"
       }
     },
     {
@@ -869,63 +766,54 @@ export const FALLBACK: Dataset = {
       "paatos": "ratahankkeet",
       "vainRekisteri": false,
       "label_en": "Finland Line (high-speed option)",
-      "note_en": "airport line + new high-speed track; cheaper option 4.0 bn €; planning suspended",
-      "vakiluku": 5600000,
-      "note": "lentorata + uusi suurnopeusrata; halvempi vaihtoehto 4,0 mrd €; suunnittelu keskeytetty",
+      "note_en": "preliminary estimate at 2022 prices",
+      "vakiluku": 5652881,
+      "note": "alustava arvio, vuoden 2022 hintataso",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Valtioneuvosto — VM",
+        "docs": "https://valtioneuvosto.fi/-/10623/suuret-raideliikennehankkeet-olisivat-huomattavia-investointeja-ja-niiden-vaikutukset-monipuolisia",
+        "kind": "manual"
       }
     },
     {
       "id": "hki-lansimetro-ylitys",
       "scope": "helsinki",
       "label": "Länsimetro, 1. vaihe: ylitys",
-      "amount": 472000000,
+      "amount": 457000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "West Metro, phase 1: overrun",
-      "note_en": "actual 1186 M€, estimate was 714 M€",
+      "note_en": "final cost compared with the original €714m plan before indexation",
       "vakiluku": 694392,
-      "note": "toteutunut 1186 M€, arvio oli 714 M€",
+      "note": "loppukustannus verrattuna alkuperäiseen 714 M€:n arvioon ilman indeksikorjausta",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Länsimetro Oy",
+        "docs": "https://www.lansimetro.fi/tietoa-meista/talous/ruoholahti-matinkyla/",
+        "kind": "manual"
       }
     },
     {
       "id": "hki-kruunusillat-ylitys",
       "scope": "helsinki",
       "label": "Kruunusillat: ylitys",
-      "amount": 420000000,
+      "amount": 59000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Crown Bridges: overrun",
-      "note_en": "actual 800 M€, estimate was 380 M€",
+      "note_en": "2021 phase 1 tram infrastructure ceiling, increased by €59m",
       "vakiluku": 694392,
-      "note": "toteutunut 800 M€, arvio oli 380 M€",
+      "note": "1. vaiheen raitiotieinfran enimmäishinta 2021, korotus 59 M€",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Helsinki — Kruunusillat",
+        "docs": "https://kruunusillat.hel.fi/tiedotteet/kaupunginvaltuusto-paatti-kruunusillat-raitiotien-rakentamisen-vaiheistuksesta-ja-kustannuksista/",
+        "kind": "manual"
       }
     },
     {
@@ -938,17 +826,14 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Jokeri Light Rail: overrun",
-      "note_en": "actual 386 M€, estimate was 275 M€",
+      "note_en": "tram infrastructure estimate compared with the 2015 project plan",
       "vakiluku": 694392,
-      "note": "toteutunut 386 M€, arvio oli 275 M€",
+      "note": "raitiotieinfran kustannusarvio verrattuna vuoden 2015 hankesuunnitelmaan",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Raide-Jokeri",
+        "docs": "https://raidejokeri.info/usein-kysyttya/paljonko-raide-jokerin-rakentaminen-maksaa/",
+        "kind": "manual"
       }
     },
     {
@@ -961,63 +846,54 @@ export const FALLBACK: Dataset = {
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Olympic Stadium renovation: overrun",
-      "note_en": "actual 337 M€, estimate was 197 M€",
+      "note_en": "estimate at audit completion compared with 2012 estimate",
       "vakiluku": 694392,
-      "note": "toteutunut 337 M€, arvio oli 197 M€",
+      "note": "arvio tarkastuksen päättyessä verrattuna vuoden 2012 arvioon",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "VTV",
+        "docs": "https://vtv.fi/raportti/valtiontalouden-tarkastusviraston-vuosikertomus-eduskunnalle-2021-2/",
+        "kind": "manual"
       }
     },
     {
       "id": "tre-tunneli-ylitys",
       "scope": "tampere",
-      "label": "Rantatunneli: alitus",
-      "amount": 4000000,
+      "label": "Rantatunneli (ennen bonuksia): alitus",
+      "amount": 3755796,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Rantatunneli: under budget",
-      "note_en": "estimate was 180 M€, actual 176 M€ — the project came in under budget",
+      "note_en": "2017 pre-bonus forecast against the adjusted target",
       "vakiluku": 263337,
-      "note": "arvio oli 180 M€, toteutunut 176 M€ — hanke alitti budjettinsa",
+      "note": "ennuste ennen bonuksia suhteessa tarkistettuun tavoitekustannukseen (2017)",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "Liikennevirasto — 2018",
+        "docs": "https://www.doria.fi/bitstream/handle/10024/149451/LR%202018_Rantatunneli_978-952-317-517-4.pdf?isAllowed=y&sequence=5#page=45",
+        "kind": "manual"
       }
     },
     {
       "id": "apotti-ylitys",
       "scope": "uusimaa",
       "label": "Apotti: ylitys",
-      "amount": 230000000,
+      "amount": 229500000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Apotti: overrun",
-      "note_en": "actual 626 M€, estimate was 396 M€",
-      "vakiluku": 1750000,
-      "note": "toteutunut 626 M€, arvio oli 396 M€",
+      "note_en": "2021 forecast for the project and ongoing services across all owners",
+      "vakiluku": 1799629,
+      "note": "hanke ja jatkuva palvelu, ennuste 2021 kaikille omistajille",
       "status": "kasin",
       "source": {
-        "name": "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-        "api": null,
-        "docs": null,
-        "licence": "julkinen asiakirja",
-        "kind": "manual",
-        "retrieved": null
+        "name": "HUS — 2022",
+        "docs": "https://arviointikertomushus.fi/wp-content/uploads/2023/04/Arviointikertomus-2022.pdf#page=65",
+        "kind": "manual"
       }
     }
   ],
@@ -1025,25 +901,25 @@ export const FALLBACK: Dataset = {
     {
       "id": "33",
       "label": "Sosiaali- ja terveysministeriö",
-      "amount": 30000000000,
-      "note": "sis. hyvinvointialueiden rahoituksen",
+      "amount": 14885410000,
+      "note": "",
       "status": "kasin",
       "label_en": "Ministry of Social Affairs and Health",
-      "note_en": "incl. funding for the wellbeing services counties"
+      "note_en": ""
     },
     {
       "id": "28",
       "label": "Valtiovarainministeriö",
-      "amount": 22500000000,
-      "note": "sis. kuntien valtionosuudet ja EU-maksut",
+      "amount": 41851973000,
+      "note": "sis. hyvinvointialueiden rahoituksen",
       "status": "kasin",
       "label_en": "Ministry of Finance",
-      "note_en": "incl. central government transfers to municipalities and EU payments"
+      "note_en": "incl. funding for the wellbeing services counties"
     },
     {
       "id": "29",
       "label": "Opetus- ja kulttuuriministeriö",
-      "amount": 8200000000,
+      "amount": 8997052000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of Education and Culture",
@@ -1052,7 +928,7 @@ export const FALLBACK: Dataset = {
     {
       "id": "27",
       "label": "Puolustusministeriö",
-      "amount": 6400000000,
+      "amount": 6397905000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of Defence",
@@ -1061,7 +937,7 @@ export const FALLBACK: Dataset = {
     {
       "id": "32",
       "label": "Työ- ja elinkeinoministeriö",
-      "amount": 3600000000,
+      "amount": 3549041000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of Economic Affairs and Employment",
@@ -1070,7 +946,7 @@ export const FALLBACK: Dataset = {
     {
       "id": "31",
       "label": "Liikenne- ja viestintäministeriö",
-      "amount": 3500000000,
+      "amount": 3936129000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of Transport and Communications",
@@ -1079,7 +955,7 @@ export const FALLBACK: Dataset = {
     {
       "id": "36",
       "label": "Valtionvelan korot",
-      "amount": 3500000000,
+      "amount": 3246066000,
       "note": "",
       "status": "kasin",
       "label_en": "Interest on central government debt",
@@ -1088,7 +964,7 @@ export const FALLBACK: Dataset = {
     {
       "id": "30",
       "label": "Maa- ja metsätalousministeriö",
-      "amount": 2700000000,
+      "amount": 2557403000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of Agriculture and Forestry",
@@ -1097,7 +973,7 @@ export const FALLBACK: Dataset = {
     {
       "id": "26",
       "label": "Sisäministeriö",
-      "amount": 1900000000,
+      "amount": 2094342000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of the Interior",
@@ -1106,7 +982,7 @@ export const FALLBACK: Dataset = {
     {
       "id": "24",
       "label": "Ulkoministeriö",
-      "amount": 1400000000,
+      "amount": 1151253000,
       "note": "sis. kehitysyhteistyön",
       "status": "kasin",
       "label_en": "Ministry for Foreign Affairs",
@@ -1115,7 +991,7 @@ export const FALLBACK: Dataset = {
     {
       "id": "25",
       "label": "Oikeusministeriö",
-      "amount": 1100000000,
+      "amount": 1243011000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of Justice",
@@ -1124,7 +1000,7 @@ export const FALLBACK: Dataset = {
     {
       "id": "muu",
       "label": "Muut pääluokat",
-      "amount": 6500000000,
+      "amount": 920256000,
       "note": "",
       "status": "kasin",
       "label_en": "Other main classes",
@@ -1136,137 +1012,121 @@ export const FALLBACK: Dataset = {
       "id": "ruoka",
       "label": "viikon ruokaostosta",
       "cost": 150,
-      "note": "perhe, viikko",
+      "note": "oletus: perhe, viikko",
       "status": "arvio",
       "source": {
-        "name": "Oma laskelma julkisista tilastoista",
+        "name": "Paljonkose — esimerkkihinta",
         "api": null,
         "docs": null,
         "licence": "suuruusluokka-arvio",
-        "kind": "estimate",
-        "retrieved": null
+        "kind": "estimate"
       },
       "label_en": "weekly grocery shops",
-      "note_en": "family, one week"
+      "note_en": "assumption: one family, one week"
     },
     {
       "id": "lapsi",
       "label": "lapsilisää vuodeksi",
-      "cost": 1500,
-      "note": "yksi lapsi",
-      "status": "arvio",
+      "cost": 1138.56,
+      "note": "ensimmäinen lapsi, vähintään 3 vuotta, 12 × 94,88 €, ei korotuksia",
+      "status": "kasin",
       "source": {
-        "name": "Oma laskelma julkisista tilastoista",
-        "api": null,
-        "docs": null,
-        "licence": "suuruusluokka-arvio",
-        "kind": "estimate",
-        "retrieved": null
+        "name": "Kela — 2026",
+        "docs": "https://www.kela.fi/documents/d/guest/etuuksien-euromaaria-ja-tulorajoja-1-1-2026-pdf#page=1",
+        "kind": "manual"
       },
       "label_en": "years of child benefit",
-      "note_en": "one child"
+      "note_en": "first child aged 3 or older, 12 × €94.88 without supplements"
     },
     {
       "id": "palkka",
       "label": "kuukauden palkkaa",
       "cost": 3615,
-      "note": "mediaaniansio, brutto",
-      "status": "rajapinta",
+      "note": "kokoaikaisten mediaanikokonaisansio 2024, brutto",
+      "status": "kasin",
       "source": {
-        "name": "Tilastokeskus — StatFin (PxWeb API)",
-        "api": "https://pxdata.stat.fi/PxWeb/api/v1/fi/StatFin",
-        "docs": "https://stat.fi/fi/palvelut/tilastodatapalvelut/avoin-data-ja-rajapinnat/tietokantojen-rajapintakaytto",
-        "licence": "CC BY 4.0",
-        "kind": "api",
-        "retrieved": "2026-09-19T21:37:34.509Z"
+        "name": "Tilastokeskus — 2024",
+        "docs": "https://stat.fi/fi/julkaisu/cmfzekguk478y07uqsyc5xfpt",
+        "kind": "manual"
       },
       "label_en": "months of salary",
-      "note_en": "median earnings, gross"
+      "note_en": "median gross total monthly earnings, full-time employees, 2024"
     },
     {
       "id": "opp",
       "label": "oppilasvuotta peruskoulussa",
-      "cost": 10000,
-      "note": "per oppilas",
-      "status": "arvio",
+      "cost": 11650,
+      "note": "perusopetus, keskimäärin oppilasta kohti 2024",
+      "status": "kasin",
       "source": {
-        "name": "Oma laskelma julkisista tilastoista",
-        "api": null,
-        "docs": null,
-        "licence": "suuruusluokka-arvio",
-        "kind": "estimate",
-        "retrieved": null
+        "name": "Opetushallitus — 2024",
+        "docs": "https://www.oph.fi/fi/uutiset/2025/koulutuksen-kustannukset-kasvoivat-edellisvuosia-vahemman-vuonna-2024",
+        "kind": "manual"
       },
       "label_en": "pupil-years of basic education",
-      "note_en": "per pupil"
+      "note_en": "2024 average per pupil in basic education"
     },
     {
       "id": "hoit",
       "label": "hoitajan vuosipalkkaa",
       "cost": 48000,
-      "note": "palkka + työnantajakulut",
+      "note": "oletus: palkka ja työnantajakulut",
       "status": "arvio",
       "source": {
-        "name": "Oma laskelma julkisista tilastoista",
+        "name": "Paljonkose — esimerkkihinta",
         "api": null,
         "docs": null,
         "licence": "suuruusluokka-arvio",
-        "kind": "estimate",
-        "retrieved": null
+        "kind": "estimate"
       },
       "label_en": "nurses' annual salaries",
-      "note_en": "salary plus employer costs"
+      "note_en": "assumption: salary and employer costs"
     },
     {
       "id": "tie",
       "label": "kilometriä tienkorjausta",
       "cost": 400000,
-      "note": "päällystetty tie",
+      "note": "oletus: päällystetty tie",
       "status": "arvio",
       "source": {
-        "name": "Oma laskelma julkisista tilastoista",
+        "name": "Paljonkose — esimerkkihinta",
         "api": null,
         "docs": null,
         "licence": "suuruusluokka-arvio",
-        "kind": "estimate",
-        "retrieved": null
+        "kind": "estimate"
       },
       "label_en": "kilometres of road repair",
-      "note_en": "paved road"
+      "note_en": "assumption: paved road"
     },
     {
       "id": "pk",
       "label": "uutta päiväkotia",
       "cost": 6000000,
-      "note": "n. 100 paikkaa",
+      "note": "oletus: noin 100 paikkaa",
       "status": "arvio",
       "source": {
-        "name": "Oma laskelma julkisista tilastoista",
+        "name": "Paljonkose — esimerkkihinta",
         "api": null,
         "docs": null,
         "licence": "suuruusluokka-arvio",
-        "kind": "estimate",
-        "retrieved": null
+        "kind": "estimate"
       },
       "label_en": "new daycare centres",
-      "note_en": "approx. 100 places"
+      "note_en": "assumption: about 100 places"
     },
     {
       "id": "oodi",
       "label": "Oodia",
       "cost": 98000000,
-      "note": "toteutunut rakennuskustannus",
-      "status": "arvio",
+      "note": "kokonaiskustannus",
+      "status": "kasin",
       "source": {
-        "name": "Oma laskelma julkisista tilastoista",
-        "api": null,
-        "docs": null,
-        "licence": "suuruusluokka-arvio",
-        "kind": "estimate",
-        "retrieved": null
+        "name": "Oodi",
+        "docs": "https://oodihelsinki.fi/mika-oodi/usein-kysyttya/",
+        "kind": "manual"
       },
       "label_en": "Oodi libraries",
-      "note_en": "actual construction cost"
+      "note_en": "total project cost"
     }
   ]
 } as unknown as Dataset;

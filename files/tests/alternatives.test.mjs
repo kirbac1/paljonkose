@@ -250,3 +250,16 @@ describe("the package pages", () => {
     expect(html).toContain("Paketteja ei ole vielä julkaistu");
   });
 });
+
+it("reconciles published package costs with the price basis", () => {
+  const doc = read("alternatives.json");
+  const data = read("data.json");
+  expect(validate(doc, data)).toEqual([]);
+  const costs = id => doc.plans.find(p => p.id.startsWith(id)).lines.map(l => l.amount);
+  expect(costs("oulu-")).toEqual([2400 * 3615, 900 * 3615]);
+  const bridge = Math.round(396e6 / 905);
+  expect(costs("valtio-vaylat")).toEqual([640e6, Math.floor(160e6 / bridge) * bridge]);
+  expect(costs("valtio-hoito")).toEqual([16258*1007,10374*5935,12103*1519]);
+  doc.plans.find(p => p.id.startsWith("oulu-")).lines[0].amount -= 1;
+  expect(validate(doc, data).join()).toMatch(/but amount is/);
+});

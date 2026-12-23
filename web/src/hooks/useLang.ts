@@ -24,8 +24,8 @@ export function useLang(): [Lang, () => void] {
       const next: Lang = prev === "en" ? "fi" : "en";
       try {
         const u = new URL(window.location.href);
-        if (next === "en") u.searchParams.set("lang", "en");
-        else u.searchParams.delete("lang");
+        u.searchParams.delete("lang");
+        u.pathname = (next === "en" ? "/en" : "") + u.pathname.replace(/^\/en(?=\/)/, "");
         window.history.replaceState(null, "", u);
       } catch {
         // updating the address is cosmetic — switching languages still works without it
