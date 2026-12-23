@@ -45,8 +45,7 @@ const lahdeLinkit = (id, tr) => {
   const l = lahteet(id);
   const a = x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nimi)}</a>`;
   if (!l) return "";
-  return l.lahde ? a(l.lahde)
-    : `${esc(tr.colEstimate)}: ${a(l.arvio)} · ${esc(tr.colActual)}: ${a(l.toteutunut)}`;
+  return `${esc(tr.colEstimate)}: ${a(l.arvio)} · ${esc(tr.colActual)}: ${a(l.toteutunut)}`;
 };
 
 /** State money, whether already in the budget or only planned ("tuleva"). */
@@ -60,7 +59,6 @@ const ASUKAS = {
   tampere:  "jokaista tamperelaista",
   turku:    "jokaista turkulaista",
   oulu:     "jokaista oululaista",
-  tuleva: "jokaista suomalaista",
   uusimaa: "jokaista uusimaalaista"
 };
 
@@ -335,6 +333,7 @@ ${altPath ? `<link rel="alternate" hreflang="${lang === "en" ? "fi" : "en"}" hre
  table{width:100%;border-collapse:collapse;font-size:15px}
  .card{overflow-wrap:anywhere}
  .card input{min-width:0}
+ @media(min-width:701px){:is(.projects,.purchase) :is(th,.num){white-space:nowrap}}
  @media(max-width:700px){
    .purchase td.basis{text-align:left}
    .card .num{overflow-wrap:normal}
@@ -493,7 +492,7 @@ ${k.rivit.map(r => `<tr>
 <p class="note"><strong>${esc(tr.receiptSources)}</strong> ${[
   ["https://valtioneuvosto.fi/-/10623/valtion-talousarvioesitys-vuoden-2026-veromuutokset-kootusti", tr.srcScale],
   ["https://www.edilex.fi/he/20250098", tr.srcDeductions],
-  ["https://budjetti.vm.fi/indox/sisalto.jsp?year=2026&lang=fi&maindoc=%2F2026%2Faky%2Faky.xml&opennode=0%3A1%3A5%3A", tr.srcBudget]
+  [data.items?.find(i => i.id === "koko")?.source?.docs || "https://budjetti.vm.fi", tr.srcBudget]
 ].map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p>
 <p class="note"><strong>${esc(tr.caveatTitle)}</strong> ${esc(tr.receiptCaveat(k.kuntavero.toLocaleString(tr.locale)))}</p>`
 : ""}`;
@@ -749,14 +748,14 @@ export function methodHtml(data,{site,lang=DEFAULT_LANG}) {
     ["Price labels","Published figures come from the linked documents. Grocery shopping, nurse employment costs, road repairs and daycare centres use illustrative prices. Editing a price changes the comparison only."],
     ["Local and household examples","Per-resident amounts use the population of the indicated area. The municipality tool divides the whole amount by the selected town’s 2025 population. A household equivalent is your monthly budget multiplied by the amount divided by the original 2026 state budget. Neither figure is a personal tax bill."],
     ["Budgets and estimates","We compare original state budgets in nominal euros. Project figures include later estimates as well as completed costs. Changes in scope and inflation can affect the difference. The scenario multiplier is the median of six public project ratios, excluding Olkiluoto 3."],
-    ["Tax receipt","The 2026 estimate includes standard deductions and the earned income credit. The assumed municipality rate is 7.57%. Employee insurance is estimated separately. Allocation uses original 2026 appropriations."],
+    ["Tax receipt","The 2026 estimate includes the deductions made automatically for wage earners and the average municipal rate of 7.57%. Church tax, the child increase and deductions you claim yourself are left out. Employee insurance is estimated separately. Allocation uses original 2026 appropriations."],
     ["Sharing","A shared link includes the selected amount or spending item, measure and any edited price. Anyone with the link can see these. Household and municipality settings stay on your device. Error reports open GitHub. Avoid posting private information."]
   ]:[
     ["Laskuri","Jaamme summan yksikköhinnalla sentteinä. Näytämme kokonaiset yksiköt ja laskelman yhteydessä yli jäävän summan. Jos raha ei riitä yhteen yksikköön, näytämme osuuden."],
     ["Hinnat","Julkaistut luvut ovat linkitetyistä lähteistä. Ruokaostosten, hoitajan työllistämisen, tienkorjauksen ja päiväkodin hinnat ovat esimerkkejä. Voit muuttaa hintaa omassa laskelmassasi."],
     ["Kunta ja kotitalous","Asukaskohtainen summa perustuu valitun alueen väkilukuun. Kuntavertailussa koko summa jaetaan valitsemasi kunnan vuoden 2025 väkiluvulla. Kotitalousvertailussa kuukausibudjetti kerrotaan summan osuudella valtion vuoden 2026 talousarviosta. Luvut eivät kuvaa omaa verolaskuasi."],
     ["Budjetit ja arviot","Vertaamme varsinaisia talousarvioita ilman inflaatiokorjausta. Hankevertailussa on sekä päivitettyjä arvioita että toteumia. Laajuus ja hintataso voivat muuttua. Esimerkkikerroin on kuuden julkisen hankkeen kustannussuhteen mediaani ilman Olkiluoto 3:a."],
-    ["Verokuitti","Vuoden 2026 arvio huomioi tavanomaiset vähennykset ja työtulovähennyksen. Kunnallisveron oletus on 7,57 %. Työntekijän vakuutusmaksut arvioidaan erikseen. Jako perustuu vuoden 2026 varsinaisen talousarvion määrärahoihin."],
+    ["Verokuitti","Vuoden 2026 arviossa ovat mukana palkansaajan automaattiset vähennykset ja keskimääräinen 7,57 %:n kunnallisvero. Kirkollisvero, lapsikorotus ja itse haettavat vähennykset puuttuvat. Työntekijän vakuutusmaksut arvioidaan erikseen. Jako perustuu vuoden 2026 varsinaisen talousarvion määrärahoihin."],
     ["Jakaminen","Linkistä näkyvät summa tai menoerä, mittari ja muokattu hinta. Jokainen linkin saanut voi nähdä tiedot. Kotitalouden budjetti ja kuntavalinta jäävät laitteellesi. Virheilmoitus avaa GitHubin. Älä julkaise henkilötietoja."]
   ];
   const rows=list=>list.map(x=>`<li><strong>${esc(L(x,lang))}</strong> · ${fmtL(x.amount??x.cost,lang)} €<br>${esc(N(x,lang))} · ${sourceLink(x.source)}</li>`).join("");

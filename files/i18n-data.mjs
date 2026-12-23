@@ -11,7 +11,7 @@
  */
 
 export const ITEMS_EN = {
-  pma:            ["Ukraine: military aid", "approximate cumulative support since February 2022"],
+  pma:            ["Ukraine: military aid", "cumulative 2022–12/2026, 36 packages"],
   hum:            ["Ukraine: civilian aid", "development and humanitarian aid, including reception costs"],
   f35:            ["fighter jets", "original 2026 appropriation, 27.10.19"],
   pmh:            ["defence procurement", "original 2026 appropriation, 27.10.18"],
@@ -27,10 +27,10 @@ export const ITEMS_EN = {
   stea27:         ["STEA grant reduction, 2026–2027", "proposed €190m, down €84m from the original 2026 appropriation"],
   koto27:         ["cut: integration services", "rounded 2027 estimate from the budget session"],
 
-  "hki-budjetti":    ["Helsinki city budget", "operating expenditure, 2026 budget (municipal services excluding health, social and rescue services)"],
-  "hki-lansimetro":  ["West Metro, phase 1", "final cost compared with the original €714m plan before indexation"],
-  "hki-kruunusillat":["Crown Bridges", "2021 phase 1 tram infrastructure ceiling, increased by €59m"],
-  "hki-jokeri":      ["Jokeri Light Rail", "tram infrastructure estimate compared with the 2015 project plan"],
+  "hki-budjetti":    ["Helsinki city budget", "operating expenditure, 2026 budget; excludes health, social and rescue services (€3.29bn), which the state mostly funds"],
+  "hki-lansimetro":  ["West Metro, phase 1", "joint project of Espoo and Helsinki; final cost against the 2008 estimate of €714m, not indexed"],
+  "hki-kruunusillat":["Crown Bridges", "tram link to Laajasalo including related projects; the package presented to the council in 2016 was €430m, almost €800m is a 2021 estimate — no final cost has been published"],
+  "hki-jokeri":      ["Jokeri Light Rail", "tram infrastructure without the depot; the estimate approved by the councils in 2016 was €275m, the raised budget €386m; the actual €382m will be finalised in 2028"],
   "hki-stadion":     ["Olympic Stadium renovation", "estimate at audit completion compared with 2012 estimate"],
   "hki-oodi":        ["Oodi", "total project cost"],
 
@@ -38,11 +38,11 @@ export const ITEMS_EN = {
   "tre-ratikka":   ["Tram, part 1", "gross investment, phase 1"],
   "tre-ratikka2":  ["Tram, part 2", "gross investment, phase 2"],
   "tre-vaunut":    ["Tram vehicles", "rolling stock, phase 1"],
-  "tre-tunneli":   ["Rantatunneli (before bonuses)", "2017 pre-bonus forecast against the adjusted target"],
-  "tre-areena":    ["Deck and Arena", "2019 estimate for the entire development, includes private investment"],
+  "tre-tunneli":   ["Rantatunneli", "original target cost €180m, raised to €196m after scope changes; the forecast €192m before bonuses came in under the raised target"],
+  "tre-areena":    ["Deck and Arena, the city's share", "the city's share: deck €34.4m and a loan to the arena €26m; the whole project is worth over €550m, mostly private money"],
 
-  "tku-budjetti":  ["Turku city budget", "operating expenditure, 2026 budget"],
-  "tku-ratikka":   ["Turku tram", "2026 project estimate excluding rolling stock"],
+  "tku-budjetti":  ["Turku city budget", "operating expenditure, 2026 budget approved by the council"],
+  "tku-ratikka":   ["Turku tram", "2026 estimate excluding vehicles, port–Varissuo; the city's share would be about €338m. The council voted to build it on 18 May 2026"],
   "oul-budjetti":  ["Oulu city budget", "operating expenditure, 2026 budget"],
 
   apotti: ["Apotti", "2021 forecast for the project and ongoing services across all owners"],
@@ -60,7 +60,7 @@ export const ITEMS_EN = {
   "hki-kruunusillat-ylitys": ["Crown Bridges: overrun"],
   "hki-jokeri-ylitys":       ["Jokeri Light Rail: overrun"],
   "hki-stadion-ylitys":      ["Olympic Stadium renovation: overrun"],
-  "tre-tunneli-ylitys":      ["Rantatunneli: under budget"]
+  "tre-tunneli-ylitys":      ["Rantatunneli: overrun"]
 };
 
 export const UNITS_EN = {

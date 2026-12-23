@@ -181,7 +181,7 @@ describe("empty news list", () => {
     const d = JSON.parse(fs.readFileSync(new URL("../data.json", import.meta.url), "utf8"));
     for (const i of d.items) expect(`${i.note} ${i.note_en}`, i.id).not.toMatch(/TARKISTA|VERIFY/);
     for (const k of ["hki", "tre", "tku", "oul"]) {
-      const url = lahteet(`${k}-budjetti`).lahde.url;
+      const url = esc(d.items.find(i => i.id === `${k}-budjetti`).source.docs);
       expect(pageHtml(combo(d, `${k}-budjetti`, "pk"), d, { site: "https://x.fi" })).toContain(url);
     }
   });
@@ -223,6 +223,6 @@ describe("2026 statutory values and live comparisons", () => {
         }
       }
     }
-    expect(data.ylityshistoria.mediaani).toBeCloseTo((386/275 + 625.6/396.1)/2, 12);
+    expect(data.ylityshistoria.mediaani).toBeCloseTo((1171/714 + 625.6/396.1)/2, 12);
   });
 });
