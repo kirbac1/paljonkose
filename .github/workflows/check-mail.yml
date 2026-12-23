@@ -37,14 +37,15 @@ jobs:
           const e = process.env
           if(e.SMTP_HOST!=='smtp-relay.brevo.com'||!e.SMTP_PASS.startsWith('xkeysib-')) process.exit(1)
           const email = e.MAIL_FROM.match(/<([^>]+)>/)?.[1] || e.MAIL_FROM
-          for (const path of ['senders','smtp/email']) {
+          for (const path of ['senders','senders/domains','smtp/email']) {
             const res = await fetch('https://api.brevo.com/v3/'+path, {
               redirect:'error', signal:AbortSignal.timeout(12000),
               headers:{'api-key':e.SMTP_PASS,'content-type':'application/json'},
-              ...(path==='senders'?{}:{method:'POST',body:JSON.stringify({sender:{email},to:[{email:'test@example.com'}],subject:'Test',textContent:'Test',headers:{'X-Sib-Sandbox':'drop'}})})
+              ...(path!=='smtp/email'?{}:{method:'POST',body:JSON.stringify({sender:{email},to:[{email:'test@example.com'}],subject:'Test',textContent:'Test',headers:{'X-Sib-Sandbox':'drop'}})})
             })
             const data = await res.json()
-            console.log(path,res.status, path==='senders' ? !!data.senders?.some(s=>s.email===email&&s.active) : !!data.messageId)
+            const domain=email.split('@').pop()
+            console.log(path,res.status,'same domain sender',!!data.senders?.some(s=>s.email.endsWith('@'+domain)&&s.active),'exact active',!!data.senders?.some(s=>s.email===email&&s.active),'domain authenticated',!!data.domains?.some(d=>d.domain_name===domain&&d.authenticated),'message',!!data.messageId)
             if(!res.ok) process.exitCode=1
           }
           JS
