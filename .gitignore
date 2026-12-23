@@ -31,6 +31,7 @@ deploy_key.pub
 
 # Local editor/agent config -- not part of the project.
 /.claude
+/.codex
 
 # purchase-invoice downloads -- ~320 MB per year, re-fetched by fetch-hankinnat.mjs
 files/.hankinnat-cache/
