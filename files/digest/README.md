@@ -8,7 +8,7 @@
 | `/suomi/` | the economy since 2005, from Eurostat, refreshed once a day by itself |
 | `/tilastot/` | the database at a glance |
 | `/tilaa/`, `/tietosuoja/` | sign-up and privacy notice |
-| `/hallinta/` | the editor: check, edit, publish. Sign in on the page with `ADMIN_PASSWORD`; the session lasts 8 hours |
+| `/hallinta/` | the editor: check, edit, publish. Sign in with a user name, `ADMIN_PASSWORD` and a one-time code; the session lasts 8 hours |
 
 Nothing is published without the editor pressing **Julkaise**.
 
@@ -77,6 +77,10 @@ Leave out private persons: purchase data can contain sole traders' names.
 `feeds.json`. Yle's terms allow linking but not copying or modifying, so its items are tips for the editor only (`vainVinkki`).
 
 ## Custom newsletters
+
+### Signing in
+
+The first sign-in with `ADMIN_PASSWORD` opens a setup page: scan the QR code with an authenticator app and pick a user name. After that every sign-in needs all three. Lost the phone, or suspect the password? Change `ADMIN_PASSWORD` in `files/.env` and restart: every session ends and the setup starts again.
 
 In /hallinta/uutiskirjeet/ save a draft with a topic and area, check the two previews and send a test to your own address. The preview and test omit subscriber links. Each edit saves a new copy. Review the recipient count and tick the confirmation box before sending now or scheduling in Helsinki time. The queue snapshots confirmed readers and checks their preferences again before sending. Cancellation stops pending recipients only.
 

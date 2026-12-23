@@ -15,6 +15,8 @@ import { lahteet } from "../lahteet.mjs";
 
 const SKEEMA = `
 CREATE TABLE IF NOT EXISTS admin_sessions (id TEXT PRIMARY KEY, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS admin_account (
+ id INTEGER PRIMARY KEY CHECK (id=1), username TEXT NOT NULL, secret TEXT NOT NULL, last_step INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS daily_mail (
  reader INTEGER PRIMARY KEY REFERENCES tilaajat(id) ON DELETE CASCADE, day TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS letters (

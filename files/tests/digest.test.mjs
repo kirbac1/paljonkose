@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { totp, stepOf, base32, fromBase32 } from "../digest/signin.mjs";
 import express from "express";
 import fs from "node:fs";
 import { eurot, vertaa, vertailut, pisinLaina, luonnosViat, slug } from "../digest/text.mjs";
@@ -170,7 +171,7 @@ describe("daily letter", () => {
 
 describe("pages over HTTP", () => {
   let db, srv, osoite, posti; const vanha = { ...process.env };
-  const SALA = "oikea-salasana-1", auth = { authorization: "Basic " + Buffer.from(`u:${SALA}`).toString("base64") };
+  const SALA = "oikea-salasana-1", OMA = { "sec-fetch-site": "same-origin" };
   beforeEach(async () => {
     Object.assign(process.env, { SMTP_HOST: "h", MAIL_FROM: "a@s.fi", CONTACT_EMAIL: "yhteys@s.fi", ADMIN_PASSWORD: SALA });
     db = await avaa(":memory:"); alusta(db, data, siemen); posti = [];
@@ -182,6 +183,16 @@ describe("pages over HTTP", () => {
   afterEach(() => { srv.closeAllConnections(); srv.close(); db.sulje(); process.env = { ...vanha }; });
   const hae = (p, o) => fetch(osoite + p, o);
   const laheta = (p, b, h = {}) => hae(p, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", ...h }, body: new URLSearchParams(b) });
+
+  const keksi = r => r.headers.getSetCookie().map(c => c.split(";")[0]).filter(c => !c.endsWith("=")).join("; ");
+  const laita = (p, b, h) => hae(p, { method: "POST", redirect: "manual", headers: { "content-type": "application/x-www-form-urlencoded", ...OMA, ...h }, body: new URLSearchParams(b) });
+  /** Goes through the setup page as the editor would. Returns the session and the key in the QR code. */
+  const kayttoonotto = async () => {
+    const alku = { cookie: keksi(await laita("/hallinta/kirjaudu/", { password: SALA })) };
+    const avain = fromBase32((await (await hae("/hallinta/kayttoonotto/", { headers: alku })).text()).match(/<code>([^<]+)/)[1].replaceAll(" ", ""));
+    const r = await laita("/hallinta/kayttoonotto/", { username: "Ugur", code: totp(avain, stepOf(Date.now())) }, alku);
+    return { avain, alku, auth: { cookie: keksi(r) } };
+  };
 
   it("hides a story, its images and its vote until it is published", async () => {
     for (const p of ["/uutiset/tampereen-joulutori/", "/uutiset/tampereen-joulutori/og.png", "/api/aani/tampereen-joulutori"]) expect((await hae(p)).status).toBe(404);
@@ -260,15 +271,55 @@ describe("pages over HTTP", () => {
   });
   it("protects the editor's pages", async () => {
     expect(await (await hae("/hallinta/")).text()).toContain("Kirjaudu sisään");
-    expect((await hae("/hallinta/", { headers: { authorization: "Basic " + btoa("u:vaara") } })).status).toBe(401);
-    expect((await hae("/hallinta/", { headers: auth })).status).toBe(200);
+    const { auth } = await kayttoonotto();
+    expect(await (await hae("/hallinta/", { headers: auth })).text()).toContain("Kirjaudu ulos");
     expect((await laheta("/hallinta/juttu/tampereen-joulutori/", { toiminto: "hylkaa" }, { ...auth, origin: "https://paha.fi" })).status).toBe(403);
     expect(db.juttu("tampereen-joulutori").tila).toBe("ehdotus");
     delete process.env.ADMIN_PASSWORD;
     expect((await hae("/hallinta/", { headers: auth })).status).toBe(404);
   });
+  it("needs the user name, the password and a fresh code", async () => {
+    const { avain } = await kayttoonotto(), nyt = stepOf(Date.now());
+    const oikein = { username: "ugur", password: SALA, code: totp(avain, nyt + 1) };
+    const kirjaudu = async b => (await laita("/hallinta/kirjaudu/", { ...oikein, ...b })).status;
+    const viestit = [];
+    for (const b of [{ username: "joku" }, { password: "vaara" }, { code: "000000" }, { code: "" }, { code: totp(avain, nyt - 5) }, { code: totp(avain, nyt) }]) {
+      const r = await laita("/hallinta/kirjaudu/", { ...oikein, ...b });
+      expect(r.status, JSON.stringify(b)).toBe(401); viestit.push((await r.text()).match(/role="alert">([^<]+)/)[1]);
+    }
+    expect(new Set(viestit).size).toBe(1);          // the answer does not say which one was wrong
+    expect(await kirjaudu({})).toBe(303);
+    expect(await kirjaudu({})).toBe(401);            // the same code does not work twice
+  });
+  it("has no way around the code", async () => {
+    const salasanalla = { authorization: "Basic " + btoa(`u:${SALA}`) };
+    expect(await (await hae("/hallinta/", { headers: salasanalla })).text()).not.toContain("Kirjaudu ulos");
+    const { alku } = await kayttoonotto();
+    expect(await (await hae("/hallinta/", { headers: salasanalla })).text()).not.toContain("Kirjaudu ulos");
+    expect((await laita("/hallinta/uusi/", {}, salasanalla)).status).toBe(401);
+    for (const h of [alku, {}]) expect((await hae("/hallinta/kayttoonotto/", { headers: h, redirect: "manual" })).status).toBe(303);
+    expect((await laita("/hallinta/kayttoonotto/", { username: "toinen", code: "1" }, alku)).headers.get("location")).toBe("/hallinta/");
+  });
+  it("does not open the setup without the password, or with a forged pass", async () => {
+    expect((await laita("/hallinta/kirjaudu/", { password: "vaara" })).status).toBe(401);
+    const vaara = { cookie: `__Host-hallinta-alku=${Date.now() + 9e5}.aa.bb` };
+    expect((await hae("/hallinta/kayttoonotto/", { headers: vaara, redirect: "manual" })).status).toBe(303);
+  });
+  it("starts over when the password changes, and stores no readable key", async () => {
+    const { avain, auth } = await kayttoonotto();
+    const rivi = JSON.stringify(db.raw.prepare("SELECT * FROM admin_account").get());
+    expect(rivi).not.toContain(base32(avain)); expect(rivi).not.toContain(avain.toString("base64"));
+    process.env.ADMIN_PASSWORD = "aivan-uusi-salasana";
+    const h = await (await hae("/hallinta/", { headers: auth })).text();
+    expect(h).toContain("ensimmäisellä kerralla"); expect(h).not.toContain("Kirjaudu ulos");
+  });
+  it("counts codes as RFC 6238 does", () => {
+    const k = Buffer.from("12345678901234567890");
+    for (const [s, koodi] of [[59, "287082"], [1111111109, "081804"], [1234567890, "005924"], [20000000000, "353130"]]) expect(totp(k, stepOf(s * 1000))).toBe(koodi);
+    expect(fromBase32(base32(k))).toEqual(k);
+  });
   it("publishes from the editor and remembers the amount in the database", async () => {
-    const h = { ...auth, origin: osoite }, n = db.menojaYhteensa();
+    const h = { ...(await kayttoonotto()).auth, origin: osoite }, n = db.menojaYhteensa();
     const j = { otsikko: "Uusi puisto", tiivistelma: "Maksoi paljon.", summa: "2 500 000", aihe: "raha", alue: "turku", lahde_nimi: "Turku", lahde_url: "https://turku.fi/x", muualla: "Oulu; 1 000 000; https://ouka.fi/y" };
     await laheta("/hallinta/uusi/", j, h);
     const id = db.ehdotukset().find(x => x.otsikko === "Uusi puisto").id;

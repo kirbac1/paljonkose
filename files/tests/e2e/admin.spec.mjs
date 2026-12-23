@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import express from "express";
 import { avaa } from "../../digest/db.mjs";
 import { lisaaReitit } from "../../digest/routes.mjs";
+import { totp, stepOf, fromBase32 } from "../../digest/signin.mjs";
 import { monitor } from "../../digest/observe.mjs";
 
 for(const width of [360,1280]) test("newsletter and observatory "+width,async({browser})=>{
@@ -25,10 +26,18 @@ for(const width of [360,1280]) test("newsletter and observatory "+width,async({b
     await page.goto("/hallinta/");
     await fits();
     await page.getByLabel("Salasana").fill("wrong");
-    await button("Kirjaudu sisään").click();
+    await button("Jatka").click();
     await expect(page.getByRole("alert")).toContainText("Väärä salasana");
     await page.getByLabel("Salasana").fill(password);
-    await button("Kirjaudu sisään").click();
+    await button("Jatka").click();
+    await expect(page.getByRole("img",{name:"QR-koodi"})).toBeVisible();
+    await fits();
+    await page.getByText("En voi skannata koodia").click();
+    const key=fromBase32((await page.locator("code").textContent()).replaceAll(" ",""));
+    await page.getByLabel("Käyttäjätunnus").fill("editor");
+    await page.getByLabel("Kertakoodi").fill(totp(key,stepOf(Date.now())));
+    await button("Ota käyttöön").click();
+    await expect(button("Kirjaudu ulos")).toBeVisible();
     await fits();
     const draft=page.locator("details",{hasText:"Silta maksoi"});
     await expect(draft.getByLabel("Tiivistelmä")).toBeHidden();
@@ -73,7 +82,12 @@ for(const width of [360,1280]) test("newsletter and observatory "+width,async({b
     await page.goto("/hallinta/");
     await button("Kirjaudu ulos").click();
     await page.goto("/hallinta/uutiskirjeet/");
-    await expect(page.getByLabel("Salasana")).toBeVisible();
+    await fits();
+    await page.getByLabel("Käyttäjätunnus").fill("editor");
+    await page.getByLabel("Salasana").fill(password);
+    await page.getByLabel("Kertakoodi").fill(totp(key,stepOf(Date.now())+1));
+    await button("Kirjaudu sisään").click();
+    await expect(page.locator("h1")).toHaveText("Uutiskirjeet");
   } finally {await page.close();server.close();db.sulje()}
 });
 
