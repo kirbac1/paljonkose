@@ -24,7 +24,7 @@ import path from "node:path";
 import { parseEuros } from "./money.mjs";
 import { readShare, previewHtml, graphic } from "./social.mjs";
 import { Resvg } from "@resvg/resvg-js";
-import { combo, methodHtml, pageHtml, fmt, eur, ylityksetHtml, kuittiHtml, summaHtml,
+import { puuttuuHtml, combo, methodHtml, pageHtml, fmt, eur, ylityksetHtml, kuittiHtml, summaHtml,
          ratkaisutHtml, ratkaisuHtml } from "./render.mjs";
 import { PATHS, LANGS, DEFAULT_LANG } from "./i18n-ui.mjs";
 import { avaa, alusta, datakansio } from "./digest/db.mjs";
@@ -182,6 +182,19 @@ app.use((req, res, next) => {
 });
 
 monitor(app,()=>digest);
+
+/* Baseline security headers. The policy leaves scripts and styles alone,
+   because the pages use inline ones. /hallinta/ sets stricter values. */
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Content-Security-Policy": "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
+  });
+  if (SITE.startsWith("https://")) res.set("Strict-Transport-Security", "max-age=15552000");
+  next();
+});
 
 /** Slug: {item}-{unit} or {item}-{unit}-{own price}.
  *  The ids can themselves contain a hyphen (tre-ratikka), so instead of
@@ -421,6 +434,10 @@ app.get(["/","/en/"],async(req,res,next)=>{
       .replace(/<title>.*?<\/title>/,"<title>"+title+"</title>")
       .replace(/<meta property="og:(title|description|image|url)"[^>]*>\s*/g,"")
       .replace(/<meta name="description"[^>]*>/,`<meta name="description" content="${desc}">
+<link rel="canonical" href="${SITE}${en?"/en/":"/"}">
+<link rel="alternate" hreflang="fi" href="${SITE}/">
+<link rel="alternate" hreflang="en" href="${SITE}/en/">
+<link rel="alternate" hreflang="x-default" href="${SITE}/">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
 <meta property="og:image" content="${SITE}${en?"/en":""}/og-default.png">
@@ -429,6 +446,13 @@ app.get(["/","/en/"],async(req,res,next)=>{
 });
 
 app.use(express.static(P("public"), { extensions: ["html"], maxAge: "1h" }));
+
+app.use((req, res) => {
+  res.status(404);
+  if (req.path.startsWith("/api/")) return res.json({ ok: false });
+  if (!["GET", "HEAD"].includes(req.method) || /\.[a-z0-9]{2,5}$/i.test(req.path)) return res.type("txt").send("404");
+  res.type("html").send(puuttuuHtml({ site: SITE, lang: /^\/en(\/|$)/.test(req.path) ? "en" : "fi" }));
+});
 
 app.listen(PORT, () => {
   console.log(`Running: ${SITE} (port ${PORT})`);

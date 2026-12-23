@@ -172,6 +172,7 @@ ${JSON.stringify({
   .wrap{max-width:560px;margin:0 auto;padding:22px 18px 60px}
   a.back{display:inline-block;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none;background:rgba(23,18,58,.09);border-radius:100px;padding:8px 15px;margin-bottom:20px}
   .card{overflow-wrap:anywhere;background:#fff;border-radius:26px;padding:24px 22px 26px;box-shadow:0 10px 0 rgba(23,18,58,.12)}
+  h1{margin:0;font-size:inherit;font-weight:inherit}h1 span{display:block}
   .amount{font-weight:600;font-size:15px;color:var(--soft);margin:0 0 2px}
   .count{overflow-wrap:anywhere;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-variation-settings:"wdth" 88;font-size:clamp(52px,17vw,86px);line-height:.88;letter-spacing:-.045em;margin:0;color:var(--pop)}
   .what{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(17px,4.8vw,23px);margin:8px 0 0}
@@ -203,9 +204,9 @@ ${JSON.stringify({
   <a class="back" href="${lang==="en"?"":"/en"}/p/${c.slug}/">${esc(tr.otherLangName)}</a>
 
   <div class="card">
-    <p class="amount">${esc(er(c.item.amount))} — ${esc(L(c.item,lang))}</p>
-    <p class="count">${fm(c.count)}</p>
-    <p class="what">${esc(L(c.unit, lang))}</p>
+    <h1><span class="amount">${esc(er(c.item.amount))} — ${esc(L(c.item,lang))}</span>
+    <span class="count">${fm(c.count)}</span>
+    <span class="what">${esc(L(c.unit, lang))}</span></h1>
     ${`<p class="share-line">${esc(tr.yourShare)} ${esc(c.per)}${!kokoMaa(c.item) ? ` (${esc(tr.perPerson(c.asukas.replace("jokaista ", "")))})` : ""}</p>`}
     ${c.kilpailijat && c.kilpailijat.length ? `<p class="rival">
       <strong>${esc(tr.rivalTitle)}</strong>
@@ -298,6 +299,18 @@ export function verokuitti(data, vuosiansio, kuntavero = VERO_2026.kuntavero) {
       euroa: v.valtionvero * pl.amount / kokoBudjetti
     })).sort((a, b) => b.osuus - a.osuus)
   };
+}
+
+/** The page for an address that does not exist. */
+export function puuttuuHtml({ site, lang = DEFAULT_LANG }) {
+  const en = lang === "en", B = base(lang);
+  const linkit = en ? [["/en/", "Calculator"], ["/en/solutions/", "Solutions"], ["/en/overruns/", "Projects"], ["/en/tax-receipt/", "Tax receipt"]]
+    : [["/", "Laskuri"], ["/ratkaisut/", "Ratkaisut"], ["/ylitykset/", "Hankkeet"], ["/kuitti/", "Verokuitti"], ["/uutiset/", "Uutiset"]];
+  return shell({ site, lang, path: `${B}/`, title: en ? "Page not found" : "Sivua ei löydy",
+    desc: en ? "This page does not exist." : "Tätä sivua ei ole.",
+    body: `<h1>${en ? "Page not found" : "Sivua ei löydy"}</h1><div class="card"><p>${en ? "The link may be old or mistyped. Try one of these:" : "Linkki voi olla vanhentunut tai siinä voi olla kirjoitusvirhe. Kokeile näitä:"}</p>
+<ul>${linkit.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join("")}</ul></div>` })
+    .replace(/<link rel="(canonical|alternate)"[^>]*>\n?/g, "").replace("<head>", '<head><meta name="robots" content="noindex">');
 }
 
 /* ── Shared shell for the utility pages ────────────────────────────── */

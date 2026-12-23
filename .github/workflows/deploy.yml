@@ -186,7 +186,16 @@ jobs:
           # success. Passenger needs a moment to restart, hence the retries.
           for i in 1 2 3 4 5; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$HEALTH_URL/healthz" || echo 000)
-            [ "$code" = "200" ] && { echo "✓ $HEALTH_URL/healthz returned 200"; exit 0; }
+            if [ "$code" = "200" ]; then
+              echo "✓ $HEALTH_URL/healthz returned 200"
+              # files/.htaccess keeps the source closed but must let pages through
+              home=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$HEALTH_URL/" || echo 000)
+              src=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$HEALTH_URL/server.mjs" || echo 000)
+              echo "front page $home, server.mjs $src"
+              [ "$home" = "200" ] || { echo "::error::The front page returned $home."; exit 1; }
+              [ "$src" != "200" ] || echo "::warning::server.mjs can be opened from the web."
+              exit 0
+            fi
             echo "attempt $i: got $code, retrying…"
             sleep 6
           done

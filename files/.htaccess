@@ -1,0 +1,10 @@
+# The web server's document root is this folder, so without this rule every
+# source file in it can be opened by address. The app serves its own public
+# files (public/), so nothing that exists here needs to be served directly.
+# .well-known stays open for certificate renewal.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [R=404,L]
+</IfModule>
