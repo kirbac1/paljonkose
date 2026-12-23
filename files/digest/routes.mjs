@@ -7,7 +7,7 @@ import { adminAccess } from "./signin.mjs";
 import { createHash } from "node:crypto";
 import { AIHEET, ALUEET, vainTunnetut } from "./topics.mjs";
 import * as sivut from "./pages.mjs";
-import { postiValmis, postiraja, vahvistusviesti } from "./mail.mjs";
+import { postiValmis, postiraja, vahvistusviesti, uusiTilaaja, hallintaKayttoon } from "./mail.mjs";
 import { vertailut } from "./text.mjs";
 import { RAJAT } from "./malli.mjs";
 import { sarjat, paivitaSarjat } from "./talous.mjs";
@@ -113,6 +113,14 @@ export function lisaaReitit(app, { db, data, site, png, laheta, aja, paivitaTalo
   });
   app.get("/tilastot/", (req, res) => html(res, sivut.tilastotHtml(db.tilastot(), { site, yksikot: yksikot() })));
 
+  /** Mail to the editor. It never delays or fails what the visitor was doing. */
+  const ilmoita = viesti => {
+    if (!auki() || db.postia() >= postiraja()) return;
+    db.kirjaaPosti();
+    Promise.resolve().then(() => laheta({ to: process.env.ADMIN_EMAIL || process.env.CONTACT_EMAIL, ...viesti }))
+      .catch(e => console.warn("ilmoitus ylläpidolle:", e.message));
+  };
+
   /* ── subscription ── */
   const tilausRaja = rajoitin(5, 36e5);
   app.get("/tilaa/", (req, res) => html(res, sivut.tilaaHtml({ site, auki: auki() }), 0));
@@ -150,7 +158,10 @@ export function lisaaReitit(app, { db, data, site, png, laheta, aja, paivitaTalo
     if (!t) return vanhentunut(res);
     if (req.body?.valinnat) db.valitse(avain, vainTunnetut(req.body.aiheet, AIHEET), vainTunnetut(req.body.alueet, ALUEET));
     db.vahvista(avain);
-    if(!t.vahvistettu) observe(db,"mail","confirmed");
+    if(!t.vahvistettu) {
+      observe(db,"mail","confirmed");
+      ilmoita(uusiTilaaja(site, db.tilaaja(avain), db.vahvistetut().length));
+    }
     html(res, sivut.nappiHtml({ site, ...(t.vahvistettu ? { otsikko: "Valinnat tallennettu", teksti: "Ne ovat voimassa seuraavasta kirjeestä alkaen." }
       : { otsikko: "Tilaus on voimassa", teksti: "Ensimmäinen kirje tulee, kun valitsemistasi aiheista on uutta." }) }), 0);
   });
@@ -160,7 +171,7 @@ export function lisaaReitit(app, { db, data, site, png, laheta, aja, paivitaTalo
 
   /* ── editor. Without ADMIN_PASSWORD these pages do not exist. ── */
   const hallinta = (res, viesti, huono, avoin) => html(res, sivut.hallintaHtml({ site, ehdotukset: db.ehdotukset(), vinkit: db.vinkit(), julkaistut: db.julkaistut({ koko: 20 }), viesti, huono, avoin, postiAuki: auki(), agentit: { avain: !!process.env.ANTHROPIC_API_KEY, kulut: db.kulutus(), rajat: RAJAT(), ajo: db.viimeAjo(), posti: db.postia(), postiraja: postiraja() } }), 0);
-  adminAccess(app, db, site, rajoitin(20, 9e5));
+  adminAccess(app, db, site, rajoitin(20, 9e5), () => ilmoita(hallintaKayttoon(site)));
   app.use("/hallinta/uutiskirjeet",express.urlencoded({extended:false,limit:"128kb"}));
   app.use("/hallinta",lomake);
   let running=false;

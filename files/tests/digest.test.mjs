@@ -213,10 +213,40 @@ describe("pages over HTTP", () => {
     const polku = posti[0].text.match(/\/tilaa\/vahvista\/[^/]+\//)[0];
     await hae(polku); expect(db.vahvistetut()).toHaveLength(0);
     await laheta(polku, {}); expect(db.vahvistetut()[0]).toMatchObject({ email: "eka@x.fi", aiheet: ["kyber"] });
-    await laheta("/tilaa/", { email: "eka@x.fi" }); expect(posti).toHaveLength(1);
+    await laheta("/tilaa/", { email: "eka@x.fi" }); expect(posti.filter(m => m.to === "eka@x.fi")).toHaveLength(1);
     const peru = `/peru/${db.vahvistetut()[0].avain}/`;
     await hae(peru); expect(db.vahvistetut()).toHaveLength(1);
     await laheta(peru, {}); expect(db.vahvistetut()).toHaveLength(0);
+  });
+  it("tells the editor about a new reader once, without the address", async () => {
+    await laheta("/tilaa/", { email: "salainen@x.fi" });
+    const polku = posti[0].text.match(/\/tilaa\/vahvista\/[^/]+\//)[0];
+    expect(posti).toHaveLength(1);                       // nothing before the reader confirms
+    await laheta(polku, new URLSearchParams([["valinnat", "1"], ["aiheet", "kyber"]]));
+    await laheta(polku, { valinnat: "1" });              // changing the topics later is not a new reader
+    await vi.waitFor(() => expect(posti).toHaveLength(2));
+    expect(posti[1].to).toBe("yhteys@s.fi");
+    expect(posti[1].text).toContain("Aiheet: Kyberturva"); expect(posti[1].text).toContain("yhteensä: 1");
+    expect(JSON.stringify(posti[1])).not.toContain("salainen");
+    expect(JSON.stringify(posti[1])).not.toContain(polku);
+    expect(db.postia()).toBe(2);                         // counted in the daily limit
+  });
+  it("confirms the reader even when the note cannot be sent", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await laheta("/tilaa/", { email: "a@x.fi" });
+    const polku = posti[0].text.match(/\/tilaa\/vahvista\/[^/]+\//)[0];
+    const fail = vi.spyOn(posti, "push").mockImplementationOnce(() => { throw new Error("x"); });
+    try {
+      expect((await laheta(polku, {})).status).toBe(200);
+      expect(db.vahvistetut()).toHaveLength(1);
+      await vi.waitFor(() => expect(warn).toHaveBeenCalled());
+    } finally { warn.mockRestore(); fail.mockRestore(); }
+  });
+  it("uses ADMIN_EMAIL when set, and warns about a new admin setup", async () => {
+    process.env.ADMIN_EMAIL = "yllapito@s.fi";
+    await kayttoonotto();
+    await vi.waitFor(() => expect(posti).toHaveLength(1));
+    expect(posti[0]).toMatchObject({ to: "yllapito@s.fi", subject: "Hallinnan kirjautuminen otettiin käyttöön" });
   });
   it("asks only for the email first, and for the topics after the link", async () => {
     db.asetaTila("tampereen-joulutori", "julkaistu");

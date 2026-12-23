@@ -120,7 +120,7 @@ function setupPage(key, error, name = "") {
 }
 
 /* ── routes ── */
-export function adminAccess(app, db, site, allowAttempt) {
+export function adminAccess(app, db, site, allowAttempt, onSetup = () => {}) {
   const secure = site.startsWith("https://"), prefix = secure ? "__Host-" : "";
   const name = prefix + "hallinta", setupName = prefix + "hallinta-alku";
   const cookie = { httpOnly: true, secure, sameSite: "strict", path: "/" };
@@ -190,6 +190,7 @@ export function adminAccess(app, db, site, allowAttempt) {
     if (!step) return res.status(400).send(setupPage(key, "Koodi ei täsmää. Tarkista, että puhelimen kello on oikeassa.", user));
     query("DELETE FROM admin_sessions").run();
     query("INSERT OR REPLACE INTO admin_account(id,username,secret,last_step) VALUES(1,?,?,?)").run(user, seal(key), step);
+    onSetup();
     res.clearCookie(setupName, cookie);
     signIn(req, res);
   });

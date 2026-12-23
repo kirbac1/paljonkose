@@ -39,6 +39,7 @@ It reads web pages, not PDF files, and only euro amounts.
     SMTP_PASS=                 # an SMTP key, not an API key
     MAIL_FROM="Päivän rahat <uutiset@paljonkose.fi>"
     CONTACT_EMAIL=             # shown in the privacy notice; sign-up stays closed without it
+    # ADMIN_EMAIL=             # gets a note about each new reader and admin setup. Default CONTACT_EMAIL
     MAIL_DAILY_LIMIT=300       # Brevo's free plan. Readers who do not fit get theirs the next day
     # DATA_DIR=                # default ~/paljonkose-data, outside the web root. Back this up.
 

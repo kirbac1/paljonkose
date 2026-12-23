@@ -57,6 +57,24 @@ export function vahvistusviesti(site, avain) {
       "Jos et tilannut tätä, älä tee mitään. Osoite poistetaan viikon kuluttua.") };
 }
 
+/** Tells the editor about a new reader. No address: the privacy page promises
+ *  that it is deleted when the reader leaves, and a mailbox would keep it. */
+export function uusiTilaaja(site, { aiheet, alueet }, yhteensa) {
+  const lista = (v, nimet) => v.length ? v.map(x => nimet[x] || x).join(", ") : "kaikki";
+  const rivit = [`Aiheet: ${lista(aiheet, AIHEET)}`, `Alueet: ${lista(alueet, ALUEET)}`, `Vahvistettuja tilaajia yhteensä: ${yhteensa}`];
+  return ilmoitus(site, "Uusi tilaaja: Päivän rahat", "Uusi tilaaja vahvisti tilauksen", rivit);
+}
+
+export const hallintaKayttoon = site => ilmoitus(site, "Hallinnan kirjautuminen otettiin käyttöön", "Hallinnan kirjautuminen otettiin käyttöön",
+  ["Käyttäjätunnus ja kertakoodi asetettiin juuri.", "Jos se et ollut sinä, vaihda ADMIN_PASSWORD heti ja käynnistä sovellus uudelleen."]);
+
+function ilmoitus(site, subject, otsikko, rivit) {
+  const url = `${site}/hallinta/`;
+  return { subject, text: `${otsikko}.\n\n${rivit.join("\n")}\n\n${url}`,
+    html: runko(`<div style="background:#fff;border-radius:20px;padding:22px"><h1 style="font-size:22px;margin:0 0 12px">${esc(otsikko)}</h1>
+<p style="font-size:16px;line-height:1.6;margin:0">${rivit.map(esc).join("<br>")}</p></div>`, `<a href="${esc(url)}" style="color:#17123A">Avaa hallinta</a>`) };
+}
+
 export function koosteviesti(site, jutut, yksikot, avain, pvm = new Date()) {
   const paiva = pvm.toLocaleDateString("fi-FI", { timeZone: "Europe/Helsinki", day: "numeric", month: "numeric" });
   const peru = `${site}/peru/${avain}/`, muuta = `${site}/tilaa/vahvista/${avain}/`;

@@ -38,6 +38,8 @@ for(const width of [360,1280]) test("newsletter and observatory "+width,async({b
     await page.getByLabel("Kertakoodi").fill(totp(key,stepOf(Date.now())));
     await button("Ota käyttöön").click();
     await expect(button("Kirjaudu ulos")).toBeVisible();
+    await expect.poll(()=>sent.length).toBe(1);
+    expect(sent.pop().subject).toContain("Hallinnan kirjautuminen");
     await fits();
     const draft=page.locator("details",{hasText:"Silta maksoi"});
     await expect(draft.getByLabel("Tiivistelmä")).toBeHidden();
