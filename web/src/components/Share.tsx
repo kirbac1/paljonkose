@@ -1,3 +1,4 @@
+import { activity } from "../lib/observe";
 import { useRef, useState, useEffect } from "react";
 import type { Calculation, Lang } from "../types";
 import { UI, label } from "../i18n";
@@ -49,15 +50,15 @@ export function Share({calc, lang, site}: Props) {
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value);
-      setMsg(t.copied);
+      activity("copy"); setMsg(t.copied);
     } catch { setMsg(en ? "Select and copy the link below." : "Valitse ja kopioi linkki alta."); }
   }
   async function share(asImage=false) {
-    try { await navigator.share(asImage && file ? {files:[file]} : { title:t.title, text, url }); }
+    try { await navigator.share(asImage && file ? {files:[file]} : { title:t.title, text, url }); activity("native"); }
     catch (e) { if ((e as Error).name !== "AbortError") setMsg(t.copyFailed); }
   }
   return <div className="sharing">
-    <button className="go" type="button" onClick={() => {setMsg(""); setOpen(true); dialog.current?.showModal();}}>
+    <button className="go" type="button" onClick={() => {setMsg(""); activity("share"); setOpen(true); dialog.current?.showModal();}}>
       <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 12v9h14v-9"/></svg>{t.copy}
     </button>
     <dialog ref={dialog} onClose={()=>setOpen(false)} aria-labelledby="share-title" onClick={e=>{if(e.target===dialog.current) dialog.current.close();}}>

@@ -1,3 +1,4 @@
+import { activity } from "../lib/observe";
 import { useState } from "react";
 import type { Item, Lang } from "../types";
 import { label } from "../i18n";
@@ -32,7 +33,7 @@ export function Compare({items,item,budget,lang,onPick}:{items:Item[];item:Item;
     <h2>{en?"Put it in perspective":"Vertaile summia"}</h2>
     <div className="modes">
       {(en?["Spending","Years","Municipality","Household"]:["Menot","Vuodet","Kunta","Kotitalous"]).map((text,i)=>
-        <button key={i} aria-pressed={mode===i} onClick={()=>setMode(i)}>{text}</button>)}
+        <button key={i} aria-pressed={mode===i} onClick={()=>{activity("compare");setMode(i)}}>{text}</button>)}
     </div>
     {mode===0&&second&&<>
       <label>{en?"Compare against":"Vertailukohde"}

@@ -75,3 +75,15 @@ Leave out private persons: purchase data can contain sole traders' names.
 ## Feeds
 
 `feeds.json`. Yle's terms allow linking but not copying or modifying, so its items are tips for the editor only (`vainVinkki`).
+
+## Custom newsletters
+
+In /hallinta/uutiskirjeet/ save a draft with a topic and area, check the two previews and send a test to your own address. The preview and test omit subscriber links. Each edit saves a new copy. Review the recipient count and tick the confirmation box before sending now or scheduling in Helsinki time. The queue snapshots confirmed readers and checks their preferences again before sending. Cancellation stops pending recipients only.
+
+The app checks SQLite at startup and every 30 seconds. The production availability workflow also wakes idle Passenger processes approximately every 15 minutes. A scheduled time is the earliest send time. An idle server, the daily allowance or a previous newsletter can delay a send. The daily digest and custom letters share a one-per-reader limit by Helsinki calendar day. Test messages count against the provider quota.
+
+History records provider acceptance, skips, failures and uncertain attempts. It cannot confirm inbox delivery or opens. Check the provider before resending an uncertain attempt. Never resend the whole audience just to retry one failed address.
+
+## Analytics and operations
+
+/hallinta/analytiikka/ uses counts by Helsinki calendar day for up to 90 days. The browser reports only a fixed event name and screen class after opt-in. The browser remembers consent locally and a list of groups in session storage. The group counts are tab-based, can overlap and do not measure unique people. Infrastructure totals include automated requests reaching the app. Check the Production availability workflow for outages upstream of Express.

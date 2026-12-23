@@ -47,7 +47,7 @@ const TYYLI = `<style>
 const nav = nyt => `<nav class="nav" aria-label="Sivut">${[["/", "Laskuri"], ["/uutiset/", "Uutiset"], ["/tietokanta/", "Tietokanta"], ["/suomi/", "Suomi nyt"], ["/tilaa/", "Tilaa"]]
   .map(([h, t]) => `<a href="${h}"${h === nyt ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 
-const sivu = ({ osa, body, kuva, noindex, ...o }) => {
+export const sivu = ({ osa, body, kuva, noindex, ...o }) => {
   let h = shell({ ...o, body: TYYLI + nav(osa) + body }).replace(/<div class="topbar">[\s\S]*?<\/div>\s*/, "");
   if (kuva) h = h.replace(`${o.site}/og-default.png`, kuva);
   h = h.replace('<meta name="twitter:card"', `<meta property="og:url" content="${o.site}${o.path}">\n<meta name="twitter:card"`);
@@ -188,7 +188,8 @@ export const tietosuojaHtml = ({ site, yhteys, brevo = /brevo\.com$/i.test(proce
   body: `<h1>Tietosuoja</h1><div class="card"><p style="margin-top:0"><strong>Kirjeen tilaajat.</strong> Tallennamme sähköpostiosoitteen, valitsemasi aiheet ja alueet sekä tilauksen ja viimeisen kirjeen ajan. Käytämme niitä vain kirjeen lähettämiseen, ja peruste on suostumuksesi.</p>
 <p><strong>Kuinka kauan.</strong> Tiedot poistetaan heti, kun lopetat tilauksen, ja varmuuskopioista kahden viikon kuluessa. Vahvistamaton osoite poistetaan viikon kuluttua.</p>
 <p><strong>Äänet.</strong> Äänestyksestä tallennetaan vain lukumäärä. Selaimesi muistaa, mitä valitsit.</p>
-<p><strong>Ei seurantaa.</strong> Kirjeissä ei ole seurantakuvia, emmekä myy osoitteita.${brevo ? " Kirjeet lähtevät Brevo-palvelun kautta, joka käsittelee osoitetta puolestamme." : ""} Sivuston fontit haetaan Googlen palvelimelta, joka näkee IP-osoitteesi.</p>
+<p><strong>Analytiikka.</strong> Laskemme pyyntöjä, vasteaikoja ja virheitä. Jos sallit analytiikan sivun alareunasta, laskemme myös toimintoja ja käyttötapoja näyttökoon mukaan. Valinta säilyy selaimessa ja ryhmät välilehden ajan. Voit perua luvan samasta paikasta. Tilastoihin tallennamme vain päiväkohtaiset summat 90 päivän ajaksi ilman henkilökohtaisia tunnisteita, lomaketietoja tai syöttämiäsi summia.</p>
+<p><strong>Uutiskirjeet.</strong> Kirjeissä ei ole seurantakuvia, emmekä myy osoitteita.${brevo ? " Kirjeet lähtevät Brevo-palvelun kautta, joka käsittelee osoitetta puolestamme." : ""} Sivuston fontit haetaan Googlen palvelimelta, joka näkee IP-osoitteesi.</p>
 <p style="margin-bottom:0"><strong>Oikeutesi.</strong> Voit pyytää tietosi, korjata ne tai poistaa ne${yhteys ? `: ${esc(yhteys)}` : ""}. Voit myös valittaa tietosuojavaltuutetulle (tietosuoja.fi).</p></div>` });
 
 /* ── editor ── */
@@ -202,7 +203,7 @@ const lomake = (j, nappi, polku, lisa = "") => `<form method="post" action="${po
 
 export function hallintaHtml({ site, ehdotukset, vinkit, julkaistut, viesti, huono, postiAuki, agentit: g }) {
   const nappi = (t, arvo, alt) => `<button name="toiminto" value="${arvo}" style="margin:0 8px 8px 0${alt ? ";background:#E9E7F2;color:#17123A" : ""}">${t}</button>`;
-  const body = `<h1>Hallinta</h1>${viesti ? `<p class="msg${huono ? " bad" : ""}" role="status">${esc(viesti)}</p>` : ""}
+  const body = `<h1>Hallinta</h1><div class="share"><a href="/hallinta/uutiskirjeet/">Uutiskirjeet ↗</a><a href="/hallinta/analytiikka/">Analytiikka ja valvonta ↗</a></div>${viesti ? `<p class="msg${huono ? " bad" : ""}" role="status">${esc(viesti)}</p>` : ""}
 <div class="card"><h2 style="margin-top:0">Agentit ja kirje</h2>
 <p>${g.avain ? `Tekoälyavain on paikallaan. Tässä kuussa noin ${g.kulut.kuukausi.toFixed(2).replace(".", ",")} $, raja ${g.rajat.kuukausi} $.` : "ANTHROPIC_API_KEY puuttuu: syötteistä tulee vain vinkkejä, ei luonnoksia."}<br>
 ${g.avain ? `Tänään: ${[["luonnos", "luonnoksia"], ["etsinta", "etsintöjä"], ["vertailu", "vertailuja"], ["analyysi", "analyysejä"]].map(([k, t]) => `${t} ${g.kulut.tanaan[k] || 0}/${g.rajat.paiva[k]}`).join(", ")}.<br>` : ""}

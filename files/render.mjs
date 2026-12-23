@@ -198,7 +198,7 @@ ${JSON.stringify({
   .also a{display:block;background:rgba(23,18,58,.07);border-radius:14px;padding:11px 14px;margin-bottom:7px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}
   .also a:hover{background:var(--ink);color:var(--bg)}
 </style>
-</head>
+<script defer referrerpolicy="no-referrer" src="/observe.js"></script></head>
 <body>
 <div class="wrap">
   <a class="back" href="${site}${B}/">← ${esc(tr.siteName)}</a>
@@ -387,7 +387,7 @@ ${altPath ? `<link rel="alternate" hreflang="${lang === "en" ? "fi" : "en"}" hre
  .leftover{margin-top:10px}
  .spots{margin:0 0 18px;padding-left:18px;font-size:14px;color:#3a3a3a}
  .spots li{margin-bottom:6px}
-</style></head>
+</style><script defer referrerpolicy="no-referrer" src="/observe.js"></script></head>
 <body><div class="wrap">
 <div class="topbar">
   <a class="back" href="${base(lang)}/">← ${esc(tr.siteName)}</a>

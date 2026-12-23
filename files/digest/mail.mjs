@@ -43,7 +43,7 @@ export async function lahetin(e = process.env, request = fetch) {
   return laheta;
 }
 
-const runko = (sisus, alas) => `<!DOCTYPE html><html lang="fi"><body style="margin:0;background:#FFD84D;font-family:Arial,sans-serif;color:#17123A">
+export const runko = (sisus, alas) => `<!DOCTYPE html><html lang="fi"><body style="margin:0;background:#FFD84D;font-family:Arial,sans-serif;color:#17123A">
 <div style="max-width:560px;margin:0 auto;padding:24px 16px">${sisus}
 <p style="font-size:13px;line-height:1.5;margin:24px 4px 0">${alas}</p></div></body></html>`;
 
@@ -90,12 +90,14 @@ export async function lahetaKooste(db, { site, yksikot, laheta, nyt = new Date()
     if (!jutut.length) { tulos.eiUutta++; continue; }
     // Whoever has waited longest is first in line, so the same readers are not left out twice.
     if (db.postia(hetki) >= raja - Math.min(VARALLA, raja / 2)) { tulos.huomiselle++; continue; }
+    const day = nyt.toLocaleDateString("sv-SE", { timeZone:"Europe/Helsinki" });
+    if (!db.claimDay(t.id,day)) { tulos.huomiselle++; continue; }
     try {
       db.kirjaaPosti(hetki);
       await laheta({ to: t.email, ...koosteviesti(site, jutut, yksikot, t.avain, nyt) });
       db.merkitseLahetetty(t.id, hetki);
       tulos.lahetetty++;
-    } catch (e) { tulos.virheita++; loki(`tilaaja ${t.id}: ${e.message}`); }
+    } catch (e) { db.releaseDay(t.id,day); tulos.virheita++; loki(`tilaaja ${t.id}: ${e.message}`); }
   }
   return tulos;
 }

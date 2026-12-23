@@ -14,6 +14,18 @@ import { slug } from "./text.mjs";
 import { lahteet } from "../lahteet.mjs";
 
 const SKEEMA = `
+CREATE TABLE IF NOT EXISTS daily_mail (
+ reader INTEGER PRIMARY KEY REFERENCES tilaajat(id) ON DELETE CASCADE, day TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS letters (
+ id TEXT PRIMARY KEY, subject TEXT NOT NULL, body TEXT NOT NULL, topic TEXT NOT NULL,
+ area TEXT NOT NULL, due INTEGER, created INTEGER NOT NULL, state TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS deliveries (
+ letter TEXT NOT NULL, reader TEXT NOT NULL, state TEXT NOT NULL, stamp INTEGER,
+ PRIMARY KEY(letter,reader));
+CREATE INDEX IF NOT EXISTS delivery_status ON deliveries(letter,state);
+CREATE TABLE IF NOT EXISTS observations (
+ day TEXT, category TEXT, metric TEXT, n INTEGER NOT NULL, ms INTEGER NOT NULL,
+ PRIMARY KEY(day,category,metric));
 CREATE TABLE IF NOT EXISTS menot (
   id TEXT PRIMARY KEY, nimi TEXT NOT NULL, summa REAL NOT NULL, vuosi INTEGER,
   alue TEXT NOT NULL, aihe TEXT NOT NULL DEFAULT 'raha',
@@ -83,6 +95,9 @@ function kerros(db) {
 
   const api = {
     raw: db,
+    claimDay: (id, day) => q(`INSERT INTO daily_mail VALUES(?,?)
+      ON CONFLICT(reader) DO UPDATE SET day=excluded.day WHERE daily_mail.day<excluded.day`).run(id,day).changes>0,
+    releaseDay: (id,day) => q("DELETE FROM daily_mail WHERE reader=? AND day=?").run(id,day),
     sulje: () => db.close(),
     eraajo(f) {
       db.exec("BEGIN");

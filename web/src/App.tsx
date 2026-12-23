@@ -1,3 +1,4 @@
+import { activity } from "./lib/observe";
 import { useState } from "react";
 import type { Item } from "./types";
 import { UI } from "./i18n";
@@ -42,10 +43,12 @@ export default function App() {
     setAmount(null); setScope(area); setItem(id); setCost(null);
   }
   function open(id:string){
+    activity("compare");
     pick(id,"kaikki");
     document.getElementById("calculator")?.focus();
   }
   function submit(n:number){
+    activity("amount");
     setAmount(n);setScope("kaikki");setCost(null);
     setUnit(bestUnitFor(n,data.units)?.id??null);
   }
@@ -66,7 +69,7 @@ export default function App() {
       <section id="calculator" tabIndex={-1} className="card calculator">
         <ScopeChips data={data} lang={lang} value={scope} onChange={s=>pick("",s)}/>
         <Calculator data={data} lang={lang} items={visible} calc={calc}
-          onItem={id=>pick(id)} onUnit={id=>{setUnit(id);setCost(null);}} onCost={setCost}
+          onItem={id=>{activity("item");pick(id)}} onUnit={id=>{activity("unit");setUnit(id);setCost(null);}} onCost={setCost}
           ownInput={<OwnSum lang={lang} initial={amount} key={amount??"empty"} onSubmit={submit}/>}/>
       </section>
       <aside><Highlights lang={lang} data={data} daily={daily} dailyUnit={data.units[day%data.units.length]??unit} onPick={()=>{

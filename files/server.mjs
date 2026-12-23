@@ -15,6 +15,7 @@
  *   PORT=3000 SITE_URL=https://paljonkose.fi node server.mjs
  */
 
+import { monitor } from "./digest/observe.mjs";
 import express from "express";
 import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -153,6 +154,7 @@ const bump = (slug, key) => {
 };
 
 /* ── routes ───────────────────────────────────────────────────────────── */
+let digest = null;
 const app = express();
 app.disable("x-powered-by");
 // nginx and Passenger run on this machine; only they may say who the reader is
@@ -178,6 +180,8 @@ app.use((req, res, next) => {
   res.set("Cache-Control", "public, max-age=3600");
   return res.redirect(301, `${SITE}${req.originalUrl}`);
 });
+
+monitor(app,()=>digest);
 
 /** Slug: {item}-{unit} or {item}-{unit}-{own price}.
  *  The ids can themselves contain a hyphen (tre-ratikka), so instead of
@@ -264,7 +268,7 @@ for (const lang of LANGS) {
       .sort((a, b) => (stats[b.slug]?.shares || 0) - (stats[a.slug]?.shares || 0))
       .slice(0, 4);
 
-    bump(c.slug, "views");
+    bump(c.item.id+"-"+c.unit.id, "views");
     res.set("Cache-Control", "public, max-age=600");
     res.send(pageHtml(c, DATA, { site: SITE, also }));
   });
@@ -273,13 +277,15 @@ for (const lang of LANGS) {
 app.post("/api/share/:slug", (req, res) => {
   const c = parseSlug(req.params.slug);
   if (!c) return res.status(404).json({ ok: false });
-  bump(c.slug, "shares");
-  res.json({ ok: true, shares: stats[c.slug].shares });
+  const key=c.item.id+"-"+c.unit.id;
+  bump(key, "shares");
+  res.json({ ok: true, shares: stats[key].shares });
 });
 
 /** Which comparison is spreading — use this to pick the day's entry. */
 app.get("/api/top", (req, res) => {
   const top = Object.entries(stats)
+    .filter(([slug])=>matchIds(slug))
     .map(([slug, s]) => ({ slug, ...s }))
     .sort((a, b) => b.shares - a.shares || b.views - a.views)
     .slice(0, 20);
@@ -308,7 +314,6 @@ app.post("/api/reload", async (req, res) => {
 /* ── news, database, letter ───────────────────────────────────────────
    Optional by design: if the database cannot be opened (an old Node, a
    read-only disk), the calculator must keep working without it. */
-let digest = null;
 try {
   digest = await avaa();
   alusta(digest, DATA, JSON.parse(await fs.readFile(P("digest", "seed.json"), "utf8")));

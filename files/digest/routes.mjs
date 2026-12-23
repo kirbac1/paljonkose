@@ -1,4 +1,7 @@
 /** routes.mjs — everything the news and database part adds to the server. */
+import { observe, dashboard } from "./observe.mjs";
+import { letterAdmin } from "./letter-admin.mjs";
+import { deliver } from "./letters.mjs";
 import express from "express";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { AIHEET, ALUEET, vainTunnetut } from "./topics.mjs";
@@ -130,6 +133,7 @@ export function lisaaReitit(app, { db, data, site, png, laheta, aja, paivitaTalo
       }
       ok();
     } catch (e) {
+      observe(db,"mail","mailError");
       console.warn("vahvistusviesti:", e.code || e.name, e.responseCode || "");
       // Render our own retry form instead of a proxy-generated gateway page.
       return vastaa("Vahvistusviestin lähetys epäonnistui. Yritä tilausta myöhemmin uudelleen.", true);
@@ -145,6 +149,7 @@ export function lisaaReitit(app, { db, data, site, png, laheta, aja, paivitaTalo
     if (!t) return vanhentunut(res);
     if (req.body?.valinnat) db.valitse(avain, vainTunnetut(req.body.aiheet, AIHEET), vainTunnetut(req.body.alueet, ALUEET));
     db.vahvista(avain);
+    if(!t.vahvistettu) observe(db,"mail","confirmed");
     html(res, sivut.nappiHtml({ site, ...(t.vahvistettu ? { otsikko: "Valinnat tallennettu", teksti: "Ne ovat voimassa seuraavasta kirjeestä alkaen." }
       : { otsikko: "Tilaus on voimassa", teksti: "Ensimmäinen kirje tulee, kun valitsemistasi aiheista on uutta." }) }), 0);
   });
@@ -173,7 +178,23 @@ export function lisaaReitit(app, { db, data, site, png, laheta, aja, paivitaTalo
     next();
   };
   const hallinta = (res, viesti, huono) => html(res, sivut.hallintaHtml({ site, ehdotukset: db.ehdotukset(), vinkit: db.vinkit(), julkaistut: db.julkaistut({ koko: 20 }), viesti, huono, postiAuki: auki(), agentit: { avain: !!process.env.ANTHROPIC_API_KEY, kulut: db.kulutus(), rajat: RAJAT(), ajo: db.viimeAjo(), posti: db.postia(), postiraja: postiraja() } }), 0);
-  app.use("/hallinta", portti, lomake);
+  app.use("/hallinta", portti);
+  app.use("/hallinta/uutiskirjeet",express.urlencoded({extended:false,limit:"128kb"}));
+  app.use("/hallinta",lomake);
+  let running=false;
+  async function wake(){
+    if(running||!auki()) return;
+    running=true;
+    try { await deliver(db,site,laheta); }
+    catch(e){ console.warn("Newsletter worker",e.code||e.name); }
+    finally { running=false; }
+  }
+  app.get("/hallinta/analytiikka/",(req,res)=>html(res,dashboard(db,site,req.query),0));
+  letterAdmin(app,{db,site,laheta,auki,wake});
+  if(laheta?.tarkista) {
+    setInterval(wake,30000).unref();
+    void wake();
+  }
   app.get("/hallinta/", (req, res) => hallinta(res));
   app.post("/hallinta/aja/", (req, res) => {
     const ajo = db.viimeAjo();

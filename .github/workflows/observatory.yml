@@ -1,0 +1,17 @@
+name: Production availability
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "8,23,38,53 * * * *"
+permissions: {}
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # Passenger can stop an idle app. A request also wakes the durable
+      # newsletter queue without publishing a mail-triggering endpoint.
+      - name: Check app and subscription page
+        run: |
+          curl -fsS --max-time 15 --retry 2 https://paljonkose.fi/healthz | grep -q '"ok":true'
+          curl -fsS --max-time 15 --retry 2 https://paljonkose.fi/tilaa/ | grep 'Päivän rahat' > /dev/null
