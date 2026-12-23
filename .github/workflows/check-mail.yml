@@ -1,0 +1,49 @@
+name: Check subscription mail
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/check-mail]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify production SMTP without sending a message
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_USER }}
+          HOST_KEYS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          if [ -n "$HOST_KEYS" ]; then
+            printf '%s\n' "$HOST_KEYS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -H "$SSH_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          fi
+          ssh -o BatchMode=yes "$SSH_USER@$SSH_HOST" bash -s <<'REMOTE'
+          set -eu
+          cd ~/httpdocs/files
+          for f in ~/logs/error_log ~/logs/proxy_error_log; do
+            if [ -r "$f" ]; then
+              tail -n 3000 "$f" | grep 'vahvistusviesti:' | grep -Eio 'ETIMEDOUT|ECONNREFUSED|certificate|invalid login|authentication failed|sender rejected|SQLITE_[A-Z_]+|readonly database|timeout|ENOTFOUND|EAI_AGAIN|unauthorized|not allowed|[45][0-9]{2} [45]\.[0-9]\.[0-9]' | tail -5 || true
+            fi
+          done
+          "$HOME/.nodenv/versions/22/bin/node" --env-file=.env --input-type=module <<'JS'
+          import { lahetin, postiValmis } from './digest/mail.mjs'
+          if (!postiValmis()) { console.log('Missing mail settings'); process.exit(1) }
+          const limit = setTimeout(()=>{console.log('Verification exceeded 25 seconds');process.exit(1)},25000)
+          try {
+            const send = await lahetin()
+            await send.tarkista()
+            console.log('SMTP verification passed')
+          } catch (e) {
+            console.log('SMTP verification failed', /^[A-Z_]{2,40}$/.test(e.code) ? e.code : 'unknown', Number(e.responseCode)||0)
+            process.exitCode = 1
+          } finally { clearTimeout(limit) }
+          JS
+          REMOTE
