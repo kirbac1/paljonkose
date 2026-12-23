@@ -5,13 +5,35 @@ import { AIHEET, ALUEET } from "./topics.mjs";
 
 /** Sign-up stays closed until there is a mailbox to send from and a contact
  *  address for the privacy notice. */
-export const postiValmis = (e = process.env) => !!(e.SMTP_HOST && e.MAIL_FROM && e.CONTACT_EMAIL);
+// Older deployments store a Brevo API key in the SMTP password field.
+const brevoKey = e => e.BREVO_API_KEY || (e.SMTP_HOST === "smtp-relay.brevo.com" &&
+  e.SMTP_PASS?.startsWith("xkeysib-") ? e.SMTP_PASS : null);
+
+export const postiValmis = (e = process.env) => !!((e.SMTP_HOST || brevoKey(e)) && e.MAIL_FROM && e.CONTACT_EMAIL);
 
 /** Messages a day. Brevo's free plan allows 300, confirmations included. */
 export const postiraja = (e = process.env) => (Number(e.MAIL_DAILY_LIMIT) > 0 ? Number(e.MAIL_DAILY_LIMIT) : 300);
 const VARALLA = 20;   // kept for new readers' confirmation messages
 
-export async function lahetin(e = process.env) {
+export async function lahetin(e = process.env, request = fetch) {
+  const key = brevoKey(e);
+  if (key) {
+    const from = e.MAIL_FROM.trim();
+    const parts = from.match(/^([^<>]*)<([^<>]+)>$/);
+    const sender = parts ? { name: parts[1].trim(), email: parts[2].trim() } : { email: from };
+    const send = async ({ to, subject, text, html, headers }) => {
+      const response = await request("https://api.brevo.com/v3/smtp/email", {
+        method: "POST", redirect: "error", signal: AbortSignal.timeout(15000),
+        headers: { "api-key": key, "content-type": "application/json" },
+        body: JSON.stringify({ sender, to: [{ email: to }], subject, textContent: text, htmlContent: html, headers })
+      });
+      if (!response.ok) throw Object.assign(new Error("Brevo HTTP " + response.status), { code: "BREVO", responseCode: response.status });
+      return response.json();
+    };
+    send.tarkista = () => send({ to: "test@example.com", subject: "Test", text: "Test",
+      headers: { "X-Sib-Sandbox": "drop" } });
+    return send;
+  }
   const { default: nodemailer } = await import("nodemailer");
   const portti = Number(e.SMTP_PORT || 587);
   const t = nodemailer.createTransport({ host: e.SMTP_HOST, port: portti, secure: portti === 465, requireTLS: portti !== 465,

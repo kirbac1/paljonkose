@@ -129,7 +129,11 @@ export function lisaaReitit(app, { db, data, site, png, laheta, aja, paivitaTalo
         await laheta({ to: email, ...vahvistusviesti(site, t.avain) });
       }
       ok();
-    } catch (e) { console.warn("vahvistusviesti:", e.message); vastaa("Viestin lähetys ei onnistunut. Yritä myöhemmin uudelleen.", true, 502); }
+    } catch (e) {
+      console.warn("vahvistusviesti:", e.code || e.name, e.responseCode || "");
+      // Render our own retry form instead of a proxy-generated gateway page.
+      return vastaa("Vahvistusviestin lähetys epäonnistui. Yritä tilausta myöhemmin uudelleen.", true);
+    }
   });
   const vanhentunut = res => html(res.status(404), sivut.nappiHtml({ site, otsikko: "Linkki on vanhentunut", teksti: "Tilaa uudelleen, niin saat uuden linkin." }), 0);
   app.get("/tilaa/vahvista/:avain/", (req, res) => {

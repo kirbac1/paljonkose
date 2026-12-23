@@ -239,6 +239,21 @@ describe("pages over HTTP", () => {
     for (let i = 0; i < 5; i++) await laheta("/tilaa/", { email: `a${i}@x.fi` });
     expect((await laheta("/tilaa/", { email: "a9@x.fi" })).status).toBe(429);
   });
+  it("shows a retry form after failed delivery and allows a second attempt", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fail = vi.spyOn(posti, "push").mockImplementationOnce(() => { throw new Error("private"); });
+    try {
+      const response = await laheta("/tilaa/", { email: "retry@example.org" });
+      const html = await response.text();
+      expect(response.status).toBe(200);
+      expect(html).toContain("Vahvistusviestin lähetys epäonnistui");
+      expect(html).toContain('action="/tilaa/"');
+      expect(html).not.toContain("Katso sähköpostisi");
+      expect(db.vahvistetut()).toHaveLength(0);
+      await laheta("/tilaa/", { email: "retry@example.org" });
+      expect(posti).toHaveLength(1);
+    } finally { warn.mockRestore(); fail.mockRestore(); }
+  });
   it("closes sign-up when there is no mailbox", async () => {
     delete process.env.SMTP_HOST;
     expect((await laheta("/tilaa/", { email: "a@x.fi" })).status).toBe(503);

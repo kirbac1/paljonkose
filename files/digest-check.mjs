@@ -19,10 +19,10 @@ else for (const m of new Set(Object.values(MALLIT()))) {
     rivi(r.ok, r.ok ? `malli ${m}` : `malli ${m}: HTTP ${r.status}`);
   } catch (x) { rivi(false, `malli ${m}: ${x.message}`); }
 }
-if (!postiValmis()) rivi(false, "SMTP_HOST, MAIL_FROM tai CONTACT_EMAIL puuttuu: kirje on kiinni");
+if (!postiValmis()) rivi(false, "Postipalvelu, MAIL_FROM tai CONTACT_EMAIL puuttuu: kirje on kiinni");
 else try {
   const { lahetin } = await import("./digest/mail.mjs"), laheta = await lahetin();
-  await laheta.tarkista(); rivi(true, `postipalvelin ${e.SMTP_HOST}`);
+  await laheta.tarkista(); rivi(true, `postipalvelu ${e.BREVO_API_KEY ? "Brevo API" : e.SMTP_HOST}`);
   if (process.argv[2]) { await laheta({ to: process.argv[2], subject: "Testi: Päivän rahat", text: "Kirjeen lähetys toimii." }); rivi(true, `testiviesti lähti: ${process.argv[2]}`); }
 } catch (x) { rivi(false, `posti: ${x.message}`); }
 process.exitCode = vika ? 1 : 0;

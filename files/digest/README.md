@@ -32,6 +32,7 @@ It reads web pages, not PDF files, and only euro amounts.
     # AGENT_DAILY_DRAFTS=20  AGENT_DAILY_SEARCHES=1  AGENT_DAILY_COMPARISONS=3  AGENT_DAILY_ANALYSES=10
     # DIGEST_MODEL=claude-haiku-5-5   ANALYST_MODEL=claude-sonnet-5-6
 
+    BREVO_API_KEY=             # transactional email API, or use SMTP below instead
     SMTP_HOST=smtp-relay.brevo.com
     SMTP_PORT=587
     SMTP_USER=                 # the SMTP login shown in Brevo
