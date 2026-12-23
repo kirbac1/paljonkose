@@ -1,3 +1,5 @@
+import { graphic } from "./social.mjs";
+import { divideEuros, parseEuros, perPerson } from "./money.mjs";
 import { t as T, paths as P, DEFAULT_LANG } from "./i18n-ui.mjs";
 import { ASUKAS_EN } from "./i18n-data.mjs";
 import { lahteet } from "./lahteet.mjs";
@@ -11,6 +13,8 @@ const fmtL = (n, lang) => new Intl.NumberFormat(T(lang).locale).format(n);
 const eurL = (a, lang) => a >= 1e9
   ? (a / 1e9).toLocaleString(T(lang).locale, { maximumFractionDigits: 1 }) + (lang === "en" ? " bn €" : " mrd €")
   : (a / 1e6).toLocaleString(T(lang).locale, { maximumFractionDigits: 0 }) + (lang === "en" ? " M€" : " M€");
+const sourceLink = src => src?.docs
+  ? `<a href="${esc(src.docs)}">${esc(src.name)}</a>` : esc(src?.name || "");
 const base = (lang) => P(lang).root;
 
 /**
@@ -30,7 +34,7 @@ export const esc = s => String(s).replace(/[&<>"']/g, c =>
 
 export const STATUS = {
   rajapinta: "haettu rajapinnasta",
-  kasin:     "kirjattu käsin tiedotteesta",
+  kasin:     "julkaistu luku",
   arvio:     "oma suuruusluokka-arvio",
   varaluku:  "varaluku",
   muokattu:  "lukijan muuttama"
@@ -55,7 +59,9 @@ const ASUKAS = {
   helsinki: "jokaista helsinkiläistä",
   tampere:  "jokaista tamperelaista",
   turku:    "jokaista turkulaista",
-  oulu:     "jokaista oululaista"
+  oulu:     "jokaista oululaista",
+  tuleva: "jokaista suomalaista",
+  uusimaa: "jokaista uusimaalaista"
 };
 
 export function combo(data, itemId, unitId, cost = null, lang = DEFAULT_LANG) {
@@ -65,9 +71,9 @@ export function combo(data, itemId, unitId, cost = null, lang = DEFAULT_LANG) {
   // a comparison item added to the register isn't a budget expense — no page of its own
   if (item.vainRekisteri) return null;
 
-  const usedCost = cost && cost > 0 ? cost : unit.cost;
+  const usedCost = parseEuros(cost) ?? unit.cost;
   const edited   = Math.abs(usedCost - unit.cost) > 0.001;
-  const count    = Math.floor(item.amount / usedCost);
+  const { count, remainder } = divideEuros(item.amount, usedCost);
   if (count < 1) return null;
 
   return {
@@ -75,14 +81,13 @@ export function combo(data, itemId, unitId, cost = null, lang = DEFAULT_LANG) {
     cost: usedCost,
     edited,
     count,
-    jaa: item.amount - count * usedCost,
+    jaa: remainder,
     vakiluku: item.vakiluku ?? data.vakiluku,
     lang,
     asukas: lang === "en"
       ? (ASUKAS_EN[item.scope] || "every resident")
       : (ASUKAS[item.scope] || "jokaista asukasta"),
-    per: (item.amount / (item.vakiluku ?? data.vakiluku))
-           .toLocaleString(T(lang).locale, { maximumFractionDigits: 0 }) + " €",
+    per: perPerson(item.amount / (item.vakiluku ?? data.vakiluku), T(lang).locale),
     tuleva: !!item.tuleva,
     /* Comparison within the same decision. Here the money really was
        fungible: the projects compete for the same funding. This is a
@@ -102,39 +107,14 @@ export function combo(data, itemId, unitId, cost = null, lang = DEFAULT_LANG) {
           maara:   Math.floor((item.amount * data.ylityshistoria.mediaani) / usedCost)
         }
       : null,
-    slug: `${item.id}-${unit.id}` + (edited ? `-${Math.round(usedCost)}` : ""),
-    title: `${eurL(item.amount, lang)} = ${fmtL(Math.floor(item.amount / usedCost), lang)} ${L(unit, lang)}`
+    slug: `${item.id}-${unit.id}` + (edited ? `-${usedCost}` : ""),
+    title: `${eurL(item.amount, lang)} = ${fmtL(count, lang)} ${L(unit, lang)}`
   };
 }
 
 /* ── share image ──────────────────────────────────────────────────────── */
 
-export function ogSvg(c) {
-  const lang = c.lang || DEFAULT_LANG;
-  const tr   = T(lang);
-  const cut   = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
-  const num   = fmt(c.count);
-  const base  = num.length > 9 ? 112 : num.length > 6 ? 140 : 168;
-  const size  = c.edited ? base - 30 : base;   // make room for the edited-price flag
-  const flag  = c.edited
-    ? `<text x="104" y="196" font-family="sans-serif" font-size="24" font-weight="700" fill="#FF4A6E">${esc(lang === "en" ? "Unit price changed by reader" : "Lukijan muuttama yksikköhinta")}: ${esc(fmtL(c.cost, lang))} €</text>`
-    : "";
-  const top   = c.edited ? 38 : 0;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#FFD84D"/>
-  <rect x="56" y="56" width="1088" height="518" rx="40" fill="#FFFFFF"/>
-  <text x="104" y="152" font-family="sans-serif" font-size="30" font-weight="600" fill="#17123A" opacity="0.55">${esc(cut(eurL(c.item.amount, lang) + " — " + L(c.item, lang), 46))}</text>
-  ${flag}
-  <text x="104" y="${152 + top + size}" font-family="sans-serif" font-size="${size}" font-weight="bold" fill="#FF4A6E" letter-spacing="-4">${esc(num)}</text>
-  <text x="104" y="${208 + top + size}" font-family="sans-serif" font-size="46" font-weight="bold" fill="#17123A">${esc(cut(L(c.unit, lang), 38))}</text>
-  <rect x="104" y="${242 + top + size}" width="${Math.min(940, 420 + c.per.length * 22)}" height="72" rx="20" fill="#0FBF95"/>
-  <text x="130" y="${290 + top + size}" font-family="sans-serif" font-size="32" font-weight="600" fill="#FFFFFF">${esc(tr.yourShare)} ${esc(c.per)}</text>
-  <text x="104" y="544" font-family="sans-serif" font-size="26" font-weight="600" fill="#17123A" opacity="0.5">paljonkose.fi · ${esc(lang === "en" ? "calculation and sources on the page" : "laskutoimitus ja lähteet sivulla")}</text>
-</svg>`;
-}
-
-/* ── page ─────────────────────────────────────────────────────────────── */
+export const ogSvg = c => graphic(c);
 
 export function pageHtml(c, data, { site, also = [], ogUrl = null }) {
   const lang = c.lang || DEFAULT_LANG;
@@ -145,9 +125,10 @@ export function pageHtml(c, data, { site, also = [], ogUrl = null }) {
   const url    = `${site}${B}/p/${c.slug}/`;
   const imgUrl = ogUrl || `${url}og.png`;
   const desc = lang === "en"
-    ? `${L(c.item, lang)}: ${fm(c.item.amount)} € divided by a unit price of ${fm(c.cost)} €. Your share ${c.per}. Calculation and sources shown.`
-    : `${c.item.label}: ${fm(c.item.amount)} € jaettuna yksikköhinnalla ${fm(c.cost)} €. Sinun osuutesi ${c.per}. Laskutoimitus ja lähteet näkyvissä.`;
-  const badge  = (status) => `<span class="badge b-${status}">${STATUS[status] || status}</span>`;
+    ? `${L(c.item, lang)}: ${fm(c.item.amount)} € divided by a unit price of ${fm(c.cost)} €. Per resident ${c.per}. Calculation and sources shown.`
+    : `${c.item.label}: ${fm(c.item.amount)} € jaettuna yksikköhinnalla ${fm(c.cost)} €. Asukasta kohti ${c.per}. Laskutoimitus ja lähteet näkyvissä.`;
+  const statuses=lang==="en" ? {kasin:"Published figure",arvio:"Assumption",rajapinta:"Official data",muokattu:"Edited price",varaluku:"Fallback"} : STATUS;
+  const badge  = (status) => `<span class="badge b-${status}">${statuses[status] || status}</span>`;
 
   const alsoHtml = also.map(x =>
     `<a href="${site}${B}/p/${x.slug}/">${fm(x.count)} ${esc(L(x.unit, lang))}</a>`).join("\n    ");
@@ -168,6 +149,7 @@ export function pageHtml(c, data, { site, also = [], ogUrl = null }) {
 <meta property="og:title" content="${esc(c.title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${imgUrl}">
+<meta property="og:image:alt" content="${esc(desc)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -191,18 +173,18 @@ ${JSON.stringify({
   body{background:var(--bg);color:var(--ink);font-family:"Instrument Sans",system-ui,sans-serif;font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased}
   .wrap{max-width:560px;margin:0 auto;padding:22px 18px 60px}
   a.back{display:inline-block;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none;background:rgba(23,18,58,.09);border-radius:100px;padding:8px 15px;margin-bottom:20px}
-  .card{background:#fff;border-radius:26px;padding:24px 22px 26px;box-shadow:0 10px 0 rgba(23,18,58,.12)}
+  .card{overflow-wrap:anywhere;background:#fff;border-radius:26px;padding:24px 22px 26px;box-shadow:0 10px 0 rgba(23,18,58,.12)}
   .amount{font-weight:600;font-size:15px;color:var(--soft);margin:0 0 2px}
-  .count{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-variation-settings:"wdth" 88;font-size:clamp(52px,17vw,86px);line-height:.88;letter-spacing:-.045em;margin:0;color:var(--pop)}
+  .count{overflow-wrap:anywhere;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-variation-settings:"wdth" 88;font-size:clamp(52px,17vw,86px);line-height:.88;letter-spacing:-.045em;margin:0;color:var(--pop)}
   .what{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(17px,4.8vw,23px);margin:8px 0 0}
-  .share-line{background:var(--mint);color:#fff;border-radius:14px;padding:11px 14px;font-weight:600;font-size:15px;margin:18px 0 0}
+  .share-line{background:var(--mint);color:var(--ink);border-radius:14px;padding:11px 14px;font-weight:600;font-size:15px;margin:18px 0 0}
   .rival{background:#F0F4FF;border-left:4px solid #3B5BDB;border-radius:12px;
     padding:12px 14px;font-size:14px;margin:14px 0 0;line-height:1.5}
   .rival strong{display:block;margin-bottom:3px}
   .ennuste{background:#FFF3C4;border-left:4px solid #C99A00;border-radius:12px;padding:12px 14px;font-size:14px;margin:14px 0 0;line-height:1.5}
   .ennuste strong{display:block;margin-bottom:3px}
   .warn{background:var(--pop);color:#fff;border-radius:14px;padding:10px 14px;font-weight:600;font-size:14px;margin:12px 0 0}
-  .sum{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;line-height:1.75;background:rgba(23,18,58,.05);border-radius:14px;padding:14px 15px;overflow-x:auto;white-space:pre;margin:18px 0 0}
+  .sum{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;line-height:1.75;background:rgba(23,18,58,.05);border-radius:14px;padding:14px 15px;white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0 0}
   .op{color:var(--pop);font-weight:700}.res{font-weight:700}.from{color:var(--soft)}
   .note{font-size:13.5px;color:var(--soft);margin:12px 0 0}.note strong{color:var(--ink)}
   .badge{display:inline-block;border-radius:100px;padding:2px 9px;font-size:11px;font-weight:700;color:#fff;margin-right:6px}
@@ -219,11 +201,12 @@ ${JSON.stringify({
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="${site}/">← Paljonko se on?</a>
+  <a class="back" href="${site}${B}/">← ${esc(tr.siteName)}</a>
+  <a class="back" href="${lang==="en"?"":"/en"}/p/${c.slug}/">${esc(tr.otherLangName)}</a>
 
   <div class="card">
-    <p class="amount">${esc(eur(c.item.amount))} — ${esc(c.item.label)} on</p>
-    <p class="count">${fmt(c.count)}</p>
+    <p class="amount">${esc(er(c.item.amount))} — ${esc(L(c.item,lang))}</p>
+    <p class="count">${fm(c.count)}</p>
     <p class="what">${esc(L(c.unit, lang))}</p>
     ${`<p class="share-line">${esc(tr.yourShare)} ${esc(c.per)}${!kokoMaa(c.item) ? ` (${esc(tr.perPerson(c.asukas.replace("jokaista ", "")))})` : ""}</p>`}
     ${c.kilpailijat && c.kilpailijat.length ? `<p class="rival">
@@ -239,24 +222,29 @@ ${JSON.stringify({
       ${esc(tr.forecastTail)}</p>` : ""}
     ${c.edited ? `<p class="warn">${esc(tr.edited(fm(c.unit.cost), fm(c.cost)))}</p>` : ""}
 
+    <details><summary style="cursor:pointer;padding:16px 0;font-weight:700">${esc(tr.showCalc)}</summary>
     <div class="sum"><span>${fm(c.item.amount)} €</span>   <span class="from">${esc(L(c.item, lang))}</span>
 <span class="op">÷</span> <span>${fm(c.cost)} €</span>   <span class="from">${esc(L(c.unit, lang))} (${esc(tr.unitPrice)})</span>
 ────────────────────
 <span class="res">= ${fm(c.count)}</span>   <span class="from">${esc(L(c.unit, lang))}</span>${c.jaa > 0 ? `
-<span class="from">${esc(tr.leftOver(fm(Math.round(c.jaa))))}</span>` : ""}
+<span class="from">${esc(tr.leftOver(fm(c.jaa)))}</span>` : ""}
 
 <span>${fm(c.item.amount)} €</span>
 <span class="op">÷</span> <span>${fm(c.vakiluku)}</span>   <span class="from">${esc(tr.residents(kokoMaa(c.item) ? tr.wholeCountry : c.item.scope))}</span>
 ────────────────────
 <span class="res">= ${esc(c.per)}</span>   <span class="from">${esc(tr.perPerson(c.asukas))}</span></div>
 
-    <p class="note"><strong>${esc(tr.numerator)}</strong> ${badge(c.item.status)}${lahdeLinkit(c.item.id, tr) || esc(c.item.source?.name || "")}${N(c.item, lang) ? " — " + esc(N(c.item, lang)) : ""}${c.item.source?.retrieved ? ` · ${esc(tr.retrieved)} ` + new Date(c.item.source.retrieved).toLocaleDateString(tr.locale) : ""}</p>
-    <p class="note"><strong>${esc(tr.denominator)}</strong> ${badge(c.edited ? "muokattu" : c.unit.status)}${c.edited ? `${esc(tr.originalSource)} ${esc(c.unit.source?.name || "")}` : esc(c.unit.source?.name || "")}${N(c.unit, lang) ? " — " + esc(N(c.unit, lang)) : ""}</p>
+    <p class="note"><strong>${esc(tr.numerator)}</strong> ${badge(c.item.status)}${lahdeLinkit(c.item.id, tr) || sourceLink(c.item.source)}${N(c.item, lang) ? " — " + esc(N(c.item, lang)) : ""}${c.item.source?.retrieved ? ` · ${esc(tr.retrieved)} ` + new Date(c.item.source.retrieved).toLocaleDateString(tr.locale) : ""}</p>
+    <p class="note"><strong>${esc(tr.denominator)}</strong> ${badge(c.edited ? "muokattu" : c.unit.status)}${c.edited ? `${esc(tr.originalSource)} ${sourceLink(c.unit.source)}` : sourceLink(c.unit.source)}${N(c.unit, lang) ? " — " + esc(N(c.unit, lang)) : ""}</p>
     <p class="note"><strong>${esc(tr.caveatTitle)}</strong> ${kokoMaa(c.item)
       ? esc(tr.caveatState(L(c.unit, lang).replace(/^(uutta |kilometriä |new |kilometres of )/, "")))
       : esc(tr.caveatCity)}</p>
+    <a href="${lang==="en"?"/en/method/":"/menetelma/"}">${lang==="en"?"Method and sources":"Laskutapa ja lähteet"}</a>
+    </details>
 
+    <p><a href="${B}/s/?item=${esc(c.item.id)}&amp;unit=${esc(c.unit.id)}${c.edited ? "&amp;price="+c.cost : ""}">${lang==="en"?"Edit or share this calculation":"Muokkaa tai jaa laskelma"} ↗</a></p>
     <div class="acts">
+      <button id="native" hidden>${lang==="en"?"Share":"Jaa"}</button>
       <button id="copy">${esc(tr.copyLink)}</button>
       <a class="alt" href="${imgUrl}" download="${esc(c.slug)}.png">${esc(tr.downloadImage)}</a>
     </div>
@@ -268,8 +256,16 @@ ${JSON.stringify({
   </div>
 </div>
 <script>
+const shared = document.getElementById("native");
+if(navigator.share){
+  shared.hidden=false;
+  shared.onclick=async()=>{
+    try { await navigator.share({title:document.title,url:location.href}); }
+    catch (error) { if(error.name!=="AbortError") shared.hidden=true; }
+  };
+}
 document.getElementById("copy").addEventListener("click", async function(){
-  var t = ${JSON.stringify(`${c.title}. ${T(c.lang || DEFAULT_LANG).yourShare} ${c.per}. ${url}`)};
+  var t = ${JSON.stringify(url)};
   try { await navigator.clipboard.writeText(t); this.textContent = ${JSON.stringify(tr.copied)}; }
   catch(e) { this.textContent = ${JSON.stringify(tr.copyFailed)}; }
   var self = this; setTimeout(function(){ self.textContent = ${JSON.stringify(tr.copyLink)}; }, 2000);
@@ -283,7 +279,7 @@ document.getElementById("copy").addEventListener("click", async function(){
    The tax itself is computed in vero.mjs. Here the state's share of it is
    split by top-level budget category. Not tax advice. */
 export function verokuitti(data, vuosiansio, kuntavero = VERO_2026.kuntavero) {
-  const tulo = Math.max(0, Math.round(vuosiansio));
+  const tulo = parseEuros(vuosiansio);
   if (!tulo) return null;
 
   const v = laskeVero(tulo, kuntavero);
@@ -318,7 +314,7 @@ export function shell({ title, desc, site, body, path = "/", lang = DEFAULT_LANG
 ${altPath ? `<link rel="alternate" hreflang="${lang === "en" ? "fi" : "en"}" href="${site}${altPath}">` : ""}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${site}/og-default.png">
+<meta property="og:image" content="${site}${base(lang)}/og-default.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFD84D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -337,6 +333,17 @@ ${altPath ? `<link rel="alternate" hreflang="${lang === "en" ? "fi" : "en"}" hre
  .card{background:#fff;border-radius:20px;padding:22px;margin:0 0 18px;
    box-shadow:0 2px 0 rgba(0,0,0,.08)}
  table{width:100%;border-collapse:collapse;font-size:15px}
+ .card{overflow-wrap:anywhere}
+ .card input{min-width:0}
+ @media(max-width:700px){
+   .purchase td.basis{text-align:left}
+   .card .num{overflow-wrap:normal}
+   :is(.projects,.purchase) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+   :is(.projects,.purchase) tr{display:block;padding:10px 0;border-bottom:1px solid #ddd}
+   :is(.projects,.purchase) td{display:block;border:0;padding:4px 0}
+   :is(.projects,.purchase) td.num{display:flex;justify-content:space-between;gap:12px}
+   :is(.projects,.purchase) td.num::before{content:attr(data-label);font-weight:400;color:var(--ink)}
+ }
  th,td{padding:9px 6px;text-align:right;border-bottom:1px solid #EDEDED}
  th:first-child,td:first-child{text-align:left}
  th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);
@@ -362,6 +369,24 @@ ${altPath ? `<link rel="alternate" hreflang="${lang === "en" ? "fi" : "en"}" hre
    background:var(--ink);color:#fff;cursor:pointer}
  .bar{height:7px;background:#EDEDED;border-radius:4px;overflow:hidden;margin-top:5px}
  .bar i{display:block;height:100%;background:var(--pop)}
+ /* packages (/ratkaisut/) */
+ h2{font-family:"Bricolage Grotesque",serif;font-size:15px;text-transform:uppercase;
+   letter-spacing:.06em;color:var(--mut);margin:22px 0 6px}
+ .card h2:first-child{margin-top:0}
+ .amount-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+ .big{font-family:"Bricolage Grotesque",serif;font-size:clamp(30px,8vw,48px);
+   font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+ .pairnote{font-size:14px;margin:0 0 12px;color:#3a3a3a}
+ .plans{list-style:none;margin:0;padding:0}
+ .plans li{padding:12px 0;border-bottom:1px solid #EDEDED}
+ .plans li:last-child{border-bottom:none}
+ .plans a{font-weight:600;font-size:17px}
+ .ev{margin:0;padding-left:18px;font-size:14px}
+ .ev li{margin-bottom:6px}
+ .basis{font-size:13px;color:var(--mut);text-align:left}
+ .leftover{margin-top:10px}
+ .spots{margin:0 0 18px;padding-left:18px;font-size:14px;color:#3a3a3a}
+ .spots li{margin-bottom:6px}
 </style></head>
 <body><div class="wrap">
 <div class="topbar">
@@ -369,13 +394,17 @@ ${altPath ? `<link rel="alternate" hreflang="${lang === "en" ? "fi" : "en"}" hre
   ${altPath ? `<a class="lang" href="${altPath}">${esc(tr.otherLangName)}</a>` : ""}
 </div>
 ${body}
+<footer style="display:flex;flex-wrap:wrap;gap:16px;margin-top:24px">
+  ${lang==="en" ? '<a href="/en/">Calculator</a><a href="/en/solutions/">Solutions</a><a href="/en/overruns/">Projects</a><a href="/en/tax-receipt/">Tax receipt</a><a href="/en/method/">Sources</a>' : '<a href="/">Laskuri</a><a href="/ratkaisut/">Ratkaisut</a><a href="/ylitykset/">Hankkeet</a><a href="/kuitti/">Verokuitti</a><a href="/menetelma/">Lähteet</a>'}
+  <a href="https://github.com/kirbac1/paljonkose/issues/new">${lang==="en"?"Report an error":"Ilmoita virheestä"} ↗</a>
+</footer>
 </div></body></html>`;
 }
 
 /* ── Overrun register ─────────────────────────────────────────────── */
 export function ylityksetHtml(data, { site, lang = DEFAULT_LANG }) {
   const tr = T(lang), pp = P(lang), B = base(lang);
-  const fm = n => fmtL(n, lang), er = a => eurL(a, lang);
+  const er = a => fmtL(a, lang) + " €";
   const rivit = data.items
     .filter(i => i.arvio && (!i.tuleva || i.vainRekisteri) && !i.johdettu && i.arvio > 0)
     .map(i => ({ ...i, suhde: i.amount / i.arvio, ero: i.amount - i.arvio }))
@@ -386,16 +415,16 @@ export function ylityksetHtml(data, { site, lang = DEFAULT_LANG }) {
 <h1>${esc(tr.overrunsTitle)}</h1>
 <p class="lede">${esc(tr.overrunsLede)}</p>
 <div class="card">
-<table><thead><tr>
+<table class="projects"><thead><tr>
   <th>${esc(tr.colProject)}</th><th>${esc(tr.colEstimate)}</th><th>${esc(tr.colActual)}</th><th>${esc(tr.colDiff)}</th><th>${esc(tr.colRatio)}</th>
 </tr></thead><tbody>
 ${rivit.map(r => `<tr>
   <td>${esc(L(r, lang))}${r.vainRekisteri ? ` <span class="mark">${
     esc(lang === "en" ? "not public money" : "ei julkista rahaa")}</span>` : ""}<span class="sub">${esc(N(r, lang))}</span><span class="sub src">${esc(tr.sources)} ${lahdeLinkit(r.id, tr)}</span></td>
-  <td class="num">${er(r.arvio)}</td>
-  <td class="num">${er(r.amount)}</td>
-  <td class="num ${r.ero > 0 ? "pop" : ""}">${r.ero > 0 ? "+" : "−"}${er(Math.abs(r.ero))}</td>
-  <td class="num ${r.suhde > 1 ? "pop" : ""}">${r.suhde.toLocaleString(tr.locale,
+  <td data-label="${esc(tr.colEstimate)}" class="num">${er(r.arvio)}</td>
+  <td data-label="${esc(tr.colActual)}" class="num">${er(r.amount)}</td>
+  <td data-label="${esc(tr.colDiff)}" class="num ${r.ero > 0 ? "pop" : ""}">${r.ero > 0 ? "+" : "−"}${er(Math.abs(r.ero))}</td>
+  <td data-label="${esc(tr.colRatio)}" class="num ${r.suhde > 1 ? "pop" : ""}">${r.suhde.toLocaleString(tr.locale,
       { minimumFractionDigits: 2, maximumFractionDigits: 2 })}×</td>
 </tr>`).join("")}
 </tbody></table>
@@ -407,8 +436,8 @@ ${h ? `<div class="card">${tr.medianLine(h.mediaani.toLocaleString(tr.locale,
   return shell({ title: tr.overrunsTitle, path: `${B}/${pp.overruns}/`, site, body, lang,
     altPath: lang === "en" ? "/ylitykset/" : "/en/overruns/",
     desc: lang === "en"
-      ? `Cost estimates and final prices for Finnish megaprojects. ${rivit.length} projects.`
-      : `Suomalaisten suurhankkeiden kustannusarviot ja toteutuneet hinnat. ${rivit.length} hanketta.` });
+      ? `Original and updated figures for Finnish megaprojects. ${rivit.length} projects.`
+      : `Suomalaisten suurhankkeiden kustannusvertailu. ${rivit.length} hanketta.` });
 }
 
 /* ── Tax receipt ───────────────────────────────────────────────────── */
@@ -420,12 +449,16 @@ export function kuittiHtml(data, ansio, { site, lang = DEFAULT_LANG }) {
 <h1>${esc(tr.receiptTitle)}</h1>
 <p class="lede">${esc(tr.receiptLede)}</p>
 <div class="card">
+  <script>${parseEuros.toString()}</script>
   <form onsubmit="event.preventDefault();
-    const v=this.ansio.value.replace(/\\D/g,''); if(v) location.href='${B}/${pp.receipt}/'+v+'/';">
+    const v=parseEuros(this.ansio.value, 5000000);
+    if(v) location.href='${B}/${pp.receipt}/'+v+'/';
+    else this.querySelector('small').hidden=false;">
+    <small hidden role="alert">${lang === "en" ? "Enter a positive amount up to" : "Syötä positiivinen summa, enintään"} ${fm(5000000)} €.</small>
     <label style="font-size:14px;font-weight:600;display:block;margin-bottom:7px">
       ${esc(tr.grossIncome)}</label>
     <div style="display:flex;gap:9px;flex-wrap:wrap">
-      <input name="ansio" inputmode="numeric" placeholder="45000"
+      <input name="ansio" inputmode="decimal" placeholder="45000"
         value="${k ? k.tulo : ""}"><button>${esc(tr.calculate)}</button>
     </div>
   </form>
@@ -482,17 +515,21 @@ ${k.rivit.map(r => `<tr>
 export function summaHtml(data, summa, { site, lang = DEFAULT_LANG }) {
   const tr = T(lang), pp = P(lang), B = base(lang);
   const fm = n => fmtL(n, lang);
-  const s = Math.max(0, Math.round(summa));
+  const s = Math.max(0, summa);
   const yks = data.units;
-  const rivit = yks.map(u => ({ u, n: Math.floor(s / u.cost) })).filter(r => r.n > 0);
+  const rivit = yks.map(u => ({ u, n: divideEuros(s, u.cost).count })).filter(r => r.n > 0);
   const body = `
 <h1>${fm(s)} €</h1>
 <p class="lede">${esc(tr.sumLede)}</p>
 <div class="card">
+  <script>${parseEuros.toString()}</script>
   <form onsubmit="event.preventDefault();
-    const v=this.summa.value.replace(/[^\\d]/g,''); if(v) location.href='${B}/${pp.sum}/'+v+'/';">
+    const v=parseEuros(this.summa.value, 1e12);
+    if(v) location.href='${B}/${pp.sum}/'+v+'/';
+    else this.querySelector('small').hidden=false;">
+    <small hidden role="alert">${lang === "en" ? "Enter a positive amount up to" : "Syötä positiivinen summa, enintään"} ${fm(1e12)} €.</small>
     <div style="display:flex;gap:9px;flex-wrap:wrap">
-      <input name="summa" inputmode="numeric" placeholder="340000000" value="${s || ""}">
+      <input name="summa" inputmode="decimal" placeholder="340000000" value="${s || ""}">
       <button>${esc(tr.calculate)}</button>
     </div>
   </form>
@@ -502,8 +539,7 @@ ${rivit.map(r => `<tr><td>${esc(L(r.u, lang))}<span class="sub">à ${fm(r.u.cost
   N(r.u, lang) ? " — " + esc(N(r.u, lang)) : ""}</span></td>
   <td class="num pop">${fm(r.n)}</td></tr>`).join("")}
 </tbody></table></div>` : `<div class="card">${esc(tr.sumEmpty)}</div>`}
-${s > 0 ? `<div class="card">${tr.sumPerCapita((s / data.vakiluku).toLocaleString(tr.locale,
-    { maximumFractionDigits: 2 }) + " €")}</div>` : ""}
+${s > 0 ? `<div class="card">${tr.sumPerCapita(esc(perPerson(s / data.vakiluku, tr.locale)))}</div>` : ""}
 <p class="note"><strong>${esc(tr.caveatTitle)}</strong> ${esc(tr.sumCaveat)}</p>`;
 
   return shell({ title: s ? `${fm(s)} €` : tr.sumTitle,
@@ -513,4 +549,227 @@ ${s > 0 ? `<div class="card">${tr.sumPerCapita((s / data.vakiluku).toLocaleStrin
       ? (lang === "en" ? `${fm(s)} € translated into everyday units.`
                        : `${fm(s)} € muutettuna vertailukelpoisiksi yksiköiksi.`)
       : (lang === "en" ? "Enter a sum." : "Syötä summa.") });
+}
+
+/* ── Packages: what a sum could solve ──────────────────────────────────
+   alternatives.json is the only data on this site that is composed
+   rather than measured, so these two pages carry more provenance than
+   anything else here: the evidence for the problem, the basis for every
+   line, the running cost the package commits the payer to next year,
+   and the body that could actually decide it. See ALTERNATIVES.md.    */
+
+/** Money at any magnitude. eurL() reports anything under a million as
+ *  "0 M€", which is exactly the range most of these packages live in. */
+const rahaL = (a, lang) => {
+  const loc = T(lang).locale;
+  if (a >= 1e9) return (a / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang === "en" ? " bn €" : " mrd €");
+  if (a >= 1e6) return (a / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 }) + " M€";
+  return new Intl.NumberFormat(loc).format(Math.round(a)) + " €";
+};
+
+const PLAN_TXT = (p, key, lang) =>
+  (lang === "en" && p[`${key}_en`]) ? p[`${key}_en`] : p[key];
+
+const planPath = (id, lang) => `${base(lang)}/${P(lang).solutions}/${id}/`;
+
+/** Same sum, same payer — the only pairing in which one package is a
+ *  real alternative to another rather than a change of subject. */
+export const planRivals = (alt, plan) =>
+  (alt?.plans ?? []).filter(
+    x => x.id !== plan.id && x.scope === plan.scope && x.budget === plan.budget);
+
+const SCOPE_ORDER = ["tampere", "helsinki", "turku", "oulu", "uusimaa", "valtio"];
+
+const scopeLabel = (data, id, lang) => {
+  const s = data.scopes?.[id];
+  return s ? L(s, lang) : id;
+};
+
+/** The sums, grouped so that two answers to one sum stay together. */
+function planGroups(data, alt, lang) {
+  const map = new Map();
+  for (const p of alt?.plans ?? []) {
+    const key = `${p.scope}|${p.budget}|${p.kind}`;
+    if (!map.has(key)) map.set(key, { scope: p.scope, budget: p.budget, kind: p.kind, plans: [] });
+    map.get(key).plans.push(p);
+  }
+  return [...map.values()].sort((a, b) => {
+    const s = SCOPE_ORDER.indexOf(a.scope) - SCOPE_ORDER.indexOf(b.scope);
+    return s !== 0 ? s : a.budget - b.budget;
+  });
+}
+
+const kindMark = (kind, lang) =>
+  kind === "vuosittainen" ? T(lang).kindYearly : T(lang).kindOnce;
+
+/* ── Packages: index ───────────────────────────────────────────────── */
+export function ratkaisutHtml(data, alt, { site, lang = DEFAULT_LANG }) {
+  const tr = T(lang), pp = P(lang), B = base(lang);
+  const groups = planGroups(data, alt, lang);
+
+  const cards = groups.map(g => {
+    const pair = g.plans.length > 1;
+    return `
+<div class="card">
+  <p class="amount-row"><span class="big">${esc(rahaL(g.budget, lang))}</span>
+    <span class="mark">${esc(kindMark(g.kind, lang))}</span>
+    <span class="mark">${esc(scopeLabel(data, g.scope, lang))}</span></p>
+  ${pair ? `<p class="pairnote"><strong>${esc(tr.sameSumTitle)}</strong> ${esc(tr.sameSumBody)}</p>` : ""}
+  <ul class="plans">
+  ${g.plans.map(p => `<li>
+    <a href="${planPath(p.id, lang)}">${esc(PLAN_TXT(p, "title", lang))}</a>
+    <span class="sub">${esc(PLAN_TXT(p, "problem", lang))}</span>
+    <span class="mark">${esc(tr.confidenceLabel[p.confidence] ?? p.confidence)}</span>
+  </li>`).join("")}
+  </ul>
+</div>`;
+  }).join("");
+
+  const body = `
+<h1>${esc(tr.solutionsTitle)}</h1>
+<p class="lede">${esc(tr.solutionsLede)}</p>
+<p class="note"><strong>${esc(tr.solutionsWhatTitle)}</strong> ${esc(tr.solutionsWhat)}</p>
+${groups.length ? cards : `<div class="card"><p>${esc(tr.solutionsEmpty)}</p></div>`}
+<p class="note"><strong>${esc(tr.caveatTitle)}</strong> ${esc(tr.solutionsCaveat)}</p>`;
+
+  return shell({
+    title: tr.solutionsTitle, path: `${B}/${pp.solutions}/`, site, body, lang,
+    altPath: lang === "en" ? "/ratkaisut/" : "/en/solutions/",
+    desc: lang === "en"
+      ? `What a given sum of public money could solve, and what exactly it would buy. ${alt?.plans?.length ?? 0} composed packages, every line sourced.`
+      : `Mitä tietty summa julkista rahaa voisi ratkaista ja mitä sillä tarkalleen ostettaisiin. ${alt?.plans?.length ?? 0} koottua pakettia, jokainen rivi lähteineen.`
+  });
+}
+
+/* ── Packages: one package ─────────────────────────────────────────── */
+export function ratkaisuHtml(data, alt, id, { site, lang = DEFAULT_LANG }) {
+  const plan = (alt?.plans ?? []).find(p => p.id === id);
+  if (!plan) return null;
+
+  const tr = T(lang), pp = P(lang), B = base(lang);
+  const units = new Map((data.units ?? []).map(u => [u.id, u]));
+  const spent = plan.lines.reduce((a, l) => a + l.amount, 0);
+  const left = Math.round((plan.budget - spent) * 100) / 100;
+  const spots = (lang === "en" ? plan.blindspots_en : plan.blindspots) ?? [];
+  const rivals = planRivals(alt, plan);
+
+  const rows = plan.lines.map(l => {
+    const u = l.unit ? units.get(l.unit) : null;
+    /* The basis is the whole point of the line: either one of the site's
+       own unit prices, which the reader can already argue with on the
+       front page, or a named source. There is no third option. */
+    const basis = u
+      ? esc(tr.basisUnit(new Intl.NumberFormat(tr.locale).format(l.count),
+                         L(u, lang),
+                         new Intl.NumberFormat(tr.locale).format(u.cost)))
+      : (l.source
+          ? `<a href="${esc(l.source.url)}" rel="nofollow noopener">${esc(l.source.publisher)}</a>${
+              l.source.date ? ` <span class="sub">${esc(l.source.date)}</span>` : ""}`
+          : "");
+    return `<tr>
+      <td>${esc(PLAN_TXT(l, "label", lang))}${
+        PLAN_TXT(l, "note", lang) ? `<span class="sub">${esc(PLAN_TXT(l, "note", lang))}</span>` : ""}</td>
+      <td class="num" data-label="${esc(tr.colCost)}">${fmtL(l.amount, lang)} €</td>
+      <td class="basis">${basis}</td>
+    </tr>`;
+  }).join("");
+
+  const body = `
+<p class="amount-row"><span class="big">${esc(rahaL(plan.budget, lang))}</span>
+  <span class="mark">${esc(kindMark(plan.kind, lang))}</span>
+  <span class="mark">${esc(scopeLabel(data, plan.scope, lang))}</span>
+  <span class="mark">${esc(tr.confidenceLabel[plan.confidence] ?? plan.confidence)}</span></p>
+<h1>${esc(PLAN_TXT(plan, "title", lang))}</h1>
+
+<div class="card">
+  <h2>${esc(tr.whatItBuys)}</h2>
+  <table class="purchase"><thead><tr>
+    <th>${esc(tr.colLine)}</th><th>${esc(tr.colCost)}</th><th>${esc(tr.colBasis)}</th>
+  </tr></thead><tbody>${rows}</tbody></table>
+  ${left >= 0.005 ? `<p class="sub leftover">${esc(tr.leftUnallocated(
+      new Intl.NumberFormat(tr.locale).format(left)))}</p>` : ""}
+</div>
+
+<div class="card">
+  <h2>${esc(tr.theProblem)}</h2>
+  <p>${esc(PLAN_TXT(plan, "problem", lang))}</p>
+  <h2>${esc(tr.theUrgency)}</h2>
+  <p>${esc(PLAN_TXT(plan, "urgency", lang))}</p>
+  <h2>${esc(tr.theEvidence)}</h2>
+  <ul class="ev">
+  ${plan.evidence.map(e => `<li><a href="${esc(e.url)}" rel="nofollow noopener">${esc(e.publisher)}</a>
+    — ${esc(e.figure)} <span class="sub">${esc(e.date)}</span></li>`).join("")}
+  </ul>
+</div>
+
+<div class="card">
+  <h2>${esc(tr.runningTitle)}</h2>
+  <p class="${plan.recurring.amount > 0 ? "pop" : ""}">${
+    plan.recurring.amount > 0
+      ? esc(tr.runningYearly(new Intl.NumberFormat(tr.locale).format(plan.recurring.amount)))
+      : esc(tr.runningNone)}</p>
+  <p class="sub">${esc(PLAN_TXT(plan.recurring, "note", lang))}</p>
+</div>
+
+<div class="card">
+  <h2>${esc(tr.whoDecides)}</h2>
+  <p>${esc(PLAN_TXT(plan, "deciderBody", lang))}</p>
+  <h2>${esc(tr.theTradeoff)}</h2>
+  <p>${esc(PLAN_TXT(plan, "tradeoff", lang))}</p>
+</div>
+
+${rivals.length ? `<div class="card">
+  <h2>${esc(tr.sameSumTitle)}</h2>
+  <p>${esc(tr.sameSumBody)}</p>
+  <ul class="plans">${rivals.map(r => `<li><a href="${planPath(r.id, lang)}">${
+    esc(PLAN_TXT(r, "title", lang))}</a><span class="sub">${
+    esc(PLAN_TXT(r, "problem", lang))}</span></li>`).join("")}</ul>
+</div>` : ""}
+
+<p class="note"><strong>${esc(tr.blindSpots)}</strong></p>
+<ul class="spots">${spots.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+<p class="note"><strong>${esc(tr.caveatTitle)}</strong> ${esc(tr.solutionsCaveat)}</p>
+<p class="back"><a href="${B}/${pp.solutions}/">← ${esc(tr.solutionsAll)}</a></p>`;
+
+  return shell({
+    title: PLAN_TXT(plan, "title", lang),
+    path: planPath(plan.id, lang), site, body, lang,
+    altPath: lang === "en" ? `/ratkaisut/${plan.id}/` : `/en/solutions/${plan.id}/`,
+    desc: `${rahaL(plan.budget, lang)} — ${PLAN_TXT(plan, "problem", lang)}`
+  });
+}
+
+export function methodHtml(data,{site,lang=DEFAULT_LANG}) {
+  const en=lang==="en";
+  const title=en?"How we calculate":"Näin laskemme";
+  const desc=en?"Sources, assumptions and dates for public spending comparisons.":"Julkisten menojen vertailun lähteet, oletukset ja ajankohdat.";
+  const path=en?"/en/method/":"/menetelma/";
+  const definitions=en?[
+    ["The calculator","We divide the amount by the unit price in cents. Whole units are rounded down and any remainder is shown in the calculation. When the amount buys less than one unit we show a fraction."],
+    ["Price labels","Published figures come from the linked documents. Grocery shopping, nurse employment costs, road repairs and daycare centres use illustrative prices. Editing a price changes the comparison only."],
+    ["Local and household examples","Per-resident amounts use the population of the indicated area. The municipality tool divides the whole amount by the selected town’s 2025 population. A household equivalent is your monthly budget multiplied by the amount divided by the original 2026 state budget. Neither figure is a personal tax bill."],
+    ["Budgets and estimates","We compare original state budgets in nominal euros. Project figures include later estimates as well as completed costs. Changes in scope and inflation can affect the difference. The scenario multiplier is the median of six public project ratios, excluding Olkiluoto 3."],
+    ["Tax receipt","The 2026 estimate includes standard deductions and the earned income credit. The assumed municipality rate is 7.57%. Employee insurance is estimated separately. Allocation uses original 2026 appropriations."],
+    ["Sharing","A shared link includes the selected amount or spending item, measure and any edited price. Anyone with the link can see these. Household and municipality settings stay on your device. Error reports open GitHub. Avoid posting private information."]
+  ]:[
+    ["Laskuri","Jaamme summan yksikköhinnalla sentteinä. Näytämme kokonaiset yksiköt ja laskelman yhteydessä yli jäävän summan. Jos raha ei riitä yhteen yksikköön, näytämme osuuden."],
+    ["Hinnat","Julkaistut luvut ovat linkitetyistä lähteistä. Ruokaostosten, hoitajan työllistämisen, tienkorjauksen ja päiväkodin hinnat ovat esimerkkejä. Voit muuttaa hintaa omassa laskelmassasi."],
+    ["Kunta ja kotitalous","Asukaskohtainen summa perustuu valitun alueen väkilukuun. Kuntavertailussa koko summa jaetaan valitsemasi kunnan vuoden 2025 väkiluvulla. Kotitalousvertailussa kuukausibudjetti kerrotaan summan osuudella valtion vuoden 2026 talousarviosta. Luvut eivät kuvaa omaa verolaskuasi."],
+    ["Budjetit ja arviot","Vertaamme varsinaisia talousarvioita ilman inflaatiokorjausta. Hankevertailussa on sekä päivitettyjä arvioita että toteumia. Laajuus ja hintataso voivat muuttua. Esimerkkikerroin on kuuden julkisen hankkeen kustannussuhteen mediaani ilman Olkiluoto 3:a."],
+    ["Verokuitti","Vuoden 2026 arvio huomioi tavanomaiset vähennykset ja työtulovähennyksen. Kunnallisveron oletus on 7,57 %. Työntekijän vakuutusmaksut arvioidaan erikseen. Jako perustuu vuoden 2026 varsinaisen talousarvion määrärahoihin."],
+    ["Jakaminen","Linkistä näkyvät summa tai menoerä, mittari ja muokattu hinta. Jokainen linkin saanut voi nähdä tiedot. Kotitalouden budjetti ja kuntavalinta jäävät laitteellesi. Virheilmoitus avaa GitHubin. Älä julkaise henkilötietoja."]
+  ];
+  const rows=list=>list.map(x=>`<li><strong>${esc(L(x,lang))}</strong> · ${fmtL(x.amount??x.cost,lang)} €<br>${esc(N(x,lang))} · ${sourceLink(x.source)}</li>`).join("");
+  const body=`<h1>${title}</h1><p class="lede">${desc}</p>
+  <div class="card">${definitions.map(([h,p])=>`<h2>${h}</h2><p>${p}</p>`).join("")}</div>
+  <div class="card"><h2>${en?"Sources checked 23 Dec 2026":"Lähteet tarkistettu 23.12.2026"}</h2>
+  <ul class="ev">
+    <li><a href="https://pxdata.stat.fi/PxWeb/api/v1/fi/StatFin/vaerak/11ra.px">StatFin 11ra · 31.12.2025</a></li>
+    ${[2024,2025,2026].map(year=>`<li><a href="https://budjetti.vm.fi/sisalto.jsp?lang=fi&amp;maindoc=%2F${year}%2Fltae1%2FhallituksenEsitys%2FhallituksenEsitys.xml&amp;opennode=0%3A1%3A3%3A5%3A&amp;year=${year}">VM · ${year} · ${en?"Original appropriations":"Alkuperäiset määrärahat"}</a></li>`).join("")}
+    <li><a href="https://www.finlex.fi/fi/lainsaadanto/2025/1140">Finlex 1140/2025</a> · <a href="https://www.vero.fi/en/businesses-and-corporations/taxes-and-charges/being-an-employer/social-insurance-contributions/">Vero 2026</a></li>
+  </ul>
+  <details><summary>${en?"Unit prices":"Yksikköhinnat"}</summary><ul class="ev">${rows(data.units)}</ul></details>
+  <details><summary>${en?"Spending and project figures":"Menoerät ja hankkeet"}</summary><ul class="ev">${rows(data.items)}</ul></details>
+  </div>`;
+  return shell({title,desc,site,path,lang,body,altPath:en?"/menetelma/":"/en/method/"});
 }

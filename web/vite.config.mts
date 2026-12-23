@@ -11,6 +11,7 @@ export default defineConfig({
   server: {
     // In development, data and pages come from the existing Express server.
     proxy: {
+      "^/(en/)?(social/|menetelma/|method/|ratkaisut/|solutions/|tax-receipt/|overruns/|p/)": "http://localhost:3000",
       "/api": "http://localhost:3000",
       "/p": "http://localhost:3000",
       "/ylitykset": "http://localhost:3000",

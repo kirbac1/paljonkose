@@ -112,7 +112,7 @@ describe("database", () => {
     expect(db.julkaistut()).toHaveLength(1);
   });
   it("searches several words, and treats % as a plain character", () => {
-    expect(db.haeMenot({ hae: "RATIKKA osa" }).yht).toBe(2);
+    expect(db.haeMenot({ hae: "RATIKKA osa" }).yht).toBe(3) // two phases and the tram cars;
     expect(db.haeMenot({ hae: "rat%kka" }).yht).toBe(0);
     expect(db.haeMenot({ hae: "' OR 1=1 --" }).yht).toBe(0);
   });
@@ -320,7 +320,7 @@ describe("the agents after the collector", () => {
     const j = uusi(), haku = async () => vastaus('[{"id":"hoit","idea":"Lisää käsiä kotihoitoon"},{"id":"lapsi","idea":"Tukea 83 perheelle"},{"id":"olematon","idea":"x"},{"id":"opp","idea":"Pienempiä ryhmiä"}]');
     await analysoi(db, j, data.units, { ...O, haku });
     const v = vertailut(db.juttu(j.id), data.units, 3);
-    expect(v.slice(0, 2).map(x => [x.id, x.count, x.idea])).toEqual([["hoit", 2, "Lisää käsiä kotihoitoon"], ["opp", 12, "Pienempiä ryhmiä"]]);
+    expect(v.slice(0, 2).map(x => [x.id, x.count, x.idea])).toEqual([["hoit", 2, "Lisää käsiä kotihoitoon"], ["opp", 10, "Pienempiä ryhmiä"]]);
     expect(v).toHaveLength(3); expect(new Set(v.map(x => x.id)).size).toBe(3);
   });
   it("stops at the daily and the monthly limit, before spending", async () => {

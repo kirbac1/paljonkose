@@ -1,6 +1,7 @@
+import { perPerson } from "../../../files/money.mjs";
 import type { Calculation, Dataset, Lang } from "../types";
 import { demonym, label, note, UI } from "../i18n";
-import { eur, num } from "../lib/format";
+import { eur, fraction, num } from "../lib/format";
 import { forecast, rivals } from "../lib/calc";
 
 interface Props { calc: Calculation; data: Dataset; lang: Lang }
@@ -29,10 +30,10 @@ export function CalculationDetail({ calc, data, lang }: Props) {
           <span className="op">÷</span> <span>{num(calc.cost, lang)} €</span>{" "}
           <span className="from">{label(unit, lang)}</span>
           {"\n────────────────────\n"}
-          <span className="res">= {num(calc.count, lang)}</span>{" "}
+          <span className="res">= {calc.fraction == null ? num(calc.count, lang) : fraction(calc.fraction, lang)}</span>{" "}
           <span className="from">{label(unit, lang)}</span>
           {calc.remainder > 0 && calc.count > 0 && (
-            <>{"\n"}<span className="from">{t.leftOver(eur(calc.remainder, lang))}</span></>
+            <>{"\n"}<span className="from">{t.leftOver(num(calc.remainder, lang) + " €")}</span></>
           )}
           {"\n\n"}
           <span>{num(item.amount, lang)} €</span>
@@ -40,10 +41,10 @@ export function CalculationDetail({ calc, data, lang }: Props) {
           <span className="op">÷</span> <span>{num(item.vakiluku, lang)}</span>{" "}
           <span className="from">{t.residents(scopeName)}</span>
           {"\n────────────────────\n"}
-          <span className="res">= {eur(calc.perCapita, lang)}</span>{" "}
+          <span className="res">= {perPerson(calc.perCapita, lang)}</span>{" "}
           <span className="from">{t.per(demonym(item.scope, lang))}</span>
         </div>
-      </details>
+
 
       {calc.edited && (
         <p className="warn">{t.edited(eur(unit.cost, lang), eur(calc.cost, lang))}</p>
@@ -76,11 +77,11 @@ export function CalculationDetail({ calc, data, lang }: Props) {
       )}
 
       <p className="note">
-        <strong>{t.numerator}</strong> {item.source?.name ?? ""}
+        <strong>{t.numerator}</strong> {item.source?.docs ? <a href={item.source.docs}>{item.source.name}</a> : item.source?.name}
         {note(item, lang) && ` — ${note(item, lang)}`}
       </p>
       <p className="note">
-        <strong>{t.denominator}</strong> {unit.source?.name ?? ""}
+        <strong>{t.denominator}</strong> {unit.source?.docs ? <a href={unit.source.docs}>{unit.source.name}</a> : unit.source?.name}
         {note(unit, lang) && ` — ${note(unit, lang)}`}
       </p>
       <p className="note">
@@ -90,9 +91,12 @@ export function CalculationDetail({ calc, data, lang }: Props) {
             ? "The division assumes a euro is a euro. In reality money is tied to a budget line and an administrative branch, and these are not paid from the same pot. The figure shows scale, not a workable alternative."
             : "Jakolasku olettaa että euro on euro. Oikeasti raha on sidottu momenttiin ja hallinnonalaan, eikä näitä makseta samasta pussista. Luku kertoo mittasuhteen, ei toteutettavaa vaihtoehtoa."
           : lang === "en"
-            ? "This is the city's own money, so the comparison is closer to a real alternative. Even so, investment and operating budgets are separate lines, and health and social services are now paid by the wellbeing services county."
-            : "Tämä on kaupungin omaa rahaa, joten vertailu on lähempänä aitoa vaihtoehtoa. Silti: investointi ja käyttötalous ovat eri momentteja, eikä sote-palveluita enää makseta kaupungin kassasta."}
+            ? "The per-resident figure shows scale. Several municipalities, the state or private investors may share the cost."
+            : "Asukaskohtainen luku kuvaa hankkeen mittakaavaa. Rahoittajina voi olla useita kuntia, valtio tai yksityisiä tahoja."}
       </p>
+      {item.source?.docs && <p className="muted">{lang==="en"?"Source reviewed 23 Dec 2026":"Lähde tarkistettu 23.12.2026"}</p>}
+      <a className="more" href={lang==="en"?"/en/method/":"/menetelma/"}>{lang==="en"?"Method and sources":"Laskutapa ja lähteet"} ↗</a>
+      </details>
     </>
   );
 }

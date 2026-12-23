@@ -73,7 +73,36 @@ test("the ticking clock advances", async ({ page }) => {
 });
 
 test("the share button does not raise a console error", async ({ page }) => {
-  await page.getByRole("button", { name: "Kopioi ja jaa" }).click();
+  await page.getByRole("button", { name: "Jaa laskelma" }).click();
   await page.waitForTimeout(200);
   expect(page.errors).toEqual([]);
+});
+
+test("decimal input is preserved and negatives are rejected", async ({ page }) => {
+  const sum = page.getByLabel("Summa euroina");
+  await sum.fill("-150");
+  await expect(page.getByRole("button", { name: "Paljonko se on?" })).toBeDisabled();
+  await sum.fill("150,50");
+  await sum.press("Enter");
+  await page.getByLabel("Yksikköhinta euroina").fill("0,25");
+  await expect(page.getByTestId("count")).toHaveText("602");
+  await page.goto("/summa/");
+  await page.locator("input").fill("150,50");
+  await page.locator("input").press("Enter");
+  await expect(page).toHaveURL(/summa\/150\.5\/$/);
+  const invalid = await page.request.get("/kuitti/-60000/");
+  expect(invalid.status()).toBe(400);
+  await page.goto("/en/tax-receipt/60000/");
+  await expect(page.locator("body")).toContainText("8,575");
+});
+
+test("amounts stay inside the phone viewport", async ({ page }) => {
+  for (const width of [320,390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ["/", "/en/", "/ylitykset/", "/kuitti/60000/", "/ratkaisut/oulu-pitkaaikaistyottomyys-12m/"]) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      if (path === "/" || path === "/en/") await page.getByTestId("count").waitFor();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(width);
+    }
+  }
 });

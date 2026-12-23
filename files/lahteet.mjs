@@ -4,45 +4,44 @@
  * A project in the register needs both links; tests/render.test.mjs enforces it.
  * Anything else has one link, `lahde`.
  */
-const stt = "https://www.sttinfo.fi/tiedote/";
 const L = (nimi, url) => ({ nimi, url });
 
 export const LAHTEET = {
   "hki-lansimetro": {
     arvio: L("HSL, aiesopimus 2008", "https://www.hsl.fi/sites/default/files/uploads/aiesopimus_plj2007_toteutumisesta.pdf"),
-    toteutunut: L("Länsimetro Oy", "https://www.lansimetro.fi/tietoa-meista/historia/nain-ykkosvaihe-rakentui/")
+    toteutunut: L("Länsimetro Oy", "https://www.lansimetro.fi/tietoa-meista/talous/ruoholahti-matinkyla/")
   },
   "hki-kruunusillat": {
-    arvio: L("Helsingin kaupunki 2021", `${stt}69911837/pormestari-jan-vapaavuori-kaynnistaa-erityisselvityksen-kruunusillat-hankkeen-kustannusarvio--ja-paatoksentekoprosessista`),
-    toteutunut: L("Helsingin kaupunki, arvio 2021", `${stt}69911837/pormestari-jan-vapaavuori-kaynnistaa-erityisselvityksen-kruunusillat-hankkeen-kustannusarvio--ja-paatoksentekoprosessista`)
+    arvio: L("Helsinki — Kruunusillat", "https://kruunusillat.hel.fi/tiedotteet/kaupunginvaltuusto-paatti-kruunusillat-raitiotien-rakentamisen-vaiheistuksesta-ja-kustannuksista/"),
+    toteutunut: L("Helsinki — Kruunusillat", "https://kruunusillat.hel.fi/tiedotteet/kaupunginvaltuusto-paatti-kruunusillat-raitiotien-rakentamisen-vaiheistuksesta-ja-kustannuksista/")
   },
   "hki-jokeri": {
     arvio: L("Verkkouutiset 2019", "https://www.verkkouutiset.fi/a/raide-jokerin-toteutus-etenee-hinta-noin-450-miljoonaa/"),
-    toteutunut: L("Kaupunkiliikenne Oy", `${stt}70077274/raide-jokeri-alitti-budjetin-lopullinen-kustannus-tarkentuu-jalkivastuuajan-jalkeen`)
+    toteutunut: L("Raide-Jokeri", "https://raidejokeri.info/usein-kysyttya/paljonko-raide-jokerin-rakentaminen-maksaa/")
   },
   "hki-stadion": {
-    arvio: L("Verkkouutiset 2021", "https://www.verkkouutiset.fi/a/olympiastadion-varoittava-esimerkki-valtion-valvottava-rahoittamiaan-hankkeita/"),
-    toteutunut: L("Olympiastadion", "https://www.stadion.fi/en/info/news/total-cost-olympic-stadium-refurbishment-and-renovation-project-confirmed")
+    arvio: L("VTV", "https://vtv.fi/raportti/valtiontalouden-tarkastusviraston-vuosikertomus-eduskunnalle-2021-2/"),
+    toteutunut: L("VTV", "https://vtv.fi/raportti/valtiontalouden-tarkastusviraston-vuosikertomus-eduskunnalle-2021-2/")
   },
   "tre-tunneli": {
-    arvio: L("Liikennevirasto 2018 (PDF)", "https://doria.fi/bitstream/handle/10024/149451/LR%202018_Rantatunneli_978-952-317-517-4.pdf?sequence=5&isAllowed=y"),
-    toteutunut: L("Liikennevirasto 2018 (PDF)", "https://doria.fi/bitstream/handle/10024/149451/LR%202018_Rantatunneli_978-952-317-517-4.pdf?sequence=5&isAllowed=y")
+    arvio: L("Liikennevirasto — 2018", "https://www.doria.fi/bitstream/handle/10024/149451/LR%202018_Rantatunneli_978-952-317-517-4.pdf?isAllowed=y&sequence=5#page=45"),
+    toteutunut: L("Liikennevirasto — 2018", "https://www.doria.fi/bitstream/handle/10024/149451/LR%202018_Rantatunneli_978-952-317-517-4.pdf?isAllowed=y&sequence=5#page=45")
   },
   apotti: {
-    arvio: L("HUSin arviointikertomus", "https://arviointikertomushus.fi/arviointikertomus/apotin-kaytettavyys-ja-johtamisessa-tarvittavien-tietojen-tuottaminen/"),
-    toteutunut: L("HUSin arviointikertomus, ennuste 2021", "https://arviointikertomushus.fi/arviointikertomus/apotin-kaytettavyys-ja-johtamisessa-tarvittavien-tietojen-tuottaminen/")
+    arvio: L("HUS — 2022", "https://arviointikertomushus.fi/wp-content/uploads/2023/04/Arviointikertomus-2022.pdf#page=65"),
+    toteutunut: L("HUS — 2022", "https://arviointikertomushus.fi/wp-content/uploads/2023/04/Arviointikertomus-2022.pdf#page=65")
   },
   ol3: {
     arvio: L("World Nuclear News", "https://world-nuclear-news.org/Articles/Olkiluoto-3-EPR-parties-agree-settlement"),
-    toteutunut: L("TVO Q1/2023 (PDF)", "https://www.tvo.fi/material/collections/20230420104726/HrmJBwern/TVO-Q1-EN.pdf")
+    toteutunut: L("TVO — 2022", "https://www.tvo.fi/material/sites/vanhattvo/20230215113517/HqC4RsY9z/TVO_Hallituksen-toimintakertomus-ja-tilinpaatos_2022.pdf#page=36")
   },
-  "hki-budjetti": { lahde: L("Helsingin talousarvio 2026, tiivistelmä (PDF)", "https://www.hel.fi/static/helsinki/talousarvio/helsinki-talousarvio-tiivistelma-2026.pdf") },
-  "tre-budjetti": { lahde: L("Tampereen talousarvio 2026 (PDF)", "https://www.tampere.fi/sites/default/files/2025-11/Talousarvio-2026.pdf") },
-  "tku-budjetti": { lahde: L("Turun talousarvio 2026 (PDF)", "https://www.turku.fi/sites/default/files/document/turun-kaupungin-toimintasuunnitelma-vuoden-2026-talousarvio-ja-vuosien-2026-2029-taloussuunnitelma.pdf") },
-  "oul-budjetti": { lahde: L("Oulun talousarvio 2026 (PDF)", "https://www.ouka.fi/media/15873/download") },
-  "hki-oodi": { lahde: L("YIT 2017", "https://www.yitgroup.com/en/news-repository/press-release/helsinki-central-library-oodi-opens-in-a-year") },
-  "tre-areena": { lahde: L("Yle", "https://yle.fi/a/3-12447617") },
-  "tku-ratikka": { lahde: L("Turun raitiotie", "https://turunraitiotie.fi/turun-raitiotien-valtuustopaatokseen-tarvittavat-suunnitelmat-on-julkaistu/") }
+  "hki-budjetti": { lahde: L("Helsinki — 2026", "https://www.hel.fi/static/helsinki/talousarvio/helsinki-talousarvio-tiivistelma-2026.pdf") },
+  "tre-budjetti": { lahde: L("Tampere — 2026", "https://www.tampere.fi/sites/default/files/2025-11/Talousarvio-2026.pdf") },
+  "tku-budjetti": { lahde: L("Turku — 2026", "https://www.turku.fi/sites/default/files/document/osavuosikatsaus-1-2026.pdf") },
+  "oul-budjetti": { lahde: L("Oulu — 2026", "https://www.ouka.fi/media/15873/download") },
+  "hki-oodi": { lahde: L("Oodi", "https://oodihelsinki.fi/mika-oodi/usein-kysyttya/") },
+  "tre-areena": { lahde: L("SRV — 2019", "https://cdn.srv.fi/2023-06/osavuosikatsaus_q1_2019_esitys_fi-1.pdf#page=26") },
+  "tku-ratikka": { lahde: L("Turku — 2026", "https://www.turku.fi/ajankohtaista/turkuun-rakennetaan-raitiotie-raitiovaunut-kulkevat-turussa-vuonna-2033") }
 };
 
 /** The derived "…-ylitys" rows share their project's sources. */

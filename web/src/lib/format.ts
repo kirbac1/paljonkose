@@ -17,12 +17,13 @@ export function eur(amount: number, lang: Lang): string {
   if (amount >= 1e6) {
     return `${(amount / 1e6).toLocaleString(l, { maximumFractionDigits: 0 })} M€`;
   }
-  return `${new Intl.NumberFormat(l).format(Math.round(amount))} €`;
+  return `${new Intl.NumberFormat(l, { maximumFractionDigits: 2 }).format(amount)} €`;
 }
 
 /** A small fraction with significant digits — "0.00" doesn't say anything. */
 export function fraction(value: number, lang: Lang): string {
   const l = LOCALE[lang];
+  if (value >= .995 && value < 1) return value.toLocaleString(l, {maximumFractionDigits: 14});
   return value < 0.01
     ? Number(value.toPrecision(2)).toLocaleString(l, { maximumFractionDigits: 20 })
     : value.toLocaleString(l, { maximumFractionDigits: 2 });

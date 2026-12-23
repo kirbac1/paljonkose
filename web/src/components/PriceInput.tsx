@@ -1,3 +1,4 @@
+import { parseEuros } from "../../../files/money.mjs";
 import { useEffect, useState } from "react";
 import type { Lang } from "../types";
 import { UI } from "../i18n";
@@ -19,28 +20,32 @@ interface Props {
  * select the whole field every time.
  */
 export function PriceInput({ value, lang, onChange }: Props) {
-  const [draft, setDraft] = useState(String(Math.round(value)));
+  const [draft, setDraft] = useState(String(value));
 
   // An external change (item switched, price reset) overrides the draft.
-  useEffect(() => { setDraft(String(Math.round(value))); }, [value]);
+  useEffect(() => {
+    setDraft(old => parseEuros(old) === value ? old : String(value));
+  }, [value]);
 
   return (
     <label className="cost">
-      {UI[lang].unitPrice}{" "}
+      {UI[lang].changeIt}{" "}
       <input
         type="text"
-        inputMode="numeric"
+        inputMode="decimal"
         value={draft}
         aria-label={lang === "en" ? "Unit price in euros" : "Yksikköhinta euroina"}
         onChange={e => {
-          const next = e.target.value.replace(/[^\d]/g, "");
+          const next = e.target.value;
           setDraft(next);
-          const n = Number.parseInt(next, 10);
-          onChange(Number.isFinite(n) && n > 0 ? n : null);
+          const n = parseEuros(next);
+          if (n !== null) onChange(n);
         }}
-        onBlur={() => { if (draft === "") setDraft(String(Math.round(value))); }}
+        aria-invalid={!!draft && !parseEuros(draft)}
+        onBlur={() => { if (!parseEuros(draft)) setDraft(String(value)); }}
       />{" "}
-      <span className="hint">{UI[lang].changeIt}</span>
+      {draft && !parseEuros(draft) && <small role="alert">{lang === "en" ? "Invalid price. Previous price still applies." : "Virheellinen hinta. Edellinen hinta on voimassa."}</small>}
+      <span>€</span>
     </label>
   );
 }

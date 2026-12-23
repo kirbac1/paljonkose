@@ -1,4 +1,4 @@
-FROM node:20-slim
+FROM node:22-slim
 
 # resvg needs fonts to rasterize text
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -10,7 +10,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev || npm install --omit=dev
 
-COPY render.mjs server.mjs fetch-data.mjs build-pages.mjs ./
+COPY *.mjs alternatives.json ./
+COPY digest ./digest
 COPY public ./public
 # optional: your own brand fonts
 COPY font[s] ./fonts

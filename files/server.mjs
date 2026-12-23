@@ -20,8 +20,11 @@ import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { parseEuros } from "./money.mjs";
+import { readShare, previewHtml, graphic } from "./social.mjs";
 import { Resvg } from "@resvg/resvg-js";
-import { combo, ogSvg, pageHtml, fmt, eur, ylityksetHtml, kuittiHtml, summaHtml } from "./render.mjs";
+import { combo, methodHtml, pageHtml, fmt, eur, ylityksetHtml, kuittiHtml, summaHtml,
+         ratkaisutHtml, ratkaisuHtml } from "./render.mjs";
 import { PATHS, LANGS, DEFAULT_LANG } from "./i18n-ui.mjs";
 import { avaa, alusta, datakansio } from "./digest/db.mjs";
 import { lisaaReitit } from "./digest/routes.mjs";
@@ -81,10 +84,26 @@ const CANONICAL_HOST = (() => {
 
 /* ── data, reloadable without a restart ────────────────────────────── */
 let DATA = JSON.parse(await fs.readFile(P("data.json"), "utf8"));
+
+/* alternatives.json is optional: it is written by hand or by the
+   allocator agent, not by fetch-data.mjs, so a release can legitimately
+   arrive without it. A missing file leaves /ratkaisut/ empty and says so
+   on the page — it does not stop the server from starting. */
+async function readAlt() {
+  try {
+    return JSON.parse(await fs.readFile(P("alternatives.json"), "utf8"));
+  } catch (e) {
+    if (e.code !== "ENOENT") console.warn("alternatives.json unreadable:", e.message);
+    return { schema: 1, generated: null, plans: [] };
+  }
+}
+let ALT = await readAlt();
+
 async function reload() {
   DATA = JSON.parse(await fs.readFile(P("data.json"), "utf8"));
+  ALT = await readAlt();
   ogCache.clear();
-  console.log("data.json reloaded:", DATA.generated);
+  console.log("data.json reloaded:", DATA.generated, "— packages:", ALT.plans.length);
 }
 
 /* ── fonts ────────────────────────────────────────────────────────────── */
@@ -97,15 +116,15 @@ if (existsSync("fonts")) {
 
 /* ── image cache: the same URL is rendered once ────────────────────── */
 const ogCache = new Map();
-const OG_MAX  = 500;
+const OG_MAX  = 100;
 
-function renderOg(c) {
+function renderOg(c,format="wide") {
   // language is part of the key, otherwise the English page would get the Finnish image
-  const key = `${c.lang || DEFAULT_LANG}:${c.slug}`;
+  const key = `${c.lang || DEFAULT_LANG}:${format}:${c.slug??c.query}`;
   if (ogCache.has(key)) return ogCache.get(key);
-  const png = new Resvg(ogSvg(c), {
+  const png = new Resvg(graphic(c,format), {
     font: { loadSystemFonts: true, fontFiles, defaultFontFamily: "DejaVu Sans" },
-    fitTo: { mode: "width", value: 1200 }
+    fitTo: { mode: "width", value: format==="wide"?1200:1080 }
   }).render().asPng();
   if (ogCache.size >= OG_MAX) ogCache.delete(ogCache.keys().next().value);
   ogCache.set(key, png);
@@ -166,11 +185,11 @@ app.use((req, res, next) => {
 function parseSlug(slug, lang = DEFAULT_LANG) {
   let rest = String(slug), cost = null;
 
-  const m = rest.match(/-(\d+)$/);
+  const m = rest.match(/-(\d+(?:\.\d{1,2})?)$/);
   if (m) {
     const withoutNum = rest.slice(0, -m[0].length);
     // the number is a price only if the remainder is valid without it
-    if (matchIds(withoutNum)) { cost = Number(m[1]); rest = withoutNum; }
+    if (matchIds(withoutNum)) { cost = parseEuros(m[1]); if (!cost) return null; rest = withoutNum; }
   }
 
   const ids = matchIds(rest);
@@ -190,6 +209,39 @@ function matchIds(slug) {
 
 for (const lang of LANGS) {
   const B = PATHS[lang].root;
+
+  app.get(`${B}/og-default.png`, (req,res)=>{
+    const key="default-"+lang;
+    if(!ogCache.has(key)){
+      const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+        <rect width="1200" height="630" fill="#FFD84D"/>
+        <rect x="64" y="74" width="1072" height="482" rx="50" fill="white"/>
+        <g font-family="sans-serif" font-weight="bold" fill="#17123A">
+          <text x="122" y="180" font-size="46">paljonkose.fi</text>
+          <text x="112" y="318" font-size="${lang==="en"?80:96}">${lang==="en"?"What would that buy?":"Paljonko se on?"}</text>
+          <rect x="122" y="380" width="680" height="64" rx="26" fill="#FF4A6E"/>
+          <rect x="122" y="466" width="390" height="36" rx="18" fill="#0FBF95"/>
+        </g></svg>`;
+      ogCache.set(key,new Resvg(svg,{font:{loadSystemFonts:true,defaultFontFamily:"DejaVu Sans"}}).render().asPng());
+    }
+    res.type("png").set("Cache-Control","public, max-age=86400").send(ogCache.get(key));
+  });
+
+  app.get(`${B}/s/`, async (req,res,next)=>{
+    const c=readShare(DATA,req.query,lang);
+    if(!c) return res.sendStatus(400);
+    try {
+      const html=await fs.readFile(P("public","index.html"),"utf8");
+      res.type("html").send(previewHtml(html,c,SITE));
+    } catch (error) { next(error); }
+  });
+  app.get(`${B}/social/:format.png`, (req,res)=>{
+    const format=req.params.format;
+    if(!["wide","square","story"].includes(format)) return res.sendStatus(404);
+    const c=readShare(DATA,req.query,lang);
+    if(!c) return res.sendStatus(400);
+    res.type("png").set("Cache-Control","public, max-age=3600").send(renderOg(c,format));
+  });
 
   app.get(`${B}/p/:slug/og.png`, (req, res) => {
     const c = parseSlug(req.params.slug, lang);
@@ -288,12 +340,19 @@ app.get("/sitemap.xml", (req, res) => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${SITE}/</loc></url>
   <url><loc>${SITE}/ylitykset/</loc></url>
+  <url><loc>${SITE}/menetelma/</loc></url>
+  <url><loc>${SITE}/en/method/</loc></url>
   <url><loc>${SITE}/kuitti/</loc></url>
   <url><loc>${SITE}/summa/</loc></url>
   <url><loc>${SITE}/en/</loc></url>
   <url><loc>${SITE}/en/overruns/</loc></url>
   <url><loc>${SITE}/en/tax-receipt/</loc></url>
   <url><loc>${SITE}/en/sum/</loc></url>
+  <url><loc>${SITE}/ratkaisut/</loc></url>
+  <url><loc>${SITE}/en/solutions/</loc></url>
+${ALT.plans.map(pl =>
+`  <url><loc>${SITE}/ratkaisut/${pl.id}/</loc></url>
+  <url><loc>${SITE}/en/solutions/${pl.id}/</loc></url>`).join("\n")}
 ${urls.join("\n")}
 </urlset>`);
 });
@@ -307,7 +366,8 @@ for (const lang of LANGS) {
     res.type("html").send(ylityksetHtml(DATA, { site: SITE, lang })));
 
   const kuitti = (v, res) => {
-    const a = parseInt(String(v || "").replace(/\D/g, ""), 10);
+    const a = parseEuros(v, 5_000_000);
+    if (v != null && !a) return res.sendStatus(400);
     res.type("html").send(kuittiHtml(DATA,
       Number.isFinite(a) && a > 0 ? Math.min(a, 5_000_000) : null, { site: SITE, lang }));
   };
@@ -315,12 +375,28 @@ for (const lang of LANGS) {
   app.get(`${B}/${p.receipt}/:ansio/`, (req, res) => kuitti(req.params.ansio, res));
 
   const summa = (v, res) => {
-    const n = parseInt(String(v || "").replace(/\D/g, ""), 10);
+    const n = parseEuros(v, 1e12);
+    if (v != null && !n) return res.sendStatus(400);
     res.type("html").send(summaHtml(DATA,
       Number.isFinite(n) ? Math.min(n, 1e12) : 0, { site: SITE, lang }));
   };
   app.get(`${B}/${p.sum}/`, (req, res) => summa(null, res));
   app.get(`${B}/${p.sum}/:summa/`, (req, res) => summa(req.params.summa, res));
+
+  app.get(lang === "en" ? "/en/method/" : "/menetelma/", (req,res)=>
+    res.type("html").send(methodHtml(DATA,{site:SITE,lang})));
+
+  app.get(`${B}/${p.solutions}/`, (req, res) =>
+    res.type("html").send(ratkaisutHtml(DATA, ALT, { site: SITE, lang })));
+
+  /* An unknown id is a 404 rather than an empty page: these addresses are
+     meant to be shared, and a package that has been withdrawn should say
+     so plainly instead of rendering a shell with nothing in it. */
+  app.get(`${B}/${p.solutions}/:id/`, (req, res) => {
+    const html = ratkaisuHtml(DATA, ALT, req.params.id, { site: SITE, lang });
+    if (!html) return res.status(404).type("html").send(ratkaisutHtml(DATA, ALT, { site: SITE, lang }));
+    res.type("html").send(html);
+  });
 }
 
 
@@ -330,7 +406,22 @@ app.get("/healthz", (req, res) => res.json({ ok: true, generated: DATA.generated
 /* The homepage in both languages from the same file. The page reads the
    language from the path, so /en/ has to be a shareable address, not
    browser-internal state. */
-app.get("/en/", (req, res) => res.sendFile(P("public", "index.html")));
+app.get(["/","/en/"],async(req,res,next)=>{
+  try {
+    const en=req.path.startsWith("/en");
+    const html=await fs.readFile(P("public","index.html"),"utf8");
+    const title=en?"What would that buy?":"Paljonko se on?";
+    const desc=en?"Explore Finnish public spending in everyday units.":"Vertaa Suomen julkisia menoja arjen hintoihin.";
+    res.type("html").send(html.replace('<html lang="fi">','<html lang="'+(en?"en":"fi")+'">')
+      .replace(/<title>.*?<\/title>/,"<title>"+title+"</title>")
+      .replace(/<meta property="og:(title|description|image|url)"[^>]*>\s*/g,"")
+      .replace(/<meta name="description"[^>]*>/,`<meta name="description" content="${desc}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:image" content="${SITE}${en?"/en":""}/og-default.png">
+<meta property="og:url" content="${SITE}${en?"/en/":"/"}">`));
+  } catch(error) { next(error); }
+});
 
 app.use(express.static(P("public"), { extensions: ["html"], maxAge: "1h" }));
 

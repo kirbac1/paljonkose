@@ -28,6 +28,11 @@ export const VERO_2026 = {
   yle: { pros: 2.5, raja: 15_150, max: 160 }
 };
 
+export function stateTax(verotettava, S = VERO_2026) {
+  const p = [...S.asteikko].reverse().find(x => verotettava >= x.raja);
+  return p.vero + (verotettava - p.raja) * p.pros / 100;
+}
+
 export function laskeVero(palkka, kuntavero = VERO_2026.kuntavero, S = VERO_2026) {
   const pr = (x, p) => x * p / 100, yli0 = x => Math.max(0, x);
 
@@ -40,8 +45,7 @@ export function laskeVero(palkka, kuntavero = VERO_2026.kuntavero, S = VERO_2026
   const perus = Math.min(ennenPerus, yli0(S.perus.max - pr(yli0(ennenPerus - S.perus.max), S.perus.pienenee)));
   const verotettava = ennenPerus - perus;
 
-  const p = [...S.asteikko].reverse().find(x => verotettava >= x.raja);
-  const valtio = p.vero + pr(verotettava - p.raja, p.pros);
+  const valtio = stateTax(verotettava, S);
   const kunta = pr(verotettava, kuntavero);
   const sairaanhoito = pr(verotettava, S.sairaanhoito);
 

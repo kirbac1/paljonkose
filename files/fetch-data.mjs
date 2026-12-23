@@ -10,7 +10,8 @@
  *   the browser can fail. The fetch happens on the server; the page only
  *   ever reads its own data.json. The site stays static.
  *
- * VERIFY BEFORE PRODUCTION: table and budget-item codes marked TODO.
+ * Budget and wage comparisons use fixed reference years. Refresh them
+ * together with their source notes and the corresponding plan prices.
  */
 
 import fs from "node:fs/promises";
@@ -25,20 +26,6 @@ const now = new Date().toISOString();
    source of truth, not two lists.                                       */
 
 const SOURCES = {
-  vk_talous: {
-    name: "Valtiokonttori — Valtion talous -API",
-    api: "https://api.tutkihallintoa.fi/talous/v1/luvut",
-    docs: "https://avoindata.tutkihallintoa.fi/apis",
-    licence: "CC BY 4.0",
-    kind: "api"
-  },
-  kuntien_avainluvut: {
-    name: "Tilastokeskus — Kuntien avainluvut",
-    api: "https://pxdata.stat.fi/PxWeb/api/v1/fi/Kuntien_avainluvut",
-    docs: "https://stat.fi/fi/palvelut/tilastodatapalvelut/tilastotietokannat/kuntien-avainluvut",
-    licence: "CC BY 4.0",
-    kind: "api"
-  },
   statfin: {
     name: "Tilastokeskus — StatFin (PxWeb API)",
     api: "https://pxdata.stat.fi/PxWeb/api/v1/fi/StatFin",
@@ -46,51 +33,33 @@ const SOURCES = {
     licence: "CC BY 4.0",
     kind: "api"
   },
-  vk_kunta: {
-    name: "Tilastokeskus — Kuntien ja kuntayhtymien raportoimat taloustiedot",
-    // Its own PxWeb database on the same server. This has cities'
-    // operating expenses and investments — TODO: the table id.
-    api: "https://pxdata.stat.fi/PxWeb/api/v1/fi/Kuntien_talous",
-    docs: "https://pxdata.stat.fi/PXWeb/pxweb/fi/",
-    licence: "CC BY 4.0",
-    kind: "api"
-  },
-  // City budgets, read from each council's approved 2026 budget. Links: lahteet.mjs
-  ktalous: {
-    name: "Kaupungin talousarvio 2026",
-    licence: null,
-    kind: "manual"
-  },
-  hanke: {
-    name: "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
-    api: null,
-    docs: null,
-    licence: "julkinen asiakirja",
-    kind: "manual"
-  },
-  vm_riihi27: {
-    name: "Valtiovarainministeriö — budjettiriihen esitysmateriaali 1.9.2026",
-    api: null,
-    docs: "https://budjetti.vm.fi/",
-    licence: "julkinen asiakirja",
-    kind: "manual"
-  },
-  plm: {
-    name: "Puolustusministeriö — tiedotteet puolustustarvikeavusta",
-    api: null,
-    docs: "https://defmin.fi/-/puolustusministeri-hakkanen-suomelta-vahva-puolustustarvikeapupaketti-ukrainaan",
-    licence: "julkinen tiedote",
-    kind: "manual"
-  },
-  um: {
-    name: "Ulkoministeriö — Ukrainan tukitilastot",
-    api: null,
-    docs: "https://um.fi/",
-    licence: "julkinen tiedote",
-    kind: "manual"
-  },
+  hum: { name: "Ulkoministeriö", docs: "https://um.fi/suomen-tuki-ukrainalle", kind: "manual" },
+  def: { name: "VM — 2026 TA", docs: "https://budjetti.vm.fi/indox/sisalto.jsp?id=%2F2026%2Faky%2FYksityiskohtaisetPerustelut%2F27%2F27.html&lang=fi&maindoc=%2F2026%2Faky%2Faky.xml&year=2026", kind: "manual" },
+  budget: { name: "VM — 2026 TA", docs: "https://budjetti.vm.fi/sisalto.jsp?lang=fi&maindoc=%2F2026%2Fltae1%2FhallituksenEsitys%2FhallituksenEsitys.xml&opennode=0%3A1%3A3%3A5%3A&year=2026", kind: "manual" },
+  save: { name: "Valtioneuvosto — 1.9.2026", docs: "https://valtioneuvosto.fi/documents/194055633/200124281/Hallituksen%2Bbudjettiriihen%2Btiedotustilaisuuden%2Besitysmateriaali%2B1.9.2026.pdf/42142b91-83ab-7bb5-370f-183de76b2d80#page=10", kind: "manual" },
+  stea: { name: "VM — 2027 TAE", docs: "https://budjetti.vm.fi/sisalto.jsp?lang=fi&maindoc=%2F2027%2Ftae%2FhallituksenEsitys%2FhallituksenEsitys.xml&opennode=0%3A1%3A3%3A35%3A&year=2027", kind: "manual" },
+  hel: { name: "Helsinki — 2026", docs: "https://www.hel.fi/static/helsinki/talousarvio/helsinki-talousarvio-tiivistelma-2026.pdf", kind: "manual" },
+  tre: { name: "Tampere — 2026", docs: "https://www.tampere.fi/sites/default/files/2025-11/Talousarvio-2026.pdf", kind: "manual" },
+  tku: { name: "Turku — 2026", docs: "https://www.turku.fi/sites/default/files/document/osavuosikatsaus-1-2026.pdf", kind: "manual" },
+  oul: { name: "Oulu — 2026", docs: "https://www.ouka.fi/media/15873/download", kind: "manual" },
+  metro: { name: "Länsimetro Oy", docs: "https://www.lansimetro.fi/tietoa-meista/talous/ruoholahti-matinkyla/", kind: "manual" },
+  cost: { name: "Helsinki — Kruunusillat", docs: "https://kruunusillat.hel.fi/tiedotteet/kaupunginvaltuusto-paatti-kruunusillat-raitiotien-rakentamisen-vaiheistuksesta-ja-kustannuksista/", kind: "manual" },
+  joker: { name: "Raide-Jokeri", docs: "https://raidejokeri.info/usein-kysyttya/paljonko-raide-jokerin-rakentaminen-maksaa/", kind: "manual" },
+  stad: { name: "VTV", docs: "https://vtv.fi/raportti/valtiontalouden-tarkastusviraston-vuosikertomus-eduskunnalle-2021-2/", kind: "manual" },
+  oo: { name: "Oodi", docs: "https://oodihelsinki.fi/mika-oodi/usein-kysyttya/", kind: "manual" },
+  trat2: { name: "Tampereen Raitiotie Oy", docs: "https://www.tampereenratikka.fi/tampereen-ratikka/ratikan-kustannukset/", kind: "manual" },
+  tun: { name: "Liikennevirasto — 2018", docs: "https://www.doria.fi/bitstream/handle/10024/149451/LR%202018_Rantatunneli_978-952-317-517-4.pdf?isAllowed=y&sequence=5#page=45", kind: "manual" },
+  arena: { name: "SRV — 2019", docs: "https://cdn.srv.fi/2023-06/osavuosikatsaus_q1_2019_esitys_fi-1.pdf#page=26", kind: "manual" },
+  tram: { name: "Turku — 2026", docs: "https://www.turku.fi/ajankohtaista/turkuun-rakennetaan-raitiotie-raitiovaunut-kulkevat-turussa-vuonna-2033", kind: "manual" },
+  apo2: { name: "HUS — 2022", docs: "https://arviointikertomushus.fi/wp-content/uploads/2023/04/Arviointikertomus-2022.pdf#page=65", kind: "manual" },
+  ol: { name: "TVO — 2022", docs: "https://www.tvo.fi/material/sites/vanhattvo/20230215113517/HqC4RsY9z/TVO_Hallituksen-toimintakertomus-ja-tilinpaatos_2022.pdf#page=36", kind: "manual" },
+  suo: { name: "Valtioneuvosto — VM", docs: "https://valtioneuvosto.fi/-/10623/suuret-raideliikennehankkeet-olisivat-huomattavia-investointeja-ja-niiden-vaikutukset-monipuolisia", kind: "manual" },
+  len: { name: "Suomi-rata Oy", docs: "https://lentorata.fi/wp-content/uploads/2022/10/Suomirata_Suurnopeusradan-paasuuntaselvitys_Vantaa-Tampere_RevB.pdf#page=17", kind: "manual" },
+  kela: { name: "Kela — 2026", docs: "https://www.kela.fi/documents/d/guest/etuuksien-euromaaria-ja-tulorajoja-1-1-2026-pdf#page=1", kind: "manual" },
+  sal: { name: "Tilastokeskus — 2024", docs: "https://stat.fi/fi/julkaisu/cmfzekguk478y07uqsyc5xfpt", kind: "manual" },
+  sch: { name: "Opetushallitus — 2024", docs: "https://www.oph.fi/fi/uutiset/2025/koulutuksen-kustannukset-kasvoivat-edellisvuosia-vahemman-vuonna-2024", kind: "manual" },
   arvio: {
-    name: "Oma laskelma julkisista tilastoista",
+    name: "Paljonkose — esimerkkihinta",
     api: null,
     docs: null,
     licence: "suuruusluokka-arvio",
@@ -109,60 +78,56 @@ async function getJSON(url, opts = {}) {
   return res.json();
 }
 
-/** A budget-item line from the state budget via Valtiokonttori's economy API.
- *  E.g. top-level category 27 = the Ministry of Defence's administrative branch.
- *  TODO: verify the fields against api.tutkihallintoa.fi/talous/v1's docs. */
-async function haeMomentti({ paaluokka, momentti, vuosi }) {
-  const url = `${SOURCES.vk_talous.api}?paaluokka=${paaluokka}&vuosi=${vuosi}`;
-  const data = await getJSON(url);
-  const rows = Array.isArray(data) ? data : (data.value ?? data.results ?? []);
-  const hit = rows.find(r =>
-    String(r.momentti ?? r.tunnus ?? "").startsWith(momentti)
-  );
-  if (!hit) throw new Error(`Budget item ${momentti} not found in top-level category ${paaluokka}`);
-  const euros = Number(hit.maara ?? hit.summa ?? hit.arvo);
-  if (!Number.isFinite(euros)) throw new Error(`Budget item ${momentti}'s value isn't a number`);
-  return euros;
-}
-
-/**
- * Population figures for every municipality, from the Kuntien avainluvut database.
+/* Population comes from one table for the whole site.
  *
- * A database change on 2026-06-08 shortened the ids and changed the
- * variable codes, so the codes aren't hardcoded here: the metadata is
- * fetched first, and the variables and values are looked up by name.
- * This survives the next such change too.
- */
-const AVAINLUVUT_TAULU =
-  "Kuntien_avainluvut__uusin/kuntien_avainluvut_viimeisin.px";
+ * It used to come from two: Kuntien avainluvut for the cities and
+ * vaerak for the country. While both were falling back to the same
+ * hand-typed round numbers nobody noticed, but the moment they started
+ * answering, they answered from different years — the key-figures
+ * database is organised by regional division and its newest one is
+ * 2023, while vaerak is at 2025. That put two different populations of
+ * Finland on the same site: one under a state spending item, another
+ * under the reader's own sum. A 0.9% gap nobody can explain is worse
+ * than either figure alone.
+ *
+ * vaerak/11ra.px carries both — 568 regions including every
+ * municipality, and KOKO MAA — so it is now the only population source
+ * here, and the divisor under a city item and the one under the
+ * reader's own figure are the same number from the same year. */
+const VAKILUKU_TAULU = "vaerak/11ra.px";
 
 async function haeVakiluvut() {
-  const base = SOURCES.kuntien_avainluvut.api;
-  const url  = `${base}/${AVAINLUVUT_TAULU}`;
+  const url = `${SOURCES.statfin.api}/${VAKILUKU_TAULU}`;
 
   // 1) metadata: which variables, and which codes
   const meta = await getJSON(url);
   const vars = meta.variables || [];
 
-  const alue = vars.find(v => /alue/i.test(v.code) || /alue/i.test(v.text));
-  const tied = vars.find(v => /tiedot/i.test(v.code) || /tiedot/i.test(v.text));
+  const alue = vars.find(v => /alue/i.test(`${v.code} ${v.text}`));
+  const tied = vars.find(v => /contentscode|tiedot/i.test(`${v.code} ${v.text}`));
+  const aika = vars.find(v => /vuosi|aika|period/i.test(`${v.code} ${v.text}`));
   if (!alue || !tied) throw new Error("Could not find the Region or Data variable");
 
-  // "Väkiluku, 2025" ("Population, 2025") — picked by name, not by code
-  const vi = tied.valueTexts.findIndex(t => /^väkiluku,/i.test(t.trim()));
+  /* "Väestö 31.12." — picked by name, not by code. The row directly
+     below it is "Väkiluvun muutos", the year's change rather than the
+     population, and picking by position would eventually land there. */
+  const vi = tied.valueTexts.findIndex(t => /^väestö 31/i.test(t.trim()));
   if (vi < 0) throw new Error("Could not find a population value in the Data variable");
 
-  // 2) data for every region
+  // 2) data for every region, most recent year
+  const query = [
+    { code: alue.code, selection: { filter: "all",  values: ["*"] } },
+    { code: tied.code, selection: { filter: "item", values: [tied.values[vi]] } }
+  ];
+  if (aika) {
+    query.push({ code: aika.code,
+      selection: { filter: "item", values: [aika.values[aika.values.length - 1]] } });
+  }
+
   const data = await getJSON(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      query: [
-        { code: alue.code, selection: { filter: "all",  values: ["*"] } },
-        { code: tied.code, selection: { filter: "item", values: [tied.values[vi]] } }
-      ],
-      response: { format: "json-stat2" }
-    })
+    body: JSON.stringify({ query, response: { format: "json-stat2" } })
   });
 
   // 3) json-stat2 → { municipality name: population }
@@ -172,230 +137,166 @@ async function haeVakiluvut() {
   const out    = {};
   for (const [code, pos] of Object.entries(index)) {
     const v = data.value[pos];
-    if (Number.isFinite(v)) out[labels[code] || code] = v;
+    if (Number.isFinite(v)) out[code === "MK01" ? "Uusimaa" : labels[code] || code] = v;
   }
   if (!Object.keys(out).length) throw new Error("Could not parse any population figures");
   return out;
 }
 
-/** A single figure from a PxWeb table in JSON-stat2 format. */
-async function haeStatFin({ taulu, query }) {
-  const url = `${SOURCES.statfin.api}/${taulu}`;
-  const data = await getJSON(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, response: { format: "json-stat2" } })
-  });
-  const v = data?.value?.find(x => x != null);
-  if (!Number.isFinite(v)) throw new Error(`StatFin ${taulu}: no numeric value`);
-  return v;
-}
-
-/* ── What gets fetched ─────────────────────────────────────────────── */
-
-/* Scopes. vakiluku (population) is the divisor for the per-capita figure:
-   state spending is divided across the whole country, a city's spending
-   only across its own residents. */
 const SCOPES = {
-  valtio:   { id:"valtio",   label:"Valtio",    vakiluku: 5_600_000 },
-  helsinki: { id:"helsinki", label:"Helsinki",  vakiluku:   680_000 },
-  tampere:  { id:"tampere",  label:"Tampere",   vakiluku:   260_000 },
-  turku:    { id:"turku",    label:"Turku",     vakiluku:   200_000 },
-  oulu:     { id:"oulu",     label:"Oulu",      vakiluku:   215_000 },
-  tuleva:   { id:"tuleva",   label:"Suunnitteilla", vakiluku: 5_600_000 },
-  uusimaa:  { id:"uusimaa",  label:"Uusimaa",       vakiluku: 1_750_000 }
+  valtio:   { id:"valtio",   label:"Valtio",    vakiluku: 5_652_881 },
+  helsinki: { id:"helsinki", label:"Helsinki",  vakiluku:   694_392 },
+  tampere:  { id:"tampere",  label:"Tampere",   vakiluku:   263_337 },
+  turku:    { id:"turku",    label:"Turku",     vakiluku:   209_633 },
+  oulu:     { id:"oulu",     label:"Oulu",      vakiluku:   217_469 },
+  tuleva:   { id:"tuleva",   label:"Suunnitteilla", vakiluku: 5_652_881 },
+  uusimaa:  { id:"uusimaa",  label:"Uusimaa",       vakiluku: 1_799_629 }
 };
 
 const PLAN = {
   items: [
-    { id:"pma",  label:"Ukraina: aseapu",       source:"plm",
-      fallback: 4_200_000_000, note:"kertymä 2022–12/2026, 36 pakettia" },
-    { id:"hum",  label:"Ukraina: siviiliapu",   source:"um",
-      fallback: 1_200_000_000, note:"kertymä, sis. vastaanottokuluja" },
-    { id:"f35",  label:"hävittäjät",            source:"vk_talous",
-      fetch: () => haeMomentti({ paaluokka:27, momentti:"27.10.19", vuosi:2026 }), // TODO
-      fallback: 1_400_000_000, note:"talousarvio 2026" },
-    { id:"pmh",  label:"puolustushankinnat",    source:"vk_talous",
-      fetch: () => haeMomentti({ paaluokka:27, momentti:"27.10.18", vuosi:2026 }), // TODO
-      fallback: 1_500_000_000, note:"talousarvio 2026" },
-    { id:"pvtm", label:"Puolustusvoimat",       source:"vk_talous",
-      fetch: () => haeMomentti({ paaluokka:27, momentti:"27.10.01", vuosi:2026 }), // TODO
-      fallback: 2_600_000_000, note:"toimintamenot 2026" },
-    { id:"koko", label:"koko valtion budjetti", source:"vk_talous",
-      fallback: 91_836_719_000, note:"talousarvio 2026" },
+    { id:"pma",  label:"Ukraina: aseapu",       source:"hum",
+      fallback: 3_600_000_000, note:"noin, helmikuusta 2022 lähtien" },
+    { id:"hum",  label:"Ukraina: siviiliapu",   source:"hum",
+      fallback: 1_200_000_000, note:"kehitysyhteistyö ja humanitaarinen apu, sis. vastaanottokuluja" },
+    { id:"f35",  label:"hävittäjät",            source:"def",
+      fallback: 1_354_600_000, note:"varsinainen talousarvio 2026, 27.10.19" },
+    { id:"pmh",  label:"puolustushankinnat",    source:"def",
+      fallback: 1_452_194_000, note:"varsinainen talousarvio 2026, 27.10.18" },
+    { id:"pvtm", label:"Puolustusvoimat",       source:"def",
+      fallback: 2_622_218_000, note:"varsinainen talousarvio 2026, 27.10.01" },
+    { id:"koko", label:"koko valtion budjetti", source:"budget",
+      fallback: 90_829_841_000, note:"varsinainen talousarvio 2026" },
 
     /* ── Budjettiriihi 1.–2.9.2026, talousarvioesitys 2027 ───────────
        Hallituksen esitys, ei vielä eduskunnan hyväksymä — eduskunnalle
        21.9.2026. Luvut ministeriön omasta esitysmateriaalista. */
-    { id:"saasto27", label:"menosäästöt 2027", source:"vm_riihi27", scope:"tuleva",
-      fallback: 4_800_000_000, note:"talousarvioesitys 2027, +0,9 mrd vuodesta 2026" },
-    { id:"korko27",  label:"valtionvelan korot 2027", source:"vm_riihi27", scope:"tuleva",
-      fallback: 4_400_000_000, note:"arvio, talousarvioesitys 2027" },
-    { id:"alij27",   label:"budjetin alijäämä 2027", source:"vm_riihi27", scope:"tuleva",
-      fallback: 12_400_000_000, note:"tulot 80,1 mrd, menot 92,5 mrd" },
-    { id:"kehy27",   label:"säästö: kehitysyhteistyö", source:"vm_riihi27", scope:"tuleva",
-      fallback:   500_000_000, note:"vuodesta 2027 eteenpäin" },
-    { id:"hall27",   label:"säästö: hallinnon toimintamenot", source:"vm_riihi27", scope:"tuleva",
-      fallback:   592_000_000, note:"vuoden 2027 tasolla, n. 700 milj. vuonna 2030" },
-    { id:"stea27",   label:"säästö: Stea-avustukset", source:"vm_riihi27", scope:"tuleva",
-      fallback:   190_000_000, note:"vuodesta 2027 eteenpäin" },
-    { id:"koto27",   label:"säästö: kotoutuminen", source:"vm_riihi27", scope:"tuleva",
-      fallback:   150_000_000, note:"vuoden 2027 tasolla" },
+    { id:"saasto27", label:"menosäästöt 2027", source:"save",
+      fallback: 4_800_000_000, note:"budjettiriihen arvio vuodelle 2027, pyöristetty" },
+    { id:"korko27",  label:"valtionvelan korot 2027", source:"save",
+      fallback: 4_400_000_000, note:"budjettiriihen arvio vuodelle 2027, pyöristetty" },
+    { id:"alij27",   label:"budjetin alijäämä 2027", source:"save",
+      fallback: 12_400_000_000, note:"budjettiriihen arvio vuodelle 2027, pyöristetty" },
+    { id:"kehy27",   label:"säästö: kehitysyhteistyö", source:"save",
+      fallback: 500_000_000, note:"budjettiriihen arvio vuodelle 2027, pyöristetty" },
+    { id:"hall27",   label:"säästö: hallinnon toimintamenot", source:"save",
+      fallback: 592_000_000, note:"budjettiriihen arvio vuodelle 2027, pyöristetty" },
+    { id:"stea27",   label:"STEA-avustusten vähennys 2026–2027", source:"stea",
+      fallback: 84_000_000, note:"esitys 190 M€, 84 M€ alle vuoden 2026 varsinaisen määrärahan" },
+    { id:"koto27",   label:"säästö: kotoutuminen", source:"save",
+      fallback: 150_000_000, note:"budjettiriihen arvio vuodelle 2027, pyöristetty" },
 
     /* ── Cities and projects ──────────────────────────────────────────
        arvio = the original cost estimate, amount/fallback = the actual
        cost. If arvio is given, the script automatically creates its own
        "budget overrun" spending item from the difference. */
 
-    { id:"hki-budjetti", scope:"helsinki", label:"Helsingin budjetti", source:"ktalous",
-      fallback: 3_480_000_000, note:"ulkoiset toimintamenot, talousarvio 2026; ei sisällä sosiaali-, terveys- ja pelastustoimea (3,29 mrd €), jonka valtio pääosin rahoittaa" },
-    { id:"hki-lansimetro", scope:"helsinki", label:"Länsimetro, 1. vaihe", source:"hanke",
-      fallback: 1_171_000_000, arvio: 714_000_000,
-      note:"Ruoholahti–Matinkylä, Espoon ja Helsingin yhteinen hanke; loppukustannus 1 171 M€, valtuustojen hyväksymä arvio 2008 oli 714 M€" },
-    { id:"hki-kruunusillat", scope:"helsinki", label:"Kruunusillat", source:"hanke",
-      fallback: 800_000_000, arvio: 430_000_000, uusin:"arvio 2021",
-      note:"raitiotieyhteys Laajasaloon liittyvine hankkeineen; valtuustolle 2016 esitetty kokonaisuus oli 430 M€, lähes 800 M€ on vuoden 2021 arvio — lopullista hintaa ei ole julkaistu" },
-    { id:"hki-jokeri", scope:"helsinki", label:"Raide-Jokeri", source:"hanke",
-      fallback: 382_000_000, arvio: 275_000_000,
-      note:"raitiotieinfra ilman varikkoa; valtuustojen 2016 hyväksymä arvio oli 275 M€, korotettu budjetti 386 M€; toteutunut 382 M€ tarkentuu 2028" },
-    { id:"hki-stadion", scope:"helsinki", label:"Olympiastadionin remontti", source:"hanke",
-      fallback: 337_000_000, arvio: 197_000_000,
-      note:"lopullinen hinta 337 M€, VTV:n mukaan arvio oli 197 M€" },
-    { id:"hki-oodi", scope:"helsinki", label:"Oodi", source:"hanke",
-      fallback: 98_000_000,
-      note:"keskustakirjasto, valmistui 2018; rakennuskustannukset, joista valtio maksoi noin kolmanneksen" },
+    { id:"hki-budjetti", scope:"helsinki", label:"Helsingin budjetti", source:"hel",
+      fallback: 3_480_000_000, note:"toimintamenot, talousarvio 2026 (kaupunkiympäristö ja muut kunnan tehtävät ilman sotea ja pelastustointa)" },
+    { id:"hki-lansimetro", scope:"helsinki", label:"Länsimetro, 1. vaihe", source:"metro",
+      fallback: 1_171_000_000, arvio: 714_000_000, note:"loppukustannus verrattuna alkuperäiseen 714 M€:n arvioon ilman indeksikorjausta" },
+    { id:"hki-kruunusillat", scope:"helsinki", label:"Kruunusillat", source:"cost",
+      fallback: 326_000_000, arvio: 267_000_000, note:"1. vaiheen raitiotieinfran enimmäishinta 2021, korotus 59 M€" },
+    { id:"hki-jokeri", scope:"helsinki", label:"Raide-Jokeri", source:"joker",
+      fallback: 386_000_000, arvio: 275_000_000, note:"raitiotieinfran kustannusarvio verrattuna vuoden 2015 hankesuunnitelmaan" },
+    { id:"hki-stadion", scope:"helsinki", label:"Olympiastadionin remontti", source:"stad",
+      fallback: 337_000_000, arvio: 197_000_000, note:"arvio tarkastuksen päättyessä verrattuna vuoden 2012 arvioon" },
+    { id:"hki-oodi", scope:"helsinki", label:"Oodi", source:"oo",
+      fallback: 98_000_000, note:"kokonaiskustannus" },
 
-    { id:"tre-budjetti", scope:"tampere", label:"Tampereen budjetti", source:"ktalous",
-      fallback: 1_116_800_000, note:"ulkoiset toimintamenot, talousarvio 2026" },
-    { id:"tre-ratikka", scope:"tampere", label:"Ratikka, osa 1", source:"hanke",
-      fallback: 240_000_000,
-      note:"Hervanta–keskusta–Tays; valtion osuus 71 M€" },
-    { id:"tre-ratikka2", scope:"tampere", label:"Ratikka, osa 2", source:"hanke",
-      fallback: 44_000_000, note:"keskusta–Hiedanranta–Lentävänniemi, arvio 2016" },
-    { id:"tre-vaunut", scope:"tampere", label:"Ratikkavaunut", source:"hanke",
-      fallback: 81_000_000, note:"kalustohankinta, arvio 2016" },
-    { id:"tre-tunneli", scope:"tampere", label:"Rantatunneli", source:"hanke",
-      fallback: 192_000_000, arvio: 180_000_000,
-      note:"alkuperäinen tavoitekustannus 180 M€, laajuusmuutosten jälkeen 196 M€; ennuste 192 M€ ennen bonuksia alitti korotetun tavoitteen" },
-    { id:"tre-areena", scope:"tampere", label:"Kansi ja Areena, kaupungin osuus", source:"hanke",
-      fallback: 60_400_000, note:"kaupungin osuus: kansi 34,4 M€ ja laina areenalle 26 M€; koko hankkeen arvo on yli 550 M€, pääosin yksityistä rahaa" },
+    { id:"tre-budjetti", scope:"tampere", label:"Tampereen budjetti", source:"tre",
+      fallback: 1_116_811_000, note:"toimintamenot, talousarvio 2026" },
+    { id:"tre-ratikka", scope:"tampere", label:"Ratikka, osa 1", source:"trat2",
+      fallback: 265_200_000, note:"bruttoinvestointi, osa 1" },
+    { id:"tre-ratikka2", scope:"tampere", label:"Ratikka, osa 2", source:"trat2",
+      fallback: 100_200_000, note:"bruttoinvestointi, osa 2" },
+    { id:"tre-vaunut", scope:"tampere", label:"Ratikkavaunut", source:"trat2",
+      fallback: 82_000_000, note:"vaunut, osa 1" },
+    { id:"tre-tunneli", scope:"tampere", label:"Rantatunneli (ennen bonuksia)", source:"tun",
+      fallback: 192_183_048, arvio: 195_938_844, note:"ennuste ennen bonuksia suhteessa tarkistettuun tavoitekustannukseen (2017)" },
+    { id:"tre-areena", scope:"tampere", label:"Kansi ja Areena", source:"arena",
+      fallback: 550_000_000, note:"koko hankkeen arvioitu arvo vuonna 2019, sisältää yksityistä rahoitusta" },
 
-    { id:"tku-budjetti", scope:"turku", label:"Turun budjetti", source:"ktalous",
-      fallback: 866_100_000, note:"ulkoiset toimintamenot, talousarvio 2026" },
-    { id:"tku-ratikka", scope:"turku", label:"Turun raitiotie", source:"hanke",
-      fallback: 465_200_000, note:"kustannusarvio 2026 ilman vaunuja, satama–Varissuo; kaupungin osuus olisi noin 338 M€. Valtuusto päätti rakentamisesta 18.5.2026" },
+    { id:"tku-budjetti", scope:"turku", label:"Turun budjetti", source:"tku",
+      fallback: 868_500_000, note:"toimintamenot, talousarvio 2026" },
+    { id:"tku-ratikka", scope:"turku", label:"Turun raitiotie", source:"tram",
+      fallback: 465_200_000, note:"raitiotien kustannusarvio 2026 ilman vaunuhankintaa" },
 
-    { id:"oul-budjetti", scope:"oulu", label:"Oulun budjetti", source:"ktalous",
-      fallback: 839_800_000, note:"ulkoiset toimintamenot, talousarvio 2026" },
+    { id:"oul-budjetti", scope:"oulu", label:"Oulun budjetti", source:"oul",
+      fallback: 839_800_000, note:"toimintamenot, talousarvio 2026" },
 
     /* Apotti — the patient record system for HUS and the municipalities
        of Uusimaa. The figures vary depending on what's counted in.
        Using HUS's audit committee's figure (625.6 M€, 229.5 M€ over
        estimate), since it's the audited figure and Apotti itself
        arrives at the same 58% increase. */
-    { id:"apotti", scope:"uusimaa", label:"Apotti", source:"hanke",
-      fallback: 626_000_000, arvio: 396_000_000, uusin:"ennuste 2021",
-      note:"HUSin arviointikertomus: 625,6 M€ on elokuun 2021 ennuste ja sisältää jatkuvan palvelun kustannukset; 229,5 M€ yli alkuperäisen arvion, merkittävä syy oli arvioitua suurempi käyttäjämäärä" },
+    { id:"apotti", scope:"uusimaa", label:"Apotti", source:"apo2",
+      fallback: 625_600_000, arvio: 396_100_000, note:"hanke ja jatkuva palvelu, ennuste 2021 kaikille omistajille" },
 
     /* In the register only as a comparison point: NOT state or municipal
        money, but an investment by TVO and its owners. Hence vainRekisteri
        ("register-only") — this doesn't belong in budget comparisons or
        the per-capita calculation. */
     { id:"ol3", scope:"tuleva", vainRekisteri: true,
-      label:"Olkiluoto 3", source:"hanke",
-      fallback: 5_800_000_000, arvio: 3_200_000_000,
-      note:"TVO:n investointi 5,8 mrd €; sopimushinta 2003 oli 3,2 mrd €. " +
-           "Kokonaiskustannus laitostoimittajan tappiot mukaan lukien on arvioitu " +
-           "n. 11 mrd €:ksi. EI julkista rahaa — mukana vain vertailukohtana" },
+      label:"Olkiluoto 3", source:"ol",
+      fallback: 5_800_000_000, arvio: 3_000_000_000, note:"TVO:n arvio investoinnista verrattuna vuoden 2003 hintatasoon, vain vertailukohta" },
 
     /* ── Planned ────────────────────────────────────────────────────
        These are estimates, not actual costs. Planning is at different
        stages and the figures will be refined — marked tuleva: true. */
 
-    { id:"lansirata", scope:"tuleva", tuleva:true, paatos:"ratahankkeet", label:"Länsirata (Turun tunnin juna)", source:"hanke",
-      fallback: 3_400_000_000,
-      note:"alustava arvio, v. 2022 hintataso; nimellisarvo 4,82 mrd €; hyöty-kustannussuhde 0,44" },
-    { id:"lentorata", scope:"tuleva", tuleva:true, paatos:"ratahankkeet", label:"Lentorata", source:"hanke",
-      fallback: 2_700_000_000,
-      note:"30 km rataa, josta 28 km tunnelissa; Pasila–lentoasema–Kerava" },
-    { id:"itarata", scope:"tuleva", tuleva:true, paatos:"ratahankkeet", label:"Itärata", source:"hanke",
-      fallback: 1_800_000_000,
-      note:"Helsinki–Porvoo–Kouvola; nimellisarvo 3,48 mrd €; esisuunnittelu kesken" },
-    { id:"suomirata", scope:"tuleva", tuleva:true, paatos:"ratahankkeet", label:"Suomi-rata (suurnopeusvaihtoehto)", source:"hanke",
-      fallback: 5_500_000_000,
-      note:"lentorata + uusi suurnopeusrata; halvempi vaihtoehto 4,0 mrd €; suunnittelu keskeytetty" },
+    { id:"lansirata", scope:"tuleva", tuleva:true, paatos:"ratahankkeet", label:"Länsirata (Turun tunnin juna)", source:"suo",
+      fallback: 3_400_000_000, note:"alustava arvio, vuoden 2022 hintataso" },
+    { id:"lentorata", scope:"tuleva", tuleva:true, paatos:"ratahankkeet", label:"Lentorata", source:"len",
+      fallback: 2_700_000_000, note:"arvio, MAKU 120 (2015 = 100)" },
+    { id:"itarata", scope:"tuleva", tuleva:true, paatos:"ratahankkeet", label:"Itärata", source:"suo",
+      fallback: 1_800_000_000, note:"alustava arvio, vuoden 2022 hintataso" },
+    { id:"suomirata", scope:"tuleva", tuleva:true, paatos:"ratahankkeet", label:"Suomi-rata (suurnopeusvaihtoehto)", source:"suo",
+      fallback: 5_500_000_000, note:"alustava arvio, vuoden 2022 hintataso" },
   ],
-  /* The state budget's top-level categories, as enacted for 2026. The tax
-     receipt splits the state tax in these proportions. They add up to the
-     budget's total, 91 836 719 000 €:
-     budjetti.vm.fi, year 2026, "aky", appropriations by main class. */
+  // Original 2026 appropriations. muu groups classes 21, 22, 23 and 35.
   paaluokat: [
-    { id:"28", label:"Valtiovarainministeriö", fallback: 42_253_386_000,
-      note:"sis. hyvinvointialueiden ja kuntien rahoituksen sekä EU-maksut" },
-    { id:"33", label:"Sosiaali- ja terveysministeriö", fallback: 14_709_639_000 },
-    { id:"29", label:"Opetus- ja kulttuuriministeriö", fallback: 9_010_779_000 },
-    { id:"27", label:"Puolustusministeriö", fallback: 6_660_962_000 },
-    { id:"31", label:"Liikenne- ja viestintäministeriö", fallback: 3_995_258_000 },
-    { id:"36", label:"Valtionvelan korot", fallback: 3_546_941_000 },
-    { id:"32", label:"Työ- ja elinkeinoministeriö", fallback: 3_432_259_000 },
-    { id:"30", label:"Maa- ja metsätalousministeriö", fallback: 2_586_154_000 },
-    { id:"26", label:"Sisäministeriö", fallback: 2_270_877_000 },
-    { id:"25", label:"Oikeusministeriö", fallback: 1_288_793_000 },
-    { id:"24", label:"Ulkoministeriö", fallback: 1_161_416_000,
+    { id:"33", label:"Sosiaali- ja terveysministeriö", fallback: 14_885_410_000,
+      note:"" },
+    { id:"28", label:"Valtiovarainministeriö",         fallback: 41_851_973_000,
+      note:"sis. hyvinvointialueiden rahoituksen" },
+    { id:"29", label:"Opetus- ja kulttuuriministeriö", fallback:  8_997_052_000 },
+    { id:"27", label:"Puolustusministeriö",            fallback:  6_397_905_000 },
+    { id:"32", label:"Työ- ja elinkeinoministeriö",    fallback:  3_549_041_000 },
+    { id:"31", label:"Liikenne- ja viestintäministeriö", fallback: 3_936_129_000 },
+    { id:"36", label:"Valtionvelan korot",             fallback:  3_246_066_000 },
+    { id:"30", label:"Maa- ja metsätalousministeriö",  fallback:  2_557_403_000 },
+    { id:"26", label:"Sisäministeriö",                 fallback:  2_094_342_000 },
+    { id:"24", label:"Ulkoministeriö",                 fallback:  1_151_253_000,
       note:"sis. kehitysyhteistyön" },
-    { id:"muu", label:"Muut pääluokat", fallback: 920_255_000,
-      note:"eduskunta, presidentti, valtioneuvoston kanslia ja ympäristöministeriö" }
+    { id:"25", label:"Oikeusministeriö",               fallback:  1_243_011_000 },
+    { id:"muu", label:"Muut pääluokat",                fallback:  920_256_000 }
   ],
 
   units: [
-    { id:"ruoka",  label:"viikon ruokaostosta",         source:"arvio",   fallback:150,     note:"perhe, viikko" },
-    { id:"lapsi",  label:"lapsilisää vuodeksi",         source:"arvio",   fallback:1139,    note:"ensimmäinen lapsi, 94,88 € kuukaudessa vuonna 2026" },
-    { id:"palkka", label:"kuukauden palkkaa",           source:"statfin",
-      // TODO: verify the table id against StatFin's earnings-level statistics
-      fetch: () => haeStatFin({ taulu:"pal/statfin_pal_pxt_11zt.px", query:[] }),
-      fallback:3600, note:"mediaaniansio, brutto" },
-    { id:"opp",    label:"oppilasvuotta peruskoulussa", source:"arvio",   fallback:10000,   note:"per oppilas" },
-    { id:"hoit",   label:"hoitajan vuosipalkkaa",       source:"arvio",   fallback:48000,   note:"palkka + työnantajakulut" },
-    { id:"tie",    label:"kilometriä tienkorjausta",    source:"arvio",   fallback:400000,  note:"päällystetty tie" },
-    { id:"pk",     label:"uutta päiväkotia",            source:"arvio",   fallback:6000000, note:"n. 100 paikkaa" },
-    { id:"oodi",   label:"Oodia",                       source:"arvio",   fallback:98000000,note:"toteutunut rakennuskustannus" }
+    { id:"ruoka",  label:"viikon ruokaostosta",         source:"arvio",
+      fallback: 150, note:"oletus: perhe, viikko" },
+    { id:"lapsi",  label:"lapsilisää vuodeksi",         source:"kela",
+      fallback: 1_138.56, note:"ensimmäinen lapsi, vähintään 3 vuotta, 12 × 94,88 €, ei korotuksia" },
+    { id:"palkka", label:"kuukauden palkkaa",           source:"sal",
+      fallback: 3_615, note:"kokoaikaisten mediaanikokonaisansio 2024, brutto" },
+    { id:"opp",    label:"oppilasvuotta peruskoulussa", source:"sch",
+      fallback: 11_650, note:"perusopetus, keskimäärin oppilasta kohti 2024" },
+    { id:"hoit",   label:"hoitajan vuosipalkkaa",       source:"arvio",
+      fallback: 48_000, note:"oletus: palkka ja työnantajakulut" },
+    { id:"tie",    label:"kilometriä tienkorjausta",    source:"arvio",
+      fallback: 400_000, note:"oletus: päällystetty tie" },
+    { id:"pk",     label:"uutta päiväkotia",            source:"arvio",
+      fallback: 6_000_000, note:"oletus: noin 100 paikkaa" },
+    { id:"oodi",   label:"Oodia",                       source:"oo",
+      fallback: 98_000_000, note:"kokonaiskustannus" }
   ],
-  vakiluku: {
-    source:"statfin",
-    // TODO: verify the population-table id
-    fetch: () => haeStatFin({ taulu:"vaerak/statfin_vaerak_pxt_11ra.px", query:[] }),
-    fallback: 5_600_000
-  }
 };
 
-/* ── Execution ──────────────────────────────────────────────────────── */
-
-async function resolve(entry) {
-  const src = SOURCES[entry.source];
-  const base = {
-    id: entry.id,
-    scope: entry.scope || "valtio",
-    arvio: entry.arvio || null,
-    uusin: entry.uusin || null,
-    tuleva: !!entry.tuleva,
-    paatos: entry.paatos || null,
-    vainRekisteri: !!entry.vainRekisteri,
-    label: entry.label,
-    note: entry.note,
-    source: { ...src, retrieved: null }
-  };
-
-  if (!entry.fetch) {
-    return { ...base, value: entry.fallback, status: src.kind === "estimate" ? "arvio" : "kasin" };
-  }
-  try {
-    const value = await entry.fetch();
-    console.log(`  ✓ ${entry.id.padEnd(8)} ${value}`);
-    return { ...base, value, status: "rajapinta", source: { ...src, retrieved: now } };
-  } catch (err) {
-    console.warn(`  ! ${entry.id.padEnd(8)} fetch failed (${err.message}) — using the fallback value`);
-    return { ...base, value: entry.fallback, status: "varaluku", error: err.message };
-  }
+function resolve(entry) {
+  const source = SOURCES[entry.source];
+  return { ...entry, scope: entry.scope || "valtio", value: entry.fallback,
+    status: source.kind === "estimate" ? "arvio" : "kasin", source };
 }
 
 console.log("Fetching municipal population figures…");
@@ -403,7 +304,7 @@ try {
   const vak = await haeVakiluvut();
   let osui = 0;
   for (const sc of Object.values(SCOPES)) {
-    if (sc.id === "valtio") {
+    if (sc.id === "valtio" || sc.id === "tuleva") {
       if (vak["KOKO MAA"]) { sc.vakiluku = vak["KOKO MAA"]; osui++; }
       continue;
     }
@@ -411,7 +312,7 @@ try {
     if (vak[nimi]) { sc.vakiluku = vak[nimi]; osui++; }
     else console.warn(`  ! ${nimi}: population figure not found, using the fallback value`);
   }
-  SOURCES.kuntien_avainluvut.retrieved = now;
+  SOURCES.statfin.retrieved = now;
   console.log(`  ✓ ${osui}/${Object.keys(SCOPES).length} scopes from the API ` +
               `(${Object.keys(vak).length} municipalities available)`);
 } catch (err) {
@@ -420,7 +321,7 @@ try {
 
 console.log("Fetching spending items…");
 const items = [];
-for (const e of PLAN.items) items.push(await resolve(e));
+for (const e of PLAN.items) items.push(resolve(e));
 
 // A budget overrun as its own spending item. An under-run is marked separately.
 const johdetut = [];
@@ -435,11 +336,8 @@ for (const it of items) {
     id: it.id + "-ylitys",
     label: it.label + (ero > 0 ? ": ylitys" : ": alitus"),
     value: Math.abs(ero),
-    note: ero > 0
-        ? (it.uusin   // the newest figure is itself still an estimate, so do not call it actual
-          ? `${it.uusin} oli ${Math.round(it.value/1e6)} M€, alkuperäinen arvio ${Math.round(it.arvio/1e6)} M€`
-          : `toteutunut ${Math.round(it.value/1e6)} M€, arvio oli ${Math.round(it.arvio/1e6)} M€`)
-        : `arvio oli ${Math.round(it.arvio/1e6)} M€, toteutunut ${Math.round(it.value/1e6)} M€ — hanke alitti budjettinsa`,
+    note: it.note,
+    note_en: ITEMS_EN[it.id]?.[1],
     status: it.status
   });
 }
@@ -448,21 +346,22 @@ console.log(`  → ${johdetut.length} derived overrun/under-run entries`);
 
 console.log("Fetching unit prices…");
 const units = [];
-for (const e of PLAN.units) units.push(await resolve(e));
+for (const e of PLAN.units) units.push(resolve(e));
 
-console.log("Fetching population…");
-const vak = await resolve({ id:"vakiluku", label:"väkiluku", ...PLAN.vakiluku });
+const vak = { value: SCOPES.valtio.vakiluku, source: SOURCES.statfin };
+if (PLAN.paaluokat.reduce((sum, p) => sum + p.fallback, 0) !== items.find(i => i.id === "koko").value)
+  throw new Error("Budget classes must match the original appropriation total");
 
 /* Historical overrun record. Used for planned projects: "if this behaves
    like previous ones, the cost is X". Median, not average, so one
    runaway project doesn't skew it. Under-runs are counted in. */
 const suhteet = items
-  .filter(i => i.arvio && !i.tuleva && i.arvio > 0)
+  .filter(i => i.arvio && !i.tuleva && !i.vainRekisteri && i.arvio > 0)
   .map(i => ({ label: i.label, suhde: i.value / i.arvio }))
   .sort((a, b) => a.suhde - b.suhde);
 
 const mediaani = suhteet.length
-  ? suhteet[Math.floor(suhteet.length / 2)].suhde
+  ? (suhteet[Math.floor((suhteet.length - 1) / 2)].suhde + suhteet[Math.floor(suhteet.length / 2)].suhde) / 2
   : null;
 
 if (mediaani) {
@@ -482,11 +381,11 @@ const out = {
   vakilukuSource: vak.source,
   scopes: Object.fromEntries(Object.entries(SCOPES).map(([k, v]) =>
     [k, { ...v, label_en: SCOPES_EN[k] || v.label }])),
-  vakilukuLahde: SOURCES.kuntien_avainluvut,
+  vakilukuLahde: SOURCES.statfin,
   items: items.map(i => ({
     id:i.id, scope:i.scope, label:i.label, amount:i.value, arvio:i.arvio || null, tuleva:!!i.tuleva, paatos:i.paatos||null, vainRekisteri:!!i.vainRekisteri,
     label_en: (ITEMS_EN[i.id] || [])[0] || i.label,
-    note_en:  (ITEMS_EN[i.id] || [])[1] ?? i.note,
+    note_en:  i.note_en ?? (ITEMS_EN[i.id] || [])[1] ?? i.note,
     vakiluku: SCOPES[i.scope]?.vakiluku ?? vak.value,
     note:i.note, status:i.status, source:i.source
   })),
@@ -502,5 +401,4 @@ const out = {
 
 await fs.writeFile(OUT, JSON.stringify(out, null, 2), "utf8");
 
-const live = [...items, ...units].filter(x => x.status === "rajapinta").length;
-console.log(`\nWrote ${OUT} — ${live} figures from the API, ${items.length + units.length - live} from elsewhere.`);
+console.log(`Wrote ${OUT} — ${items.length} items and ${units.length} units.`);

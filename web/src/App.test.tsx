@@ -83,7 +83,7 @@ describe("App", () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Muut sivut" });
     const hrefs = within(nav).getAllByRole("link").map(a => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/ylitykset/", "/kuitti/"]);
+    expect(hrefs).toEqual(["#calculator","/ratkaisut/", "/ylitykset/", "/kuitti/","/menetelma/"]);
   });
 
   it("switches the page links along with the language", async () => {
@@ -92,7 +92,7 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "In English" }));
     const nav = screen.getByRole("navigation", { name: "More pages" });
     const hrefs = within(nav).getAllByRole("link").map(a => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/en/overruns/", "/en/tax-receipt/"]);
+    expect(hrefs).toEqual(["#calculator","/en/solutions/", "/en/overruns/", "/en/tax-receipt/","/en/method/"]);
   });
 
   it("shows the newest stories, and nothing at all when there are none", async () => {
@@ -143,7 +143,9 @@ describe("share button", () => {
   async function copyShareText(): Promise<string> {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole("button", { name: "Kopioi ja jaa" }));
+    HTMLDialogElement.prototype.showModal = function() { this.open = true; };
+    await user.click(screen.getByRole("button", { name: "Jaa laskelma" }));
+    await user.click(screen.getByRole("button", { name: "Kopioi linkki" }));
     return navigator.clipboard.readText();
   }
 
