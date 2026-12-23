@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Verify production SMTP without sending a message
+      - name: Verify production signup without sending a message
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.DEPLOY_HOST }}
@@ -28,25 +28,34 @@ jobs:
           ssh -o BatchMode=yes "$SSH_USER@$SSH_HOST" bash -s <<'REMOTE'
           set -eu
           cd ~/httpdocs/files
-          for f in ~/logs/error_log ~/logs/proxy_error_log; do
-            if [ -r "$f" ]; then
-              tail -n 3000 "$f" | grep 'vahvistusviesti:' | grep -Eio 'ETIMEDOUT|ECONNREFUSED|certificate|invalid login|authentication failed|sender rejected|SQLITE_[A-Z_]+|readonly database|timeout|ENOTFOUND|EAI_AGAIN|unauthorized|not allowed|[45][0-9]{2} [45]\.[0-9]\.[0-9]' | tail -5 || true
-            fi
-          done
+          grep -q BREVO_API_KEY digest/mail.mjs
           "$HOME/.nodenv/versions/22/bin/node" --env-file=.env --input-type=module <<'JS'
-          const e = process.env
-          if(e.SMTP_HOST!=='smtp-relay.brevo.com'||!e.SMTP_PASS.startsWith('xkeysib-')) process.exit(1)
-          const email = e.MAIL_FROM.match(/<([^>]+)>/)?.[1] || e.MAIL_FROM
-          for (const path of ['senders','senders/domains','smtp/email']) {
-            const res = await fetch('https://api.brevo.com/v3/'+path, {
-              redirect:'error', signal:AbortSignal.timeout(12000),
-              headers:{'api-key':e.SMTP_PASS,'content-type':'application/json'},
-              ...(path!=='smtp/email'?{}:{method:'POST',body:JSON.stringify({sender:{email},to:[{email:'test@example.com'}],subject:'Test',textContent:'Test',headers:{'X-Sib-Sandbox':'drop'}})})
-            })
-            const data = await res.json()
-            const domain=email.split('@').pop()
-            console.log(path,res.status,'same domain sender',!!data.senders?.some(s=>s.email.endsWith('@'+domain)&&s.active),'exact active',!!data.senders?.some(s=>s.email===email&&s.active),'domain authenticated',!!data.domains?.some(d=>d.domain_name===domain&&d.authenticated),'message',!!data.messageId)
-            if(!res.ok) process.exitCode=1
-          }
+          import express from "express"
+          import { lahetin } from "./digest/mail.mjs"
+          import { avaa } from "./digest/db.mjs"
+          import { lisaaReitit } from "./digest/routes.mjs"
+          const db = await avaa(":memory:")
+          const app = express()
+          let accepted = false
+          const send = await lahetin(process.env, async (url, opts) => {
+            const body = JSON.parse(opts.body)
+            if (url !== "https://api.brevo.com/v3/smtp/email" ||
+                body.headers?.["X-Sib-Sandbox"] !== "drop" ||
+                !body.htmlContent.includes("/tilaa/vahvista/") ||
+                !body.textContent.includes("/tilaa/vahvista/")) throw Error("Invalid sandbox request")
+            const response = await fetch(url, opts)
+            accepted = response.status === 201 && !!(await response.clone().json()).messageId
+            return response
+          })
+          lisaaReitit(app,{ db, site:process.env.SITE_URL, data:()=>({units:[]}),
+            laheta: m => send({...m,headers:{"X-Sib-Sandbox":"drop"}}) })
+          const server = await new Promise(resolve=>{ const srv=app.listen(0,"127.0.0.1",()=>resolve(srv)) })
+          try {
+            const response=await fetch("http://127.0.0.1:"+server.address().port+"/tilaa/",{
+              method:"POST",body:new URLSearchParams({email:"test@example.com"})})
+            const ok=response.ok && (await response.text()).includes("Katso sähköpostisi")
+            console.log("Sandbox accepted:",accepted,"signup success:",ok)
+            if(!accepted||!ok) process.exitCode=1
+          } finally {server.close();db.sulje()}
           JS
           REMOTE
