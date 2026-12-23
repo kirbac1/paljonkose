@@ -178,14 +178,14 @@ These are real blockers, not polish.
       The run now reports **4 figures from the API, 44 from elsewhere**
       and no `varaluku` at all. Still worth re-reading after every
       change — it remains the only place the difference is visible
-- [ ] **Check the tax bracket table in `render.mjs`'s `ASTEIKKO_2026`.**
+- [ ] **Update the tax rules in `vero.mjs` and `paaluokat` in `fetch-data.mjs` every year.**
+      The 2026 figures were checked against the sources listed there.
       A wrong bracket is a worse error than a wrong daycare price,
       because the reader compares it to their own tax card and notices
       the difference immediately
-- [ ] **Check every TARKISTA ("verify") marker** in `fetch-data.mjs` —
-      city budgets, the Tampere arena, the Turku tram
-- [ ] Confirm the West Metro's final cost (1,088 vs. 1,186 M€, litigation
-      ongoing)
+- [ ] **Update the city budgets every year** (`ktalous` in `fetch-data.mjs`,
+      links in `lahteet.mjs`). External operating expenses, so internal
+      charges are not counted twice
 - [x] Confirm Valtiokonttori's budget-item codes and StatFin's table IDs.
       27.10.19 resolves to Monitoimihävittäjien hankinta, 27.10.18 to
       Puolustusmateriaalihankinnat and 27.10.01 to Puolustusvoimien
@@ -195,9 +195,8 @@ These are real blockers, not polish.
 - [ ] Read the city budgets from Valtiokonttori's municipal register
       rather than by hand. The source is found and verified against
       Helsinki's final 2026 budget — `vk_kunta` points at it — but the
-      four city figures are still entered by hand and still carry a
-      `kasin` badge. This is what remains of that blocker
-- [ ] Check the top-level category breakdown — currently entered by hand, sums to 91.3 bn €
+      four city figures are still read from each city's budget by hand and
+      carry a `kasin` badge. This is what remains of that blocker
 - [ ] Add brand fonts to the `./fonts/` directory so share images match the page
 - [ ] Set `RELOAD_TOKEN` in the `.env` file
 - [ ] Have someone who knows tax law read the tax-receipt feature. It's

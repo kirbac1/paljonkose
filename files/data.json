@@ -1,20 +1,16 @@
 {
-  "generated": "2026-12-23T08:02:06.631Z",
+  "generated": "2026-12-23T08:28:35.896Z",
   "ylityshistoria": {
-    "mediaani": 1.4915177526336323,
+    "mediaani": 1.6097275820199324,
     "otos": 6,
     "hankkeet": [
       {
-        "label": "Rantatunneli (ennen bonuksia)",
-        "suhde": 0.981
-      },
-      {
-        "label": "Kruunusillat",
-        "suhde": 1.221
+        "label": "Rantatunneli",
+        "suhde": 1.067
       },
       {
         "label": "Raide-Jokeri",
-        "suhde": 1.404
+        "suhde": 1.389
       },
       {
         "label": "Apotti",
@@ -27,6 +23,10 @@
       {
         "label": "Olympiastadionin remontti",
         "suhde": 1.711
+      },
+      {
+        "label": "Kruunusillat",
+        "suhde": 1.86
       }
     ]
   },
@@ -37,7 +37,7 @@
     "docs": "https://stat.fi/fi/palvelut/tilastodatapalvelut/avoin-data-ja-rajapinnat/tietokantojen-rajapintakaytto",
     "licence": "CC BY 4.0",
     "kind": "api",
-    "retrieved": "2026-12-23T08:02:06.631Z"
+    "retrieved": "2026-12-23T08:28:35.896Z"
   },
   "scopes": {
     "valtio": {
@@ -89,26 +89,26 @@
     "docs": "https://stat.fi/fi/palvelut/tilastodatapalvelut/avoin-data-ja-rajapinnat/tietokantojen-rajapintakaytto",
     "licence": "CC BY 4.0",
     "kind": "api",
-    "retrieved": "2026-12-23T08:02:06.631Z"
+    "retrieved": "2026-12-23T08:28:35.896Z"
   },
   "items": [
     {
       "id": "pma",
       "scope": "valtio",
       "label": "Ukraina: aseapu",
-      "amount": 3600000000,
+      "amount": 4200000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Ukraine: military aid",
-      "note_en": "approximate cumulative support since February 2022",
+      "note_en": "cumulative 2022–12/2026, 36 packages",
       "vakiluku": 5652881,
-      "note": "noin, helmikuusta 2022 lähtien",
+      "note": "kertymä 2022–12/2026, 36 pakettia",
       "status": "kasin",
       "source": {
-        "name": "Ulkoministeriö",
-        "docs": "https://um.fi/suomen-tuki-ukrainalle",
+        "name": "Puolustusministeriö — 8.12.2026",
+        "docs": "https://defmin.fi/-/puolustusministeri-hakkanen-suomelta-vahva-puolustustarvikeapupaketti-ukrainaan",
         "kind": "manual"
       }
     },
@@ -362,9 +362,9 @@
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Helsinki city budget",
-      "note_en": "operating expenditure, 2026 budget (municipal services excluding health, social and rescue services)",
+      "note_en": "operating expenditure, 2026 budget; excludes health, social and rescue services (€3.29bn), which the state mostly funds",
       "vakiluku": 694392,
-      "note": "toimintamenot, talousarvio 2026 (kaupunkiympäristö ja muut kunnan tehtävät ilman sotea ja pelastustointa)",
+      "note": "toimintamenot, talousarvio 2026; ei sisällä sosiaali-, terveys- ja pelastustoimea (3,29 mrd €), jonka valtio pääosin rahoittaa",
       "status": "kasin",
       "source": {
         "name": "Helsinki — 2026",
@@ -382,9 +382,9 @@
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "West Metro, phase 1",
-      "note_en": "final cost compared with the original €714m plan before indexation",
+      "note_en": "joint project of Espoo and Helsinki; final cost against the 2008 estimate of €714m, not indexed",
       "vakiluku": 694392,
-      "note": "loppukustannus verrattuna alkuperäiseen 714 M€:n arvioon ilman indeksikorjausta",
+      "note": "Espoon ja Helsingin yhteinen hanke; loppukustannus verrattuna vuoden 2008 arvioon 714 M€ ilman indeksikorjausta",
       "status": "kasin",
       "source": {
         "name": "Länsimetro Oy",
@@ -396,19 +396,19 @@
       "id": "hki-kruunusillat",
       "scope": "helsinki",
       "label": "Kruunusillat",
-      "amount": 326000000,
-      "arvio": 267000000,
+      "amount": 800000000,
+      "arvio": 430000000,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Crown Bridges",
-      "note_en": "2021 phase 1 tram infrastructure ceiling, increased by €59m",
+      "note_en": "tram link to Laajasalo including related projects; the package presented to the council in 2016 was €430m, almost €800m is a 2021 estimate — no final cost has been published",
       "vakiluku": 694392,
-      "note": "1. vaiheen raitiotieinfran enimmäishinta 2021, korotus 59 M€",
+      "note": "raitiotieyhteys Laajasaloon liittyvine hankkeineen; valtuustolle 2016 esitetty kokonaisuus oli 430 M€, lähes 800 M€ on vuoden 2021 arvio — lopullista hintaa ei ole julkaistu",
       "status": "kasin",
       "source": {
-        "name": "Helsinki — Kruunusillat",
-        "docs": "https://kruunusillat.hel.fi/tiedotteet/kaupunginvaltuusto-paatti-kruunusillat-raitiotien-rakentamisen-vaiheistuksesta-ja-kustannuksista/",
+        "name": "Helsingin kaupunki — 2021",
+        "docs": "https://www.sttinfo.fi/tiedote/69911837/pormestari-jan-vapaavuori-kaynnistaa-erityisselvityksen-kruunusillat-hankkeen-kustannusarvio--ja-paatoksentekoprosessista",
         "kind": "manual"
       }
     },
@@ -416,19 +416,19 @@
       "id": "hki-jokeri",
       "scope": "helsinki",
       "label": "Raide-Jokeri",
-      "amount": 386000000,
+      "amount": 382000000,
       "arvio": 275000000,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Jokeri Light Rail",
-      "note_en": "tram infrastructure estimate compared with the 2015 project plan",
+      "note_en": "tram infrastructure without the depot; the estimate approved by the councils in 2016 was €275m, the raised budget €386m; the actual €382m will be finalised in 2028",
       "vakiluku": 694392,
-      "note": "raitiotieinfran kustannusarvio verrattuna vuoden 2015 hankesuunnitelmaan",
+      "note": "raitiotieinfra ilman varikkoa; valtuustojen 2016 hyväksymä arvio oli 275 M€, korotettu budjetti 386 M€; toteutunut 382 M€ tarkentuu 2028",
       "status": "kasin",
       "source": {
-        "name": "Raide-Jokeri",
-        "docs": "https://raidejokeri.info/usein-kysyttya/paljonko-raide-jokerin-rakentaminen-maksaa/",
+        "name": "Kaupunkiliikenne Oy",
+        "docs": "https://www.sttinfo.fi/tiedote/70077274/raide-jokeri-alitti-budjetin-lopullinen-kustannus-tarkentuu-jalkivastuuajan-jalkeen",
         "kind": "manual"
       }
     },
@@ -555,16 +555,16 @@
     {
       "id": "tre-tunneli",
       "scope": "tampere",
-      "label": "Rantatunneli (ennen bonuksia)",
-      "amount": 192183048,
-      "arvio": 195938844,
+      "label": "Rantatunneli",
+      "amount": 192000000,
+      "arvio": 180000000,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
-      "label_en": "Rantatunneli (before bonuses)",
-      "note_en": "2017 pre-bonus forecast against the adjusted target",
+      "label_en": "Rantatunneli",
+      "note_en": "original target cost €180m, raised to €196m after scope changes; the forecast €192m before bonuses came in under the raised target",
       "vakiluku": 263337,
-      "note": "ennuste ennen bonuksia suhteessa tarkistettuun tavoitekustannukseen (2017)",
+      "note": "alkuperäinen tavoitekustannus 180 M€, laajuusmuutosten jälkeen 196 M€; ennuste 192 M€ ennen bonuksia alitti korotetun tavoitteen",
       "status": "kasin",
       "source": {
         "name": "Liikennevirasto — 2018",
@@ -575,20 +575,20 @@
     {
       "id": "tre-areena",
       "scope": "tampere",
-      "label": "Kansi ja Areena",
-      "amount": 550000000,
+      "label": "Kansi ja Areena, kaupungin osuus",
+      "amount": 60400000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
-      "label_en": "Deck and Arena",
-      "note_en": "2019 estimate for the entire development, includes private investment",
+      "label_en": "Deck and Arena, the city's share",
+      "note_en": "the city's share: deck €34.4m and a loan to the arena €26m; the whole project is worth over €550m, mostly private money",
       "vakiluku": 263337,
-      "note": "koko hankkeen arvioitu arvo vuonna 2019, sisältää yksityistä rahoitusta",
+      "note": "kaupungin osuus: kansi 34,4 M€ ja laina areenalle 26 M€; koko hankkeen arvo on yli 550 M€, pääosin yksityistä rahaa",
       "status": "kasin",
       "source": {
-        "name": "SRV — 2019",
-        "docs": "https://cdn.srv.fi/2023-06/osavuosikatsaus_q1_2019_esitys_fi-1.pdf#page=26",
+        "name": "Yle",
+        "docs": "https://yle.fi/a/3-12447617",
         "kind": "manual"
       }
     },
@@ -596,19 +596,19 @@
       "id": "tku-budjetti",
       "scope": "turku",
       "label": "Turun budjetti",
-      "amount": 868500000,
+      "amount": 866100000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Turku city budget",
-      "note_en": "operating expenditure, 2026 budget",
+      "note_en": "operating expenditure, 2026 budget approved by the council",
       "vakiluku": 209633,
-      "note": "toimintamenot, talousarvio 2026",
+      "note": "toimintamenot, valtuuston hyväksymä talousarvio 2026",
       "status": "kasin",
       "source": {
         "name": "Turku — 2026",
-        "docs": "https://www.turku.fi/sites/default/files/document/osavuosikatsaus-1-2026.pdf",
+        "docs": "https://www.turku.fi/sites/default/files/document/turun-kaupungin-toimintasuunnitelma-vuoden-2026-talousarvio-ja-vuosien-2026-2029-taloussuunnitelma.pdf",
         "kind": "manual"
       }
     },
@@ -622,9 +622,9 @@
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Turku tram",
-      "note_en": "2026 project estimate excluding rolling stock",
+      "note_en": "2026 estimate excluding vehicles, port–Varissuo; the city's share would be about €338m. The council voted to build it on 18 May 2026",
       "vakiluku": 209633,
-      "note": "raitiotien kustannusarvio 2026 ilman vaunuhankintaa",
+      "note": "kustannusarvio 2026 ilman vaunuja; kaupungin osuus olisi noin 338 M€",
       "status": "kasin",
       "source": {
         "name": "Turku — 2026",
@@ -782,9 +782,9 @@
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "West Metro, phase 1: overrun",
-      "note_en": "final cost compared with the original €714m plan before indexation",
+      "note_en": "joint project of Espoo and Helsinki; final cost against the 2008 estimate of €714m, not indexed",
       "vakiluku": 694392,
-      "note": "loppukustannus verrattuna alkuperäiseen 714 M€:n arvioon ilman indeksikorjausta",
+      "note": "Espoon ja Helsingin yhteinen hanke; loppukustannus verrattuna vuoden 2008 arvioon 714 M€ ilman indeksikorjausta",
       "status": "kasin",
       "source": {
         "name": "Länsimetro Oy",
@@ -796,19 +796,19 @@
       "id": "hki-kruunusillat-ylitys",
       "scope": "helsinki",
       "label": "Kruunusillat: ylitys",
-      "amount": 59000000,
+      "amount": 370000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Crown Bridges: overrun",
-      "note_en": "2021 phase 1 tram infrastructure ceiling, increased by €59m",
+      "note_en": "tram link to Laajasalo including related projects; the package presented to the council in 2016 was €430m, almost €800m is a 2021 estimate — no final cost has been published",
       "vakiluku": 694392,
-      "note": "1. vaiheen raitiotieinfran enimmäishinta 2021, korotus 59 M€",
+      "note": "raitiotieyhteys Laajasaloon liittyvine hankkeineen; valtuustolle 2016 esitetty kokonaisuus oli 430 M€, lähes 800 M€ on vuoden 2021 arvio — lopullista hintaa ei ole julkaistu",
       "status": "kasin",
       "source": {
-        "name": "Helsinki — Kruunusillat",
-        "docs": "https://kruunusillat.hel.fi/tiedotteet/kaupunginvaltuusto-paatti-kruunusillat-raitiotien-rakentamisen-vaiheistuksesta-ja-kustannuksista/",
+        "name": "Helsingin kaupunki — 2021",
+        "docs": "https://www.sttinfo.fi/tiedote/69911837/pormestari-jan-vapaavuori-kaynnistaa-erityisselvityksen-kruunusillat-hankkeen-kustannusarvio--ja-paatoksentekoprosessista",
         "kind": "manual"
       }
     },
@@ -816,19 +816,19 @@
       "id": "hki-jokeri-ylitys",
       "scope": "helsinki",
       "label": "Raide-Jokeri: ylitys",
-      "amount": 111000000,
+      "amount": 107000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
       "label_en": "Jokeri Light Rail: overrun",
-      "note_en": "tram infrastructure estimate compared with the 2015 project plan",
+      "note_en": "tram infrastructure without the depot; the estimate approved by the councils in 2016 was €275m, the raised budget €386m; the actual €382m will be finalised in 2028",
       "vakiluku": 694392,
-      "note": "raitiotieinfran kustannusarvio verrattuna vuoden 2015 hankesuunnitelmaan",
+      "note": "raitiotieinfra ilman varikkoa; valtuustojen 2016 hyväksymä arvio oli 275 M€, korotettu budjetti 386 M€; toteutunut 382 M€ tarkentuu 2028",
       "status": "kasin",
       "source": {
-        "name": "Raide-Jokeri",
-        "docs": "https://raidejokeri.info/usein-kysyttya/paljonko-raide-jokerin-rakentaminen-maksaa/",
+        "name": "Kaupunkiliikenne Oy",
+        "docs": "https://www.sttinfo.fi/tiedote/70077274/raide-jokeri-alitti-budjetin-lopullinen-kustannus-tarkentuu-jalkivastuuajan-jalkeen",
         "kind": "manual"
       }
     },
@@ -855,16 +855,16 @@
     {
       "id": "tre-tunneli-ylitys",
       "scope": "tampere",
-      "label": "Rantatunneli (ennen bonuksia): alitus",
-      "amount": 3755796,
+      "label": "Rantatunneli: ylitys",
+      "amount": 12000000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
       "vainRekisteri": false,
-      "label_en": "Rantatunneli: under budget",
-      "note_en": "2017 pre-bonus forecast against the adjusted target",
+      "label_en": "Rantatunneli: overrun",
+      "note_en": "original target cost €180m, raised to €196m after scope changes; the forecast €192m before bonuses came in under the raised target",
       "vakiluku": 263337,
-      "note": "ennuste ennen bonuksia suhteessa tarkistettuun tavoitekustannukseen (2017)",
+      "note": "alkuperäinen tavoitekustannus 180 M€, laajuusmuutosten jälkeen 196 M€; ennuste 192 M€ ennen bonuksia alitti korotetun tavoitteen",
       "status": "kasin",
       "source": {
         "name": "Liikennevirasto — 2018",
