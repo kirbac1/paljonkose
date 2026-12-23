@@ -85,7 +85,7 @@ export function CalculationDetail({ calc, data, lang }: Props) {
       </p>
       <p className="note">
         <strong>{t.caveat}</strong>{" "}
-        {item.scope === "valtio"
+        {item.scope === "valtio" || item.scope === "tuleva"
           ? lang === "en"
             ? "The division assumes a euro is a euro. In reality money is tied to a budget line and an administrative branch, and these are not paid from the same pot. The figure shows scale, not a workable alternative."
             : "Jakolasku olettaa että euro on euro. Oikeasti raha on sidottu momenttiin ja hallinnonalaan, eikä näitä makseta samasta pussista. Luku kertoo mittasuhteen, ei toteutettavaa vaihtoehtoa."

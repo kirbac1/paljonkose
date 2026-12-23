@@ -216,7 +216,7 @@ const PLAN = {
       fetch: () => haeMomentti({ paaluokka:27, momentti:"27.10.01", vuosi:2026 }), // TODO
       fallback: 2_600_000_000, note:"toimintamenot 2026" },
     { id:"koko", label:"koko valtion budjetti", source:"vk_talous",
-      fallback: 91_300_000_000, note:"talousarvio 2026" },
+      fallback: 91_836_719_000, note:"talousarvio 2026" },
 
     /* ── Budjettiriihi 1.–2.9.2026, talousarvioesitys 2027 ───────────
        Hallituksen esitys, ei vielä eduskunnan hyväksymä — eduskunnalle
@@ -319,31 +319,31 @@ const PLAN = {
       fallback: 5_500_000_000,
       note:"lentorata + uusi suurnopeusrata; halvempi vaihtoehto 4,0 mrd €; suunnittelu keskeytetty" },
   ],
-  /* The state budget's top-level categories. The tax receipt splits the
-     paid state tax in these proportions. The figures are from the 2026
-     budget and VERIFY before publishing — fetch-data will fetch them
-     from the API once the budget-item codes are confirmed. */
+  /* The state budget's top-level categories, as enacted for 2026. The tax
+     receipt splits the state tax in these proportions. They add up to the
+     budget's total, 91 836 719 000 €:
+     budjetti.vm.fi, year 2026, "aky", appropriations by main class. */
   paaluokat: [
-    { id:"33", label:"Sosiaali- ja terveysministeriö", fallback: 30_000_000_000,
-      note:"sis. hyvinvointialueiden rahoituksen" },
-    { id:"28", label:"Valtiovarainministeriö",         fallback: 22_500_000_000,
-      note:"sis. kuntien valtionosuudet ja EU-maksut" },
-    { id:"29", label:"Opetus- ja kulttuuriministeriö", fallback:  8_200_000_000 },
-    { id:"27", label:"Puolustusministeriö",            fallback:  6_400_000_000 },
-    { id:"32", label:"Työ- ja elinkeinoministeriö",    fallback:  3_600_000_000 },
-    { id:"31", label:"Liikenne- ja viestintäministeriö", fallback: 3_500_000_000 },
-    { id:"36", label:"Valtionvelan korot",             fallback:  3_500_000_000 },
-    { id:"30", label:"Maa- ja metsätalousministeriö",  fallback:  2_700_000_000 },
-    { id:"26", label:"Sisäministeriö",                 fallback:  1_900_000_000 },
-    { id:"24", label:"Ulkoministeriö",                 fallback:  1_400_000_000,
+    { id:"28", label:"Valtiovarainministeriö", fallback: 42_253_386_000,
+      note:"sis. hyvinvointialueiden ja kuntien rahoituksen sekä EU-maksut" },
+    { id:"33", label:"Sosiaali- ja terveysministeriö", fallback: 14_709_639_000 },
+    { id:"29", label:"Opetus- ja kulttuuriministeriö", fallback: 9_010_779_000 },
+    { id:"27", label:"Puolustusministeriö", fallback: 6_660_962_000 },
+    { id:"31", label:"Liikenne- ja viestintäministeriö", fallback: 3_995_258_000 },
+    { id:"36", label:"Valtionvelan korot", fallback: 3_546_941_000 },
+    { id:"32", label:"Työ- ja elinkeinoministeriö", fallback: 3_432_259_000 },
+    { id:"30", label:"Maa- ja metsätalousministeriö", fallback: 2_586_154_000 },
+    { id:"26", label:"Sisäministeriö", fallback: 2_270_877_000 },
+    { id:"25", label:"Oikeusministeriö", fallback: 1_288_793_000 },
+    { id:"24", label:"Ulkoministeriö", fallback: 1_161_416_000,
       note:"sis. kehitysyhteistyön" },
-    { id:"25", label:"Oikeusministeriö",               fallback:  1_100_000_000 },
-    { id:"muu", label:"Muut pääluokat",                fallback:  6_500_000_000 }
+    { id:"muu", label:"Muut pääluokat", fallback: 920_255_000,
+      note:"eduskunta, presidentti, valtioneuvoston kanslia ja ympäristöministeriö" }
   ],
 
   units: [
     { id:"ruoka",  label:"viikon ruokaostosta",         source:"arvio",   fallback:150,     note:"perhe, viikko" },
-    { id:"lapsi",  label:"lapsilisää vuodeksi",         source:"arvio",   fallback:1500,    note:"yksi lapsi" },
+    { id:"lapsi",  label:"lapsilisää vuodeksi",         source:"arvio",   fallback:1139,    note:"ensimmäinen lapsi, 94,88 € kuukaudessa vuonna 2026" },
     { id:"palkka", label:"kuukauden palkkaa",           source:"statfin",
       // TODO: verify the table id against StatFin's earnings-level statistics
       fetch: () => haeStatFin({ taulu:"pal/statfin_pal_pxt_11zt.px", query:[] }),

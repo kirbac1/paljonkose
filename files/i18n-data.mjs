@@ -65,7 +65,7 @@ export const ITEMS_EN = {
 
 export const UNITS_EN = {
   ruoka:  ["weekly grocery shops", "family, one week"],
-  lapsi:  ["years of child benefit", "one child"],
+  lapsi:  ["years of child benefit", "first child, 94.88 € a month in 2026"],
   palkka: ["months of salary", "median earnings, gross"],
   opp:    ["pupil-years of basic education", "per pupil"],
   hoit:   ["nurses' annual salaries", "salary plus employer costs"],
@@ -85,8 +85,8 @@ export const SCOPES_EN = {
 };
 
 export const PAALUOKAT_EN = {
-  "33":  ["Ministry of Social Affairs and Health", "incl. funding for the wellbeing services counties"],
-  "28":  ["Ministry of Finance", "incl. central government transfers to municipalities and EU payments"],
+  "33":  ["Ministry of Social Affairs and Health", ""],
+  "28":  ["Ministry of Finance", "incl. funding for the wellbeing services counties and municipalities, and EU payments"],
   "29":  ["Ministry of Education and Culture", ""],
   "27":  ["Ministry of Defence", ""],
   "32":  ["Ministry of Economic Affairs and Employment", ""],
@@ -96,7 +96,7 @@ export const PAALUOKAT_EN = {
   "26":  ["Ministry of the Interior", ""],
   "24":  ["Ministry for Foreign Affairs", "incl. development cooperation"],
   "25":  ["Ministry of Justice", ""],
-  muu:   ["Other main classes", ""]
+  muu:   ["Other main classes", "Parliament, the President, the Prime Minister's Office and the Ministry of the Environment"]
 };
 
 /* Demonyms for the per-capita line. Bare nouns, because the translation

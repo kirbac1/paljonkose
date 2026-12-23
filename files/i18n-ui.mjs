@@ -57,7 +57,7 @@ export const T = {
 
     forecastTitle: "Tämä on arvio, ei toteutunut hinta.",
     forecastBody: (n, kerroin, hinta, maara, unit) =>
-      `${n} vertailukelpoista suomalaista suurhanketta maksoi lopulta mediaanissa ${kerroin}× arvionsa. Jos sama toistuu, hinta olisi ${hinta} — eli ${maara} ${unit}.`,
+      `${n} suomalaisen suurhankkeen hinta on mediaanissa ${kerroin}× alkuperäinen arvio (osalla uusin arvio, koska lopullista hintaa ei ole). Jos sama toistuu, hinta olisi ${hinta} — eli ${maara} ${unit}.`,
     forecastTail: "Otos on pieni, joten tämä ei ole luonnonlaki.",
 
     /* Overrun register */
@@ -78,15 +78,17 @@ export const T = {
     grossIncome: "Vuosiansio, brutto",
     calculate: "Laske",
     stateTax: "Valtion tulovero",
-    municipalTax: "Kunnallisvero",
-    municipalNote: (p) => `${p} % — vaihtelee kunnittain`,
-    contributions: "Eläke- ja työttömyysvakuutusmaksut",
+    municipalTax: "Kunnallisvero", yleTax: "Yle-vero",
+    noStateTax: "Tällä palkalla valtion tuloveroa ei jää maksettavaksi vähennysten jälkeen.",
+    receiptSources: "Lähteet.", srcScale: "Tuloveroasteikko 2026", srcDeductions: "Vähennykset (HE 98/2025)", srcBudget: "Valtion talousarvio 2026",
+    municipalNote: (p) => `keskimäärin ${p} % — vaihtelee kunnittain`,
+    contributions: "Eläke-, työttömyys- ja sairausvakuutusmaksut",
     contributionsNote: "ei veroa, mutta palkasta",
     total: "Yhteensä",
     whereItWent: "Mihin valtion tuloverosi meni",
     colMainClass: "Pääluokka", colShare: "Osuus", colYourEuros: "Sinun euroistasi",
     receiptCaveat: (p) =>
-      `Laskelma käyttää valtion tuloveroasteikkoa ja ${p} %:n kunnallisveroa, eikä huomioi vähennyksiä, pääomatuloja, kirkollisveroa tai kotikuntasi todellista veroprosenttia — todellinen veroprosenttisi poikkeaa tästä. Jako pääluokkiin on laskennallinen: verot menevät yhteiseen kassaan, eikä yksittäistä euroa voi jäljittää tiettyyn menoon. Kunnallisveroa ei ole jaettu tässä lainkaan.`,
+      `Laskelma käyttää vuoden 2026 perusteita: valtion tuloveroasteikkoa, keskimääräistä ${p} %:n kunnallisveroa ja vähennyksiä, jotka verottaja tekee automaattisesti. Oletuksena on, että koko tulo on palkkaa. Kirkollisveroa, lapsikorotusta, pääomatuloja, itse haettavia vähennyksiä tai kotikuntasi omaa veroprosenttia ei ole huomioitu, joten todellinen verosi voi poiketa tästä. Jako pääluokkiin on laskennallinen: verot menevät yhteiseen kassaan, eikä yksittäistä euroa voi jäljittää tiettyyn menoon. Kunnallisveroa ei ole jaettu tässä lainkaan.`,
 
     /* Free-form sum */
     sumTitle: "Mitä sillä sais?",
@@ -137,7 +139,7 @@ export const T = {
 
     forecastTitle: "This is an estimate, not a final cost.",
     forecastBody: (n, kerroin, hinta, maara, unit) =>
-      `${n} comparable Finnish megaprojects ended up costing a median of ${kerroin}× their estimate. If that repeats, the cost would be ${hinta} — that is ${maara} ${unit}.`,
+      `Across ${n} Finnish megaprojects, the median cost is ${kerroin}× the original estimate (for some, the latest estimate, as no final cost exists yet). If that repeats, the cost would be ${hinta} — that is ${maara} ${unit}.`,
     forecastTail: "The sample is small, so this is not a law of nature.",
 
     overrunsTitle: "Estimate vs. actual",
@@ -156,15 +158,17 @@ export const T = {
     grossIncome: "Annual earnings, gross",
     calculate: "Calculate",
     stateTax: "State income tax",
-    municipalTax: "Municipal tax",
-    municipalNote: (p) => `${p} % — varies by municipality`,
-    contributions: "Pension and unemployment insurance contributions",
+    municipalTax: "Municipal tax", yleTax: "Public broadcasting tax",
+    noStateTax: "On this salary no state income tax is left to pay after deductions.",
+    receiptSources: "Sources.", srcScale: "Income tax scale 2026", srcDeductions: "Deductions (HE 98/2025)", srcBudget: "State budget 2026",
+    municipalNote: (p) => `${p} % on average — varies by municipality`,
+    contributions: "Pension, unemployment and health insurance contributions",
     contributionsNote: "not tax, but taken from pay",
     total: "Total",
     whereItWent: "Where your state income tax went",
     colMainClass: "Main class", colShare: "Share", colYourEuros: "Of your euros",
     receiptCaveat: (p) =>
-      `The calculation uses the state income tax scale and a municipal tax rate of ${p} %, and ignores deductions, capital income, church tax and your own municipality's actual rate — your real tax rate will differ. The split by main class is notional: taxes go into a common pot, and no individual euro can be traced to a particular expenditure. Municipal tax is not allocated here at all.`,
+      `The calculation uses the 2026 rules: the state income tax scale, the average municipal rate of ${p} % and the deductions the tax office makes automatically. It assumes all income is wages. Church tax, the child increase, capital income, deductions you claim yourself and your own municipality's rate are not included, so your real tax may differ. The split by main class is notional: taxes go into a common pot, and no individual euro can be traced to a particular expenditure. Municipal tax is not allocated here at all.`,
 
     sumTitle: "What would that buy?",
     sumLede: "What would this sum buy? Enter any figure — one picked out of the news, for instance.",

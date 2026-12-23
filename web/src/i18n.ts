@@ -41,7 +41,7 @@ export const UI = {
     rivalBody: "Samasta rahasta kilpailevat myös:",
     forecastTitle: "Tämä on arvio, ei toteutunut hinta.",
     forecast: (n: number, ratio: string, price: string, count: string, unit: string) =>
-      `${n} vertailukelpoista suurhanketta maksoi mediaanissa ${ratio}× arvionsa. ` +
+      `${n} suurhankkeen hinta on mediaanissa ${ratio}× alkuperäinen arvio (osalla uusin arvio). ` +
       `Jos sama toistuu, hinta olisi ${price} — eli ${count} ${unit}.`,
     loading: "Haetaan lukuja…",
     loadFailed: "Luvut eivät latautuneet. Näytetään sivulle tallennetut arvot."
@@ -81,7 +81,7 @@ export const UI = {
     rivalBody: "The same funding is also being sought by:",
     forecastTitle: "This is an estimate, not a final cost.",
     forecast: (n: number, ratio: string, price: string, count: string, unit: string) =>
-      `${n} comparable megaprojects cost a median of ${ratio}× their estimate. ` +
+      `Across ${n} megaprojects, the median cost is ${ratio}× the original estimate (for some, the latest estimate). ` +
       `If that repeats, the cost would be ${price} — that is ${count} ${unit}.`,
     loading: "Loading figures…",
     loadFailed: "Figures failed to load. Showing the values stored in the page."

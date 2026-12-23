@@ -110,7 +110,7 @@ export default function App() {
     window.setTimeout(() => setShareLabel(t.copy), 2000);
   }, [calc, lang, t, data.site]);
 
-  const budget = all.find(i => i.id === "koko")?.amount ?? 91_300_000_000;
+  const budget = all.find(i => i.id === "koko")?.amount ?? 91_836_719_000;
 
   if (!calc) {
     return (

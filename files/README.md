@@ -165,7 +165,8 @@ These are real blockers, not polish.
       the only place you'll see whether the figures came from the API
       or fell back to placeholder values. The network was blocked in
       the sandbox, so nothing has been tested against the real API
-- [ ] **Check the tax bracket table in `render.mjs`'s `ASTEIKKO_2026`.**
+- [ ] **Update the tax rules in `vero.mjs` and `paaluokat` in `fetch-data.mjs` every year.**
+      The 2026 figures were checked against the sources listed there.
       A wrong bracket is a worse error than a wrong daycare price,
       because the reader compares it to their own tax card and notices
       the difference immediately

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
-import { fmt, eur, esc, combo, verokuitti, ylityksetHtml } from "../render.mjs";
+import { fmt, eur, esc, combo, verokuitti, ylityksetHtml, pageHtml } from "../render.mjs";
 import { uutisetHtml } from "../digest/pages.mjs";
 import { lahteet } from "../lahteet.mjs";
 
@@ -119,16 +119,36 @@ describe("verokuitti", () => {
     expect(verokuitti(data, -100)).toBeNull();
   });
 
-  it("applies the correct 2026 bracket and splits by top-level category share", () => {
-    const r = verokuitti(data, 40_000, 7.5);
-    expect(r.valtionvero).toBe(7207);
-    expect(r.kunnallisvero).toBe(3000);
-    expect(r.maksut).toBe(3856);
-    expect(r.yhteensa).toBe(14063);
-    expect(r.aste).toBeCloseTo(35.158125, 6);
-    expect(r.rivit).toHaveLength(2);
-    expect(r.rivit[0].label).toBe("a");
-    expect(r.rivit[0].euroa).toBeCloseTo(7207.25 * 0.6, 6);
+  it("matches published 2026 reference cases", () => {
+    // taxes without pension and unemployment contributions, at the average municipal rate
+    for (const [palkka, verot] of [[15000, 0], [25000, 1405], [30000, 2864], [35000, 4237], [40000, 5964],
+      [45000, 7880], [50000, 9930], [60000, 13928], [80000, 22501], [100000, 31073], [150000, 52504]]) {
+      const r = verokuitti(data, palkka);
+      expect(Math.abs(r.yhteensa - palkka * 0.0819 - verot), `${palkka}`).toBeLessThan(3);
+    }
+  });
+
+  it("splits state tax by category and shows rows that add up", () => {
+    const r = verokuitti(data, 45_000);
+    expect([r.valtionvero, r.kunnallisvero, r.ylevero]).toEqual([3841, 3041, 160]);
+    expect(r.valtionvero + r.kunnallisvero + r.ylevero + r.maksut).toBe(r.yhteensa);
+    expect(r.rivit[0].euroa).toBeCloseTo(3841 * 0.6, 0);
+  });
+
+  it("never lets the total fall as pay rises", () => {
+    let ed = 0;
+    for (let p = 18000; p <= 200000; p += 500) { const y = verokuitti(data, p).yhteensa; expect(y).toBeGreaterThanOrEqual(ed); ed = y; }
+  });
+
+  it("uses budget categories that add up to the whole budget", () => {
+    const d = JSON.parse(fs.readFileSync(new URL("../data.json", import.meta.url), "utf8"));
+    expect(d.paaluokat.reduce((s, x) => s + x.amount, 0)).toBe(d.items.find(i => i.id === "koko").amount);
+  });
+
+  it("does not call planned state projects the city's own money", () => {
+    const d = JSON.parse(fs.readFileSync(new URL("../data.json", import.meta.url), "utf8"));
+    expect(pageHtml(combo(d, "lansirata", "pk"), d, { site: "https://x.fi" })).not.toContain("kaupungin omaa rahaa");
+    expect(pageHtml(combo(d, "hki-lansimetro", "pk"), d, { site: "https://x.fi" })).toContain("kaupungin omaa rahaa");
   });
 });
 

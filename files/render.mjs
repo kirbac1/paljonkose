@@ -1,6 +1,7 @@
 import { t as T, paths as P, DEFAULT_LANG } from "./i18n-ui.mjs";
 import { ASUKAS_EN } from "./i18n-data.mjs";
 import { lahteet } from "./lahteet.mjs";
+import { laskeVero, VERO_2026 } from "./vero.mjs";
 
 /* Language-specific label. A missing translation falls back to Finnish —
    a visible Finnish word is better than a blank spot. */
@@ -42,9 +43,13 @@ const lahdeLinkit = (id, tr) => {
     `${esc(nimi)}: <a href="${esc(l[k].url)}" target="_blank" rel="noopener">${esc(l[k].nimi)}</a>`).join(" · ") : "";
 };
 
+/** State money, whether already in the budget or only planned ("tuleva"). */
+const kokoMaa = item => item.scope === "valtio" || item.scope === "tuleva";
+
 /** Computes one combination. cost may be the reader's own value. */
 const ASUKAS = {
   valtio:   "jokaista suomalaista",
+  tuleva:   "jokaista suomalaista",
   helsinki: "jokaista helsinkiläistä",
   tampere:  "jokaista tamperelaista",
   turku:    "jokaista turkulaista",
@@ -218,7 +223,7 @@ ${JSON.stringify({
     <p class="amount">${esc(eur(c.item.amount))} — ${esc(c.item.label)} on</p>
     <p class="count">${fmt(c.count)}</p>
     <p class="what">${esc(L(c.unit, lang))}</p>
-    ${`<p class="share-line">${esc(tr.yourShare)} ${esc(c.per)}${c.item.scope !== "valtio" ? ` (${esc(tr.perPerson(c.asukas.replace("jokaista ", "")))})` : ""}</p>`}
+    ${`<p class="share-line">${esc(tr.yourShare)} ${esc(c.per)}${!kokoMaa(c.item) ? ` (${esc(tr.perPerson(c.asukas.replace("jokaista ", "")))})` : ""}</p>`}
     ${c.kilpailijat && c.kilpailijat.length ? `<p class="rival">
       <strong>${esc(tr.rivalTitle)}</strong>
       ${esc(tr.rivalBody)}
@@ -239,13 +244,13 @@ ${JSON.stringify({
 <span class="from">${esc(tr.leftOver(fm(Math.round(c.jaa))))}</span>` : ""}
 
 <span>${fm(c.item.amount)} €</span>
-<span class="op">÷</span> <span>${fm(c.vakiluku)}</span>   <span class="from">${esc(tr.residents(c.item.scope === "valtio" ? tr.wholeCountry : c.item.scope))}</span>
+<span class="op">÷</span> <span>${fm(c.vakiluku)}</span>   <span class="from">${esc(tr.residents(kokoMaa(c.item) ? tr.wholeCountry : c.item.scope))}</span>
 ────────────────────
 <span class="res">= ${esc(c.per)}</span>   <span class="from">${esc(tr.perPerson(c.asukas))}</span></div>
 
     <p class="note"><strong>${esc(tr.numerator)}</strong> ${badge(c.item.status)}${lahdeLinkit(c.item.id, tr) || esc(c.item.source?.name || "")}${N(c.item, lang) ? " — " + esc(N(c.item, lang)) : ""}${c.item.source?.retrieved ? ` · ${esc(tr.retrieved)} ` + new Date(c.item.source.retrieved).toLocaleDateString(tr.locale) : ""}</p>
     <p class="note"><strong>${esc(tr.denominator)}</strong> ${badge(c.edited ? "muokattu" : c.unit.status)}${c.edited ? `${esc(tr.originalSource)} ${esc(c.unit.source?.name || "")}` : esc(c.unit.source?.name || "")}${N(c.unit, lang) ? " — " + esc(N(c.unit, lang)) : ""}</p>
-    <p class="note"><strong>${esc(tr.caveatTitle)}</strong> ${c.item.scope === "valtio"
+    <p class="note"><strong>${esc(tr.caveatTitle)}</strong> ${kokoMaa(c.item)
       ? esc(tr.caveatState(L(c.unit, lang).replace(/^(uutta |kilometriä |new |kilometres of )/, "")))
       : esc(tr.caveatCity)}</p>
 
@@ -272,42 +277,21 @@ document.getElementById("copy").addEventListener("click", async function(){
 </html>`;
 }
 
-/* ─────────────────────────────────────────────────────────────────────
-   Tax receipt. A rough model that gives an order of magnitude — not tax
-   advice. Tax is computed on the 2026 state income-tax bracket plus
-   municipal tax, and the paid state tax is split by top-level category
-   share. VERIFY the bracket table before publishing.
-   ───────────────────────────────────────────────────────────────────── */
-
-const ASTEIKKO_2026 = [
-  { raja:      0, vero:      0, pros: 12.64 },
-  { raja:  21_200, vero:  2_679, pros: 19.00 },
-  { raja:  31_500, vero:  4_636, pros: 30.25 },
-  { raja:  52_100, vero: 10_867, pros: 34.00 },
-  { raja:  88_200, vero: 23_141, pros: 41.75 },
-  { raja: 150_000, vero: 48_943, pros: 44.25 }
-];
-
-export function verokuitti(data, vuosiansio, kuntavero = 7.5) {
+/* ── Tax receipt ──────────────────────────────────────────────────────
+   The tax itself is computed in vero.mjs. Here the state's share of it is
+   split by top-level budget category. Not tax advice. */
+export function verokuitti(data, vuosiansio, kuntavero = VERO_2026.kuntavero) {
   const tulo = Math.max(0, Math.round(vuosiansio));
   if (!tulo) return null;
 
-  const p = [...ASTEIKKO_2026].reverse().find(x => tulo > x.raja) || ASTEIKKO_2026[0];
-  const valtionvero = Math.max(0, p.vero + (tulo - p.raja) * p.pros / 100);
-  const kunnallisvero = tulo * kuntavero / 100;
-
-  // The employee's own insurance contributions. Not tax, but they show up in the paycheck.
-  const maksut = tulo * (7.15 + 1.90 + 0.59) / 100;   // pension + unemployment + health insurance
-
-  const yhteensa = valtionvero + kunnallisvero + maksut;
+  const v = laskeVero(tulo, kuntavero);
+  const [valtionvero, kunnallisvero, ylevero, maksut] =
+    [v.valtionvero, v.kunnallisvero, v.ylevero, v.maksut].map(Math.round);
+  const yhteensa = valtionvero + kunnallisvero + ylevero + maksut;   // the rows shown add up
   const kokoBudjetti = data.paaluokat.reduce((s, x) => s + x.amount, 0);
 
   return {
-    tulo, kuntavero,
-    valtionvero: Math.round(valtionvero),
-    kunnallisvero: Math.round(kunnallisvero),
-    maksut: Math.round(maksut),
-    yhteensa: Math.round(yhteensa),
+    tulo, kuntavero, valtionvero, kunnallisvero, ylevero, maksut, yhteensa,
     aste: yhteensa / tulo * 100,
     rivit: data.paaluokat.map(pl => ({
       label: pl.label,
@@ -315,8 +299,8 @@ export function verokuitti(data, vuosiansio, kuntavero = 7.5) {
       note_en: pl.note_en,
       note: pl.note || "",
       osuus: pl.amount / kokoBudjetti,
-      euroa: valtionvero * pl.amount / kokoBudjetti
-    })).sort((a, b) => b.euroa - a.euroa)
+      euroa: v.valtionvero * pl.amount / kokoBudjetti
+    })).sort((a, b) => b.osuus - a.osuus)
   };
 }
 
@@ -448,8 +432,9 @@ ${k ? `
 <div class="card">
   <table><tbody>
     <tr><td>${esc(tr.stateTax)}</td><td class="num">${fm(k.valtionvero)} €</td></tr>
-    <tr><td>${esc(tr.municipalTax)} <span class="sub">${esc(tr.municipalNote(k.kuntavero))}</span></td>
+    <tr><td>${esc(tr.municipalTax)} <span class="sub">${esc(tr.municipalNote(k.kuntavero.toLocaleString(tr.locale)))}</span></td>
         <td class="num">${fm(k.kunnallisvero)} €</td></tr>
+    <tr><td>${esc(tr.yleTax)}</td><td class="num">${fm(k.ylevero)} €</td></tr>
     <tr><td>${esc(tr.contributions)} <span class="sub">${esc(tr.contributionsNote)}</span></td>
         <td class="num">${fm(k.maksut)} €</td></tr>
     <tr><td><strong>${esc(tr.total)}</strong></td>
@@ -457,7 +442,7 @@ ${k ? `
           { maximumFractionDigits: 1 })} %)</td></tr>
   </tbody></table>
 </div>
-<h2 style="font-family:'Bricolage Grotesque',serif;font-size:22px;margin:26px 0 10px">
+${k.valtionvero ? `<h2 style="font-family:'Bricolage Grotesque',serif;font-size:22px;margin:26px 0 10px">
   ${esc(tr.whereItWent)}</h2>
 <div class="card">
 <table><thead><tr><th>${esc(tr.colMainClass)}</th><th>${esc(tr.colShare)}</th><th>${esc(tr.colYourEuros)}</th></tr></thead>
@@ -469,8 +454,13 @@ ${k.rivit.map(r => `<tr>
   <td class="num pop">${fm(Math.round(r.euroa))} €</td>
 </tr>`).join("")}
 </tbody></table>
-</div>
-<p class="note"><strong>${esc(tr.caveatTitle)}</strong> ${esc(tr.receiptCaveat(k.kuntavero))}</p>`
+</div>` : `<div class="card">${esc(tr.noStateTax)}</div>`}
+<p class="note"><strong>${esc(tr.receiptSources)}</strong> ${[
+  ["https://valtioneuvosto.fi/-/10623/valtion-talousarvioesitys-vuoden-2026-veromuutokset-kootusti", tr.srcScale],
+  ["https://www.edilex.fi/he/20250098", tr.srcDeductions],
+  ["https://budjetti.vm.fi/indox/sisalto.jsp?year=2026&lang=fi&maindoc=%2F2026%2Faky%2Faky.xml&opennode=0%3A1%3A5%3A", tr.srcBudget]
+].map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}</p>
+<p class="note"><strong>${esc(tr.caveatTitle)}</strong> ${esc(tr.receiptCaveat(k.kuntavero.toLocaleString(tr.locale)))}</p>`
 : ""}`;
 
   return shell({ title: k ? `${tr.receiptTitle} ${fm(k.tulo)} €` : tr.receiptTitle,

@@ -218,7 +218,7 @@ export const FALLBACK: Dataset = {
       "id": "koko",
       "scope": "valtio",
       "label": "koko valtion budjetti",
-      "amount": 91300000000,
+      "amount": 91836719000,
       "arvio": null,
       "tuleva": false,
       "paatos": null,
@@ -1022,27 +1022,27 @@ export const FALLBACK: Dataset = {
   ],
   "paaluokat": [
     {
-      "id": "33",
-      "label": "Sosiaali- ja terveysministeriö",
-      "amount": 30000000000,
-      "note": "sis. hyvinvointialueiden rahoituksen",
-      "status": "kasin",
-      "label_en": "Ministry of Social Affairs and Health",
-      "note_en": "incl. funding for the wellbeing services counties"
-    },
-    {
       "id": "28",
       "label": "Valtiovarainministeriö",
-      "amount": 22500000000,
-      "note": "sis. kuntien valtionosuudet ja EU-maksut",
+      "amount": 42253386000,
+      "note": "sis. hyvinvointialueiden ja kuntien rahoituksen sekä EU-maksut",
       "status": "kasin",
       "label_en": "Ministry of Finance",
-      "note_en": "incl. central government transfers to municipalities and EU payments"
+      "note_en": "incl. funding for the wellbeing services counties and municipalities, and EU payments"
+    },
+    {
+      "id": "33",
+      "label": "Sosiaali- ja terveysministeriö",
+      "amount": 14709639000,
+      "note": "",
+      "status": "kasin",
+      "label_en": "Ministry of Social Affairs and Health",
+      "note_en": ""
     },
     {
       "id": "29",
       "label": "Opetus- ja kulttuuriministeriö",
-      "amount": 8200000000,
+      "amount": 9010779000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of Education and Culture",
@@ -1051,25 +1051,16 @@ export const FALLBACK: Dataset = {
     {
       "id": "27",
       "label": "Puolustusministeriö",
-      "amount": 6400000000,
+      "amount": 6660962000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of Defence",
       "note_en": ""
     },
     {
-      "id": "32",
-      "label": "Työ- ja elinkeinoministeriö",
-      "amount": 3600000000,
-      "note": "",
-      "status": "kasin",
-      "label_en": "Ministry of Economic Affairs and Employment",
-      "note_en": ""
-    },
-    {
       "id": "31",
       "label": "Liikenne- ja viestintäministeriö",
-      "amount": 3500000000,
+      "amount": 3995258000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of Transport and Communications",
@@ -1078,16 +1069,25 @@ export const FALLBACK: Dataset = {
     {
       "id": "36",
       "label": "Valtionvelan korot",
-      "amount": 3500000000,
+      "amount": 3546941000,
       "note": "",
       "status": "kasin",
       "label_en": "Interest on central government debt",
       "note_en": ""
     },
     {
+      "id": "32",
+      "label": "Työ- ja elinkeinoministeriö",
+      "amount": 3432259000,
+      "note": "",
+      "status": "kasin",
+      "label_en": "Ministry of Economic Affairs and Employment",
+      "note_en": ""
+    },
+    {
       "id": "30",
       "label": "Maa- ja metsätalousministeriö",
-      "amount": 2700000000,
+      "amount": 2586154000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of Agriculture and Forestry",
@@ -1096,38 +1096,38 @@ export const FALLBACK: Dataset = {
     {
       "id": "26",
       "label": "Sisäministeriö",
-      "amount": 1900000000,
+      "amount": 2270877000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of the Interior",
       "note_en": ""
     },
     {
-      "id": "24",
-      "label": "Ulkoministeriö",
-      "amount": 1400000000,
-      "note": "sis. kehitysyhteistyön",
-      "status": "kasin",
-      "label_en": "Ministry for Foreign Affairs",
-      "note_en": "incl. development cooperation"
-    },
-    {
       "id": "25",
       "label": "Oikeusministeriö",
-      "amount": 1100000000,
+      "amount": 1288793000,
       "note": "",
       "status": "kasin",
       "label_en": "Ministry of Justice",
       "note_en": ""
     },
     {
+      "id": "24",
+      "label": "Ulkoministeriö",
+      "amount": 1161416000,
+      "note": "sis. kehitysyhteistyön",
+      "status": "kasin",
+      "label_en": "Ministry for Foreign Affairs",
+      "note_en": "incl. development cooperation"
+    },
+    {
       "id": "muu",
       "label": "Muut pääluokat",
-      "amount": 6500000000,
-      "note": "",
+      "amount": 920255000,
+      "note": "eduskunta, presidentti, valtioneuvoston kanslia ja ympäristöministeriö",
       "status": "kasin",
       "label_en": "Other main classes",
-      "note_en": ""
+      "note_en": "Parliament, the President, the Prime Minister's Office and the Ministry of the Environment"
     }
   ],
   "units": [
@@ -1151,8 +1151,8 @@ export const FALLBACK: Dataset = {
     {
       "id": "lapsi",
       "label": "lapsilisää vuodeksi",
-      "cost": 1500,
-      "note": "yksi lapsi",
+      "cost": 1139,
+      "note": "ensimmäinen lapsi, 94,88 € kuukaudessa vuonna 2026",
       "status": "arvio",
       "source": {
         "name": "Oma laskelma julkisista tilastoista",
@@ -1163,7 +1163,7 @@ export const FALLBACK: Dataset = {
         "retrieved": null
       },
       "label_en": "years of child benefit",
-      "note_en": "one child"
+      "note_en": "first child, 94.88 € a month in 2026"
     },
     {
       "id": "palkka",
