@@ -8,7 +8,7 @@
 | `/suomi/` | the economy since 2005, from Eurostat, refreshed once a day by itself |
 | `/tilastot/` | the database at a glance |
 | `/tilaa/`, `/tietosuoja/` | sign-up and privacy notice |
-| `/hallinta/` | the editor: check, edit, publish. Any user name, password from `ADMIN_PASSWORD` |
+| `/hallinta/` | the editor: check, edit, publish. Sign in on the page with `ADMIN_PASSWORD`; the session lasts 8 hours |
 
 Nothing is published without the editor pressing **Julkaise**.
 

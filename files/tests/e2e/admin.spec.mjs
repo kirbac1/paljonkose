@@ -13,16 +13,33 @@ for(const width of [360,1280]) test("newsletter and observatory "+width,async({b
   const app=express();
   app.use(express.json());
   monitor(app,()=>db);
+  db.ehdota({otsikko:"Silta maksoi miljoonan",tiivistelma:"Teksti",summa:1e6,aihe:"raha",alue:"valtio",lahde_nimi:"Lähde",lahde_url:"https://example.fi/silta"});
   const server=await new Promise(resolve=>{const s=app.listen(0,"127.0.0.1",()=>resolve(s))});
   const site="http://127.0.0.1:"+server.address().port;
   lisaaReitit(app,{site,db,laheta:async mail=>sent.push(mail),data:()=>({units:[]})});
-  const page=await browser.newPage({baseURL:site,httpCredentials:{username:"test",password},viewport:{width,height:840}});
+  const page=await browser.newPage({baseURL:site,viewport:{width,height:840}});
   page.setDefaultTimeout(4500);
   const button=name=>page.getByRole("button",{name,exact:true});
   const fits=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   try{
     await page.goto("/hallinta/");
     await fits();
+    await page.getByLabel("Salasana").fill("wrong");
+    await button("Kirjaudu sisään").click();
+    await expect(page.getByRole("alert")).toContainText("Väärä salasana");
+    await page.getByLabel("Salasana").fill(password);
+    await button("Kirjaudu sisään").click();
+    await fits();
+    const draft=page.locator("details",{hasText:"Silta maksoi"});
+    await expect(draft.getByLabel("Tiivistelmä")).toBeHidden();
+    await draft.locator("summary").click();
+    await expect(draft.getByLabel("Tiivistelmä")).toBeVisible();
+    await fits();
+    await draft.getByLabel("Tiivistelmä").fill("Uusi teksti");
+    await draft.getByRole("button",{name:"Tallenna"}).click();
+    await expect(page.getByRole("status")).toContainText("Tallennettu");
+    await expect(draft.getByLabel("Tiivistelmä")).toHaveValue("Uusi teksti");
+    await expect(page.getByRole("link",{name:"Jutut"})).toHaveAttribute("aria-current","page");
     await page.locator('a[href="/hallinta/uutiskirjeet/"]').click();
     await page.getByLabel("Otsikko").fill("Talous nyt");
     await page.getByLabel("Viesti",{exact:true}).fill("Yksi & kaksi\n<b>Hei</b>");
@@ -53,6 +70,10 @@ for(const width of [360,1280]) test("newsletter and observatory "+width,async({b
     await page.getByRole("link",{name:"Alle 760 px"}).click();
     await expect(page.locator("h1")).toHaveText("Analytiikka ja valvonta");
     await fits();
+    await page.goto("/hallinta/");
+    await button("Kirjaudu ulos").click();
+    await page.goto("/hallinta/uutiskirjeet/");
+    await expect(page.getByLabel("Salasana")).toBeVisible();
   } finally {await page.close();server.close();db.sulje()}
 });
 

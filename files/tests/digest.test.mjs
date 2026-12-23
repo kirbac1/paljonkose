@@ -259,7 +259,7 @@ describe("pages over HTTP", () => {
     expect((await laheta("/tilaa/", { email: "a@x.fi" })).status).toBe(503);
   });
   it("protects the editor's pages", async () => {
-    expect((await hae("/hallinta/")).status).toBe(401);
+    expect(await (await hae("/hallinta/")).text()).toContain("Kirjaudu sisään");
     expect((await hae("/hallinta/", { headers: { authorization: "Basic " + btoa("u:vaara") } })).status).toBe(401);
     expect((await hae("/hallinta/", { headers: auth })).status).toBe(200);
     expect((await laheta("/hallinta/juttu/tampereen-joulutori/", { toiminto: "hylkaa" }, { ...auth, origin: "https://paha.fi" })).status).toBe(403);

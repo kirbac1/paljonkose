@@ -47,8 +47,8 @@ const TYYLI = `<style>
 const nav = nyt => `<nav class="nav" aria-label="Sivut">${[["/", "Laskuri"], ["/uutiset/", "Uutiset"], ["/tietokanta/", "Tietokanta"], ["/suomi/", "Suomi nyt"], ["/tilaa/", "Tilaa"]]
   .map(([h, t]) => `<a href="${h}"${h === nyt ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 
-export const sivu = ({ osa, body, kuva, noindex, ...o }) => {
-  let h = shell({ ...o, body: TYYLI + nav(osa) + body }).replace(/<div class="topbar">[\s\S]*?<\/div>\s*/, "");
+export const sivu = ({ osa, body, kuva, noindex, valikko = nav(osa), ...o }) => {
+  let h = shell({ ...o, body: TYYLI + valikko + body }).replace(/<div class="topbar">[\s\S]*?<\/div>\s*/, "");
   if (kuva) h = h.replace(`${o.site}/og-default.png`, kuva);
   h = h.replace('<meta name="twitter:card"', `<meta property="og:url" content="${o.site}${o.path}">\n<meta name="twitter:card"`);
   return noindex ? h.replace("<head>", '<head><meta name="robots" content="noindex">') : h;
@@ -193,6 +193,34 @@ export const tietosuojaHtml = ({ site, yhteys, brevo = /brevo\.com$/i.test(proce
 <p style="margin-bottom:0"><strong>Oikeutesi.</strong> Voit pyytää tietosi, korjata ne tai poistaa ne${yhteys ? `: ${esc(yhteys)}` : ""}. Voit myös valittaa tietosuojavaltuutetulle (tietosuoja.fi).</p></div>` });
 
 /* ── editor ── */
+const HALLINTA = { "/hallinta/": "Jutut", "/hallinta/uutiskirjeet/": "Uutiskirjeet", "/hallinta/analytiikka/": "Analytiikka" };
+const HALLINTATYYLI = `<style>
+ .wrap{max-width:940px}
+ .yla{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding:0 0 14px;margin:0 0 26px}
+ .yla .logo{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px;text-decoration:none}
+ .yla nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+ .yla nav a{padding:10px 15px;border-radius:99px;font-weight:700;font-size:15px;text-decoration:none}
+ .yla nav a:hover{background:rgba(23,18,58,.09)}.yla nav a[aria-current]{background:var(--ink);color:#fff}
+ .yla form{margin:0}.yla button{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:9px 16px;font-size:14px}
+ .tila{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 16px}
+ .tila div{background:#fff;border-radius:16px;padding:14px 16px;font-size:14px}.tila b{display:block;font-size:24px;line-height:1.2}
+ .avaa{background:#fff;border-radius:18px;margin:0 0 10px}
+ .avaa>summary{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;padding:16px 20px;cursor:pointer;list-style:none;border-radius:18px}
+ .avaa>summary::-webkit-details-marker{display:none}.avaa>summary::after{content:"+";font-size:24px;font-weight:700;line-height:1}
+ .avaa[open]>summary::after{content:"−"}.avaa>summary:hover b{text-decoration:underline}
+ .avaa>summary:focus-visible{outline:3px solid #17123A;outline-offset:2px}
+ .avaa>summary b{overflow-wrap:anywhere}.avaa>summary .small{display:block;margin:3px 0 0}.avaa .summa{font-weight:800;white-space:nowrap}
+ .avaa>.sis{padding:4px 20px 14px}
+ @media(max-width:620px){.yla nav{order:3;flex:1 0 100%;gap:2px}.yla nav a{padding:10px 12px}.yla .logo{flex:1}
+  .tila{grid-template-columns:1fr 1fr}.avaa>summary{padding:14px 16px}.avaa>.sis{padding:4px 16px 12px}}
+</style>`;
+
+/** The three admin pages share one header: where you are, and the way out. */
+export const hallintaSivu = ({ path, body, ...o }) => sivu({ ...o, path, desc: "Hallinta", noindex: true,
+  valikko: `${HALLINTATYYLI}<header class="yla"><a class="logo" href="/">÷ paljonkose.fi</a>
+<nav aria-label="Hallinta">${Object.entries(HALLINTA).map(([h, t]) => `<a href="${h}"${h === path ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+<form method="post" action="/hallinta/ulos/"><button>Kirjaudu ulos</button></form></header>`, body });
+
 const valinta = (nimi, o, a) => `<select name="${nimi}">${Object.entries(o).map(([id, t]) => `<option value="${id}"${id === a ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
 const lomake = (j, nappi, polku, lisa = "") => `<form method="post" action="${polku}"><label class="f">Otsikko<input name="otsikko" maxlength="120" required value="${esc(j.otsikko || "")}"></label>
 <label class="f">Tiivistelmä, omin sanoin<textarea name="tiivistelma" rows="3" maxlength="400" required>${esc(j.tiivistelma || "")}</textarea></label>
@@ -201,24 +229,25 @@ const lomake = (j, nappi, polku, lisa = "") => `<form method="post" action="${po
 <div class="row"><label class="f">Lähteen nimi<input name="lahde_nimi" required value="${esc(j.lahde_nimi || "")}"></label><label class="f">Lähteen linkki<input name="lahde_url" type="url" required value="${esc(j.lahde_url || "")}"></label></div>
 <label class="f">Miten muualla? Yksi riville: kuka; summa; linkki<textarea name="muualla" rows="2">${esc((j.muualla || []).map(m => `${m.kuka}; ${m.summa}; ${m.url}`).join("\n"))}</textarea></label>${lisa}${nappi}</form>`;
 
-export function hallintaHtml({ site, ehdotukset, vinkit, julkaistut, viesti, huono, postiAuki, agentit: g }) {
+export function hallintaHtml({ site, ehdotukset, vinkit, julkaistut, viesti, huono, avoin, postiAuki, agentit: g }) {
   const nappi = (t, arvo, alt) => `<button name="toiminto" value="${arvo}" style="margin:0 8px 8px 0${alt ? ";background:#E9E7F2;color:#17123A" : ""}">${t}</button>`;
-  const body = `<h1>Hallinta</h1><div class="share"><a href="/hallinta/uutiskirjeet/">Uutiskirjeet ↗</a><a href="/hallinta/analytiikka/">Analytiikka ja valvonta ↗</a></div>${viesti ? `<p class="msg${huono ? " bad" : ""}" role="status">${esc(viesti)}</p>` : ""}
-<div class="card"><h2 style="margin-top:0">Agentit ja kirje</h2>
+  const body = `<h1>Jutut</h1>${viesti ? `<p class="msg${huono ? " bad" : ""}" role="status">${esc(viesti)}</p>` : ""}
+<div class="tila"><div><b>${ehdotukset.length}</b>odottaa sinua</div><div><b>${vinkit.length}</b>vinkkiä</div><div><b>${postiAuki ? "Auki" : "Kiinni"}</b>uutiskirje</div><div><b>${g.avain ? "Päällä" : "Pois"}</b>tekoäly</div></div>
+<details class="avaa"${!g.avain || !postiAuki || g.ajo?.tulos?.virheita ? " open" : ""}><summary><b>Agentit ja kirje</b><span></span></summary><div class="sis">
 <p>${g.avain ? `Tekoälyavain on paikallaan. Tässä kuussa noin ${g.kulut.kuukausi.toFixed(2).replace(".", ",")} $, raja ${g.rajat.kuukausi} $.` : "ANTHROPIC_API_KEY puuttuu: syötteistä tulee vain vinkkejä, ei luonnoksia."}<br>
 ${g.avain ? `Tänään: ${[["luonnos", "luonnoksia"], ["etsinta", "etsintöjä"], ["vertailu", "vertailuja"], ["analyysi", "analyysejä"]].map(([k, t]) => `${t} ${g.kulut.tanaan[k] || 0}/${g.rajat.paiva[k]}`).join(", ")}.<br>` : ""}
 ${postiAuki ? `Kirje on auki. Viestejä tänään ${g.posti}/${g.postiraja}.` : "Kirje on kiinni: SMTP_HOST, MAIL_FROM tai CONTACT_EMAIL puuttuu."}<br>
 ${g.ajo ? `Viime ajo ${new Date(g.ajo.alku).toLocaleString("fi-FI", { timeZone: "Europe/Helsinki", dateStyle: "short", timeStyle: "short" })}: ${g.ajo.tulos ? `vinkkejä ${g.ajo.tulos.vinkkeja}, luonnoksia ${g.ajo.tulos.luonnoksia}, vertailuja ${g.ajo.tulos.vertailuja}, analyysejä ${g.ajo.tulos.analyyseja}, virheitä ${g.ajo.tulos.virheita}${g.ajo.tulos.rajat?.length ? `. ${esc(g.ajo.tulos.rajat.join(", "))}` : ""}` : "kesken"}.` : "Agentteja ei ole vielä ajettu."}</p>
-<form method="post" action="/hallinta/aja/"><button>Aja agentit nyt</button></form></div>
+<form method="post" action="/hallinta/aja/"><button>Aja agentit nyt</button></form></div></details>
 <h2>Odottaa sinua (${ehdotukset.length})</h2><p>Tarkista luku ja nimi lähteestä ennen julkaisua.</p>
-${ehdotukset.map(j => `<div class="card"><p class="meta">${j.tekija === "agentti" ? "Agentin luonnos" : "Käsin tehty"} · ${paiva(j.pvm)} · <a href="${esc(j.lahde_url)}" target="_blank" rel="noopener noreferrer">Avaa lähde</a></p>
-${lomake(j, (j.analyysi.length ? `<fieldset><legend>Analyytikon vaihtoehdot. Poista rasti, jos et halua.</legend><input type="hidden" name="analyysi" value="1">${j.analyysi.map(a => `<label class="check"><input type="checkbox" name="pida" value="${esc(a.id)}" checked>${j.summa ? fmt(Math.floor(j.summa / a.cost)) : ""} ${esc(a.label)}</label><label class="f"><input name="idea_${esc(a.id)}" maxlength="120" value="${esc(a.idea)}" aria-label="Idea: ${esc(a.label)}"></label>`).join("")}</fieldset>` : "") + nappi("Julkaise", "julkaise") + nappi("Tallenna", "tallenna", 1) + nappi("Hylkää", "hylkaa", 1), `/hallinta/juttu/${j.id}/`)}</div>`).join("") || '<div class="card">Ei odottavia juttuja.</div>'}
+${ehdotukset.map(j => `<details class="avaa"${j.id === avoin ? " open" : ""}><summary><span><b>${esc(j.otsikko)}</b><span class="small">${j.tekija === "agentti" ? "Agentin luonnos" : "Käsin tehty"} · ${esc(ALUEET[j.alue] || j.alue)} · ${paiva(j.pvm)}</span></span><span class="summa">${j.summa ? esc(euroa(j.summa)) : ""}</span></summary><div class="sis"><p class="meta"><a href="${esc(j.lahde_url)}" target="_blank" rel="noopener noreferrer">Avaa lähde</a></p>
+${lomake(j, (j.analyysi.length ? `<fieldset><legend>Analyytikon vaihtoehdot. Poista rasti, jos et halua.</legend><input type="hidden" name="analyysi" value="1">${j.analyysi.map(a => `<label class="check"><input type="checkbox" name="pida" value="${esc(a.id)}" checked>${j.summa ? fmt(Math.floor(j.summa / a.cost)) : ""} ${esc(a.label)}</label><label class="f"><input name="idea_${esc(a.id)}" maxlength="120" value="${esc(a.idea)}" aria-label="Idea: ${esc(a.label)}"></label>`).join("")}</fieldset>` : "") + nappi("Julkaise", "julkaise") + nappi("Tallenna", "tallenna", 1) + nappi("Hylkää", "hylkaa", 1), `/hallinta/juttu/${j.id}/`)}</div></details>`).join("") || '<div class="card">Ei odottavia juttuja.</div>'}
 <h2>Vinkit syötteistä (${vinkit.length})</h2>
 <div class="card">${vinkit.map(v => `<div class="item"><div><b><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.otsikko)}</a></b><p class="small">${esc(v.lahde_nimi)}${v.pvm ? ` · ${paiva(v.pvm)}` : ""}</p></div>
 <div class="eur">${v.summa ? esc(euroa(v.summa)) : ""}<form method="post" action="/hallinta/vinkki/"><input type="hidden" name="url" value="${esc(v.url)}"><button style="padding:7px 12px;font-size:13px;background:#E9E7F2;color:#17123A">Poista</button></form></div></div>`).join("") || "Ei uusia vinkkejä."}</div>
-<h2>Uusi juttu</h2><div class="card">${lomake({}, "<button>Lisää odottamaan</button>", "/hallinta/uusi/")}</div>
+<h2>Uusi juttu</h2><details class="avaa"${avoin === "uusi" ? " open" : ""}><summary><b>Kirjoita uusi juttu</b><span></span></summary><div class="sis">${lomake({}, "<button>Lisää odottamaan</button>", "/hallinta/uusi/")}</div></details>
 <h2>Julkaistut</h2><div class="card">${julkaistut.map(j => `<div class="item"><div><b><a href="/uutiset/${j.id}/">${esc(j.otsikko)}</a></b></div><form method="post" action="/hallinta/juttu/${j.id}/">${nappi("Poista näkyvistä", "piilota", 1)}</form></div>`).join("") || "Ei vielä yhtään."}</div>`;
-  return sivu({ osa: "", title: "Hallinta", path: "/hallinta/", site, body, desc: "Hallinta", noindex: true });
+  return hallintaSivu({ title: "Hallinta", path: "/hallinta/", site, body });
 }
 
 /* ── images ── */

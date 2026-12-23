@@ -3,7 +3,8 @@ import { observe, dashboard } from "./observe.mjs";
 import { letterAdmin } from "./letter-admin.mjs";
 import { deliver } from "./letters.mjs";
 import express from "express";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { adminAccess } from "./signin.mjs";
+import { createHash } from "node:crypto";
 import { AIHEET, ALUEET, vainTunnetut } from "./topics.mjs";
 import * as sivut from "./pages.mjs";
 import { postiValmis, postiraja, vahvistusviesti } from "./mail.mjs";
@@ -158,27 +159,8 @@ export function lisaaReitit(app, { db, data, site, png, laheta, aja, paivitaTalo
   app.get("/tietosuoja/", (req, res) => html(res, sivut.tietosuojaHtml({ site, yhteys: process.env.CONTACT_EMAIL }), 0));
 
   /* ── editor. Without ADMIN_PASSWORD these pages do not exist. ── */
-  const tiiviste = s => createHash("sha256").update(s).digest(), arvaukset = rajoitin(20, 9e5);
-  const portti = (req, res, next) => {
-    const oikea = process.env.ADMIN_PASSWORD;
-    if (!oikea || oikea.length < 12) return res.status(404).end();
-    res.set({ "Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" });
-    const [tapa, koodi] = teksti(req.get("authorization")).split(" ");
-    const salasana = tapa === "Basic" ? Buffer.from(koodi || "", "base64").toString().split(":").slice(1).join(":") : "";
-    if (!timingSafeEqual(tiiviste(salasana), tiiviste(oikea))) {
-      if (salasana && !arvaukset(req.ip)) return res.status(429).end();
-      return res.status(401).set("WWW-Authenticate", 'Basic realm="Hallinta", charset="UTF-8"').end();
-    }
-    // The browser adds the password to any form posted here, so another site
-    // must not be able to post one.
-    if (req.method !== "GET" && req.get("sec-fetch-site") !== "same-origin") {
-      let sama = false; try { sama = new URL(req.get("origin")).host === req.get("host"); } catch {}
-      if (!sama) return res.status(403).end();
-    }
-    next();
-  };
-  const hallinta = (res, viesti, huono) => html(res, sivut.hallintaHtml({ site, ehdotukset: db.ehdotukset(), vinkit: db.vinkit(), julkaistut: db.julkaistut({ koko: 20 }), viesti, huono, postiAuki: auki(), agentit: { avain: !!process.env.ANTHROPIC_API_KEY, kulut: db.kulutus(), rajat: RAJAT(), ajo: db.viimeAjo(), posti: db.postia(), postiraja: postiraja() } }), 0);
-  app.use("/hallinta", portti);
+  const hallinta = (res, viesti, huono, avoin) => html(res, sivut.hallintaHtml({ site, ehdotukset: db.ehdotukset(), vinkit: db.vinkit(), julkaistut: db.julkaistut({ koko: 20 }), viesti, huono, avoin, postiAuki: auki(), agentit: { avain: !!process.env.ANTHROPIC_API_KEY, kulut: db.kulutus(), rajat: RAJAT(), ajo: db.viimeAjo(), posti: db.postia(), postiraja: postiraja() } }), 0);
+  adminAccess(app, db, site, rajoitin(20, 9e5));
   app.use("/hallinta/uutiskirjeet",express.urlencoded({extended:false,limit:"128kb"}));
   app.use("/hallinta",lomake);
   let running=false;
@@ -205,7 +187,7 @@ export function lisaaReitit(app, { db, data, site, png, laheta, aja, paivitaTalo
   });
   app.post("/hallinta/uusi/", (req, res) => {
     try { const j = lomakeJuttu(req.body); hallinta(res, db.ehdota(j) ? "Lisätty. Tarkista ja julkaise." : "Samanniminen juttu on jo olemassa.", false); db.merkitseVinkki(j.lahde_url); }
-    catch (e) { hallinta(res.status(400), e.message, true); }
+    catch (e) { hallinta(res.status(400), e.message, true, "uusi"); }
   });
   app.post("/hallinta/juttu/:id/", (req, res) => {
     const { id } = req.params, t = req.body?.toiminto;
@@ -219,13 +201,13 @@ export function lisaaReitit(app, { db, data, site, png, laheta, aja, paivitaTalo
         const pidetaan = [req.body.pida ?? []].flat();
         db.asetaAnalyysi(id, db.juttu(id).analyysi.filter(a => pidetaan.includes(a.id)).map(a => ({ ...a, idea: teksti(req.body[`idea_${a.id}`]).trim().slice(0, 120) || a.idea })));
       }
-      if (t !== "julkaise") return hallinta(res, "Tallennettu.");
+      if (t !== "julkaise") return hallinta(res, "Tallennettu.", false, id);
       db.asetaTila(id, "julkaistu");
       // A published amount also becomes a row in the database, so it is there next time.
       if (j.summa && !db.haeMenot({ hae: "", koko: 200_000 }).rivit.some(m => m.lahde_url === j.lahde_url && m.summa === j.summa))
         db.tallennaMeno({ id: `juttu-${id}`, nimi: j.otsikko, summa: j.summa, vuosi: Number(db.juttu(id).pvm.slice(0, 4)), alue: j.alue, aihe: j.aihe, lahde_nimi: j.lahde_nimi, lahde_url: j.lahde_url });
       hallinta(res, "Julkaistu.");
-    } catch (e) { hallinta(res.status(400), e.message, true); }
+    } catch (e) { hallinta(res.status(400), e.message, true, id); }
   });
   app.post("/hallinta/vinkki/", (req, res) => { db.merkitseVinkki(teksti(req.body?.url)); hallinta(res, "Vinkki poistettu."); });
 }

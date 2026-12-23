@@ -1,4 +1,4 @@
-import { sivu } from "./pages.mjs";
+import { hallintaSivu } from "./pages.mjs";
 import { day } from "./letters.mjs";
 
 const actions={view:"Sivun lataus",item:"Menokohteen valinta",unit:"Yksikön valinta",amount:"Oma summa",compare:"Vertailu",
@@ -76,13 +76,13 @@ export function dashboard(db,site,query) {
   const filter=(items,selected,href)=>`<div class="chips">${Object.entries(items).map(([k,v])=>
     `<a class="chip" href="?${href(k)}" ${String(selected)===k?'aria-current="true"':""}>${v}</a>`).join("")}</div>`;
   const trend=dates.map(d=>sum(events.filter(r=>r.day===d&&r.metric==="view")));
-  const body=`<style>.wrap{max-width:980px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+  const body=`<style>.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
   .metrics .card{margin:0;min-width:0}.metrics h2{margin-top:0}.measure{display:grid;grid-template-columns:1fr auto;gap:6px;margin:15px 0}
   .measure span{grid-column:1/-1;background:#eeedf7;height:7px;border-radius:8px}.measure i{display:block;background:#0b8064;height:100%;border-radius:8px}
   .trend{display:flex;align-items:end;gap:2px;height:104px;border-bottom:1px solid #bbb}.trend i{flex:1;background:#17123a;border-radius:5px 5px 0 0}
   .totals{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.totals div{flex:1 1 130px;padding:14px;background:white;border-radius:16px}
   .totals b{font-size:26px;display:block}</style>
-  <a href="/hallinta/">← Hallinta</a><h1>Analytiikka ja valvonta</h1>
+  <h1>Analytiikka ja valvonta</h1>
   ${filter({1:"Tänään",7:"7 pv",30:"30 pv",90:"90 pv"},days,k=>"days="+k+"&device="+device)}
   <h2>Käyttö suostumuksella</h2>
   ${filter({all:"Kaikki näytöt",phone:"Alle 760 px",large:"Vähintään 760 px"},device,k=>"days="+days+"&device="+k)}
@@ -102,5 +102,5 @@ export function dashboard(db,site,query) {
     const r=requests.filter(x=>x.category===k);
     return `<p><b>${label}</b> · ${sum(r)} pyyntöä · ${Math.round(sum(r,"ms")/(sum(r)||1))} ms · 4xx ${sum(r.filter(x=>x.metric==="client"))} · 5xx ${sum(r.filter(x=>x.metric==="server"))}</p>`;
   }).join("")}<p>Uusia vahvistettuja tilauksia ${sum(rows.filter(r=>r.metric==="confirmed"))}</p></section>`;
-  return sivu({site,path:"/hallinta/analytiikka/",title:"Analytiikka ja valvonta",desc:"Hallinta",noindex:true,body});
+  return hallintaSivu({site,path:"/hallinta/analytiikka/",title:"Analytiikka ja valvonta",body});
 }

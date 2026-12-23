@@ -1,5 +1,5 @@
 import { esc } from "../render.mjs";
-import { sivu } from "./pages.mjs";
+import { hallintaSivu } from "./pages.mjs";
 import { AIHEET, ALUEET } from "./topics.mjs";
 import { draft, queue, cancel, message, matches, clock, helsinki } from "./letters.mjs";
 import { postiraja } from "./mail.mjs";
@@ -8,7 +8,7 @@ const path="/hallinta/uutiskirjeet/";
 const options=(list,value)=>Object.entries(list).map(([id,name])=>
   `<option value="${id}" ${value===id?"selected":""}>${esc(name)}</option>`).join("");
 const styles=`<style>
-.wrap{max-width:900px}.letters{overflow-wrap:anywhere}.letters h2{margin:0 0 14px}
+.letters{overflow-wrap:anywhere}.letters h2{margin:0 0 14px}
 .letters .card{margin:16px 0}.letters .f :is(input,textarea,select){min-width:0;font-size:16px}
 .letters textarea{resize:vertical;line-height:1.55}.letters button{min-height:44px;white-space:normal}
 .letters .light{background:#eeedf7;color:#17123a}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -38,8 +38,7 @@ export function letterAdmin(app,{db,site,laheta,auki,wake}) {
       coalesce(sum(d.state='unknown'),0) uncertain, coalesce(sum(d.state='skipped'),0) skipped
       FROM letters l LEFT JOIN deliveries d ON d.letter=l.id GROUP BY l.id
       ORDER BY l.state='queued' DESC,l.created DESC LIMIT 50`).all();
-    const body=styles+`<div class="letters"><a href="/hallinta/">← Hallinta</a>
-      <h1>Uutiskirjeet</h1><p><strong>${readers.length} vahvistettua tilaajaa</strong> · ${pending} odottaa vahvistusta · Viestejä tänään ${db.postia()}/${postiraja()}</p>
+    const body=styles+`<div class="letters"><h1>Uutiskirjeet</h1><p><strong>${readers.length} vahvistettua tilaajaa</strong> · ${pending} odottaa vahvistusta · Viestejä tänään ${db.postia()}/${postiraja()}</p>
       ${error?`<p role="alert" class="msg bad">${esc(error)}</p>`:Object.hasOwn(notes,note)?`<p role="status" class="msg">${notes[note]}</p>`:""}
       ${auki()?"":'<p class="msg bad">Postipalvelu ei ole käytössä. Voit tallentaa luonnoksia.</p>'}
       ${l?`<a href="${path}">+ Uusi kirje</a>
@@ -72,7 +71,7 @@ export function letterAdmin(app,{db,site,laheta,auki,wake}) {
       ${x.total?`<p>Hyväksytty ${x.sent}/${x.total} · Virheitä ${x.failed} · Ohitettu ${x.skipped} · Epävarma ${x.uncertain}</p>`:""}
       <div class="actions"><a href="${path}?id=${x.id}">Avaa kirje</a>
       ${x.state==="queued"?form("cancel",`<input type="hidden" name="id" value="${x.id}"><button class="light">Peru jonossa olevat</button>`):""}</div></details>`).join("")||"Ei vielä kirjeitä."}</section></div>`;
-    res.type("html").send(sivu({site,path,title:"Uutiskirjeet",desc:"Kirjeiden hallinta",noindex:true,body}));
+    res.type("html").send(hallintaSivu({site,path,title:"Uutiskirjeet",body}));
   }
   app.get(path,(req,res)=>show(res,req.query.id,null,req.query.note));
   app.post(path+":action/",async(req,res)=>{

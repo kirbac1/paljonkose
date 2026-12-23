@@ -14,6 +14,7 @@ import { slug } from "./text.mjs";
 import { lahteet } from "../lahteet.mjs";
 
 const SKEEMA = `
+CREATE TABLE IF NOT EXISTS admin_sessions (id TEXT PRIMARY KEY, expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS daily_mail (
  reader INTEGER PRIMARY KEY REFERENCES tilaajat(id) ON DELETE CASCADE, day TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS letters (
