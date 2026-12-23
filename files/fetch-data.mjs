@@ -55,6 +55,12 @@ const SOURCES = {
     licence: "CC BY 4.0",
     kind: "api"
   },
+  // City budgets, read from each council's approved 2026 budget. Links: lahteet.mjs
+  ktalous: {
+    name: "Kaupungin talousarvio 2026",
+    licence: null,
+    kind: "manual"
+  },
   hanke: {
     name: "Hankepäätös, tilinpäätös tai VTV:n tarkastuskertomus",
     api: null,
@@ -241,11 +247,11 @@ const PLAN = {
        cost. If arvio is given, the script automatically creates its own
        "budget overrun" spending item from the difference. */
 
-    { id:"hki-budjetti", scope:"helsinki", label:"Helsingin budjetti", source:"vk_kunta",
-      fallback: 6_000_000_000, note:"käyttötalous — TARKISTA vuosi ja luku" },
+    { id:"hki-budjetti", scope:"helsinki", label:"Helsingin budjetti", source:"ktalous",
+      fallback: 3_480_000_000, note:"ulkoiset toimintamenot, talousarvio 2026; ei sisällä sosiaali-, terveys- ja pelastustoimea (3,29 mrd €), jonka valtio pääosin rahoittaa" },
     { id:"hki-lansimetro", scope:"helsinki", label:"Länsimetro, 1. vaihe", source:"hanke",
-      fallback: 1_186_000_000, arvio: 714_000_000,
-      note:"Ruoholahti–Matinkylä; valtuustojen hyväksymä arvio 2008 oli 714 M€" },
+      fallback: 1_171_000_000, arvio: 714_000_000,
+      note:"Ruoholahti–Matinkylä, Espoon ja Helsingin yhteinen hanke; loppukustannus 1 171 M€, valtuustojen hyväksymä arvio 2008 oli 714 M€" },
     { id:"hki-kruunusillat", scope:"helsinki", label:"Kruunusillat", source:"hanke",
       fallback: 800_000_000, arvio: 430_000_000, uusin:"arvio 2021",
       note:"raitiotieyhteys Laajasaloon liittyvine hankkeineen; valtuustolle 2016 esitetty kokonaisuus oli 430 M€, lähes 800 M€ on vuoden 2021 arvio — lopullista hintaa ei ole julkaistu" },
@@ -257,10 +263,10 @@ const PLAN = {
       note:"lopullinen hinta 337 M€, VTV:n mukaan arvio oli 197 M€" },
     { id:"hki-oodi", scope:"helsinki", label:"Oodi", source:"hanke",
       fallback: 98_000_000,
-      note:"keskustakirjasto, valmistui 2018 — TARKISTA" },
+      note:"keskustakirjasto, valmistui 2018; rakennuskustannukset, joista valtio maksoi noin kolmanneksen" },
 
-    { id:"tre-budjetti", scope:"tampere", label:"Tampereen budjetti", source:"vk_kunta",
-      fallback: 1_500_000_000, note:"käyttötalous — TARKISTA vuosi ja luku" },
+    { id:"tre-budjetti", scope:"tampere", label:"Tampereen budjetti", source:"ktalous",
+      fallback: 1_116_800_000, note:"ulkoiset toimintamenot, talousarvio 2026" },
     { id:"tre-ratikka", scope:"tampere", label:"Ratikka, osa 1", source:"hanke",
       fallback: 240_000_000,
       note:"Hervanta–keskusta–Tays; valtion osuus 71 M€" },
@@ -271,16 +277,16 @@ const PLAN = {
     { id:"tre-tunneli", scope:"tampere", label:"Rantatunneli", source:"hanke",
       fallback: 192_000_000, arvio: 180_000_000,
       note:"alkuperäinen tavoitekustannus 180 M€, laajuusmuutosten jälkeen 196 M€; ennuste 192 M€ ennen bonuksia alitti korotetun tavoitteen" },
-    { id:"tre-areena", scope:"tampere", label:"Kansi ja Areena", source:"hanke",
-      fallback: 550_000_000, note:"koko hanke, kaupungin osuus pienempi — TARKISTA" },
+    { id:"tre-areena", scope:"tampere", label:"Kansi ja Areena, kaupungin osuus", source:"hanke",
+      fallback: 60_400_000, note:"kaupungin osuus: kansi 34,4 M€ ja laina areenalle 26 M€; koko hankkeen arvo on yli 550 M€, pääosin yksityistä rahaa" },
 
-    { id:"tku-budjetti", scope:"turku", label:"Turun budjetti", source:"vk_kunta",
-      fallback: 1_200_000_000, note:"käyttötalous — TARKISTA vuosi ja luku" },
+    { id:"tku-budjetti", scope:"turku", label:"Turun budjetti", source:"ktalous",
+      fallback: 866_100_000, note:"ulkoiset toimintamenot, talousarvio 2026" },
     { id:"tku-ratikka", scope:"turku", label:"Turun raitiotie", source:"hanke",
-      fallback: 300_000_000, note:"hankearvio — TARKISTA" },
+      fallback: 465_200_000, note:"kustannusarvio 2026 ilman vaunuja, satama–Varissuo; kaupungin osuus olisi noin 338 M€. Valtuusto päätti rakentamisesta 18.5.2026" },
 
-    { id:"oul-budjetti", scope:"oulu", label:"Oulun budjetti", source:"vk_kunta",
-      fallback: 1_300_000_000, note:"käyttötalous — TARKISTA vuosi ja luku" },
+    { id:"oul-budjetti", scope:"oulu", label:"Oulun budjetti", source:"ktalous",
+      fallback: 839_800_000, note:"ulkoiset toimintamenot, talousarvio 2026" },
 
     /* Apotti — the patient record system for HUS and the municipalities
        of Uusimaa. The figures vary depending on what's counted in.
@@ -298,7 +304,7 @@ const PLAN = {
     { id:"ol3", scope:"tuleva", vainRekisteri: true,
       label:"Olkiluoto 3", source:"hanke",
       fallback: 5_800_000_000, arvio: 3_200_000_000,
-      note:"TVO:n investointi 5,8 mrd €; sopimushinta 2002 oli 3,2 mrd €. " +
+      note:"TVO:n investointi 5,8 mrd €; sopimushinta 2003 oli 3,2 mrd €. " +
            "Kokonaiskustannus laitostoimittajan tappiot mukaan lukien on arvioitu " +
            "n. 11 mrd €:ksi. EI julkista rahaa — mukana vain vertailukohtana" },
 

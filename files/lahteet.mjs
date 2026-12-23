@@ -2,6 +2,7 @@
  * Where each figure in the estimate-vs-actual register comes from, checked
  * 2026-12-23 by opening the page and finding the figure on it.
  * A project in the register needs both links; tests/render.test.mjs enforces it.
+ * Anything else has one link, `lahde`.
  */
 const stt = "https://www.sttinfo.fi/tiedote/";
 const L = (nimi, url) => ({ nimi, url });
@@ -9,7 +10,7 @@ const L = (nimi, url) => ({ nimi, url });
 export const LAHTEET = {
   "hki-lansimetro": {
     arvio: L("HSL, aiesopimus 2008", "https://www.hsl.fi/sites/default/files/uploads/aiesopimus_plj2007_toteutumisesta.pdf"),
-    toteutunut: L("Moottori", "https://moottori.fi/uutinen/lansimetro-alkaa-kulkea-ehka-pian/")
+    toteutunut: L("Länsimetro Oy", "https://www.lansimetro.fi/tietoa-meista/historia/nain-ykkosvaihe-rakentui/")
   },
   "hki-kruunusillat": {
     arvio: L("Helsingin kaupunki 2021", `${stt}69911837/pormestari-jan-vapaavuori-kaynnistaa-erityisselvityksen-kruunusillat-hankkeen-kustannusarvio--ja-paatoksentekoprosessista`),
@@ -34,7 +35,14 @@ export const LAHTEET = {
   ol3: {
     arvio: L("World Nuclear News", "https://world-nuclear-news.org/Articles/Olkiluoto-3-EPR-parties-agree-settlement"),
     toteutunut: L("TVO Q1/2023 (PDF)", "https://www.tvo.fi/material/collections/20230420104726/HrmJBwern/TVO-Q1-EN.pdf")
-  }
+  },
+  "hki-budjetti": { lahde: L("Helsingin talousarvio 2026, tiivistelmä (PDF)", "https://www.hel.fi/static/helsinki/talousarvio/helsinki-talousarvio-tiivistelma-2026.pdf") },
+  "tre-budjetti": { lahde: L("Tampereen talousarvio 2026 (PDF)", "https://www.tampere.fi/sites/default/files/2025-11/Talousarvio-2026.pdf") },
+  "tku-budjetti": { lahde: L("Turun talousarvio 2026 (PDF)", "https://www.turku.fi/sites/default/files/document/turun-kaupungin-toimintasuunnitelma-vuoden-2026-talousarvio-ja-vuosien-2026-2029-taloussuunnitelma.pdf") },
+  "oul-budjetti": { lahde: L("Oulun talousarvio 2026 (PDF)", "https://www.ouka.fi/media/15873/download") },
+  "hki-oodi": { lahde: L("YIT 2017", "https://www.yitgroup.com/en/news-repository/press-release/helsinki-central-library-oodi-opens-in-a-year") },
+  "tre-areena": { lahde: L("Yle", "https://yle.fi/a/3-12447617") },
+  "tku-ratikka": { lahde: L("Turun raitiotie", "https://turunraitiotie.fi/turun-raitiotien-valtuustopaatokseen-tarvittavat-suunnitelmat-on-julkaistu/") }
 };
 
 /** The derived "…-ylitys" rows share their project's sources. */

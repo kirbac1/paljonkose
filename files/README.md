@@ -170,13 +170,11 @@ These are real blockers, not polish.
       A wrong bracket is a worse error than a wrong daycare price,
       because the reader compares it to their own tax card and notices
       the difference immediately
-- [ ] **Check every TARKISTA ("verify") marker** in `fetch-data.mjs` —
-      city budgets, the Tampere arena, the Turku tram
-- [ ] Confirm the West Metro's final cost (1,088 vs. 1,186 M€, litigation
-      ongoing)
+- [ ] **Update the city budgets every year** (`ktalous` in `fetch-data.mjs`,
+      links in `lahteet.mjs`). External operating expenses, so internal
+      charges are not counted twice
 - [ ] Confirm Valtiokonttori's budget-item codes and StatFin's table IDs
 - [ ] Find the municipal finance table for looking up city budgets
-- [ ] Check the top-level category breakdown — currently entered by hand, sums to 91.3 bn €
 - [ ] Add brand fonts to the `./fonts/` directory so share images match the page
 - [ ] Set `RELOAD_TOKEN` in the `.env` file
 - [ ] Have someone who knows tax law read the tax-receipt feature. It's

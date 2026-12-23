@@ -175,4 +175,13 @@ describe("empty news list", () => {
     expect(uutisetHtml([], o)).not.toContain("Näytä kaikki");
     expect(uutisetHtml([], { ...o, aihe: "energia" })).toContain("Näytä kaikki");
   });
+
+  it("publishes no figure still marked as unchecked, and links the city budgets", () => {
+    const d = JSON.parse(fs.readFileSync(new URL("../data.json", import.meta.url), "utf8"));
+    for (const i of d.items) expect(`${i.note} ${i.note_en}`, i.id).not.toMatch(/TARKISTA|VERIFY/);
+    for (const k of ["hki", "tre", "tku", "oul"]) {
+      const url = lahteet(`${k}-budjetti`).lahde.url;
+      expect(pageHtml(combo(d, `${k}-budjetti`, "pk"), d, { site: "https://x.fi" })).toContain(url);
+    }
+  });
 });

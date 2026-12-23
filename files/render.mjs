@@ -39,8 +39,10 @@ export const STATUS = {
 /** Links to the documents behind a project's estimate and final cost, or "". */
 const lahdeLinkit = (id, tr) => {
   const l = lahteet(id);
-  return l ? [["arvio", tr.colEstimate], ["toteutunut", tr.colActual]].map(([k, nimi]) =>
-    `${esc(nimi)}: <a href="${esc(l[k].url)}" target="_blank" rel="noopener">${esc(l[k].nimi)}</a>`).join(" · ") : "";
+  const a = x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nimi)}</a>`;
+  if (!l) return "";
+  return l.lahde ? a(l.lahde)
+    : `${esc(tr.colEstimate)}: ${a(l.arvio)} · ${esc(tr.colActual)}: ${a(l.toteutunut)}`;
 };
 
 /** State money, whether already in the budget or only planned ("tuleva"). */
